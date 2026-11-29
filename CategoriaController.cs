@@ -1,4 +1,5 @@
-﻿using ARKADesingAPI.Models;
+﻿using System.ComponentModel.DataAnnotations;
+using ARKADesingAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,38 +16,63 @@ namespace ARKADesingAPI.Controllers
             _context = context;
         }
 
-        [HttpGet]
-        public async Task<ActionResult<List<Categorium>>> GetCategorias()
+        private static CategoriaDto ToDto(Categorium c) => new CategoriaDto
         {
-            return await _context.Categoria.ToListAsync();
+            IdCategoria = c.IdCategoria,
+            Nombre = c.Nombre,
+            Descripcion = c.Descripcion
+        };
+
+        [HttpGet]
+        public async Task<ActionResult<List<CategoriaDto>>> GetCategorias()
+        {
+            var categorias = await _context.Categoria.ToListAsync();
+            return categorias.Select(ToDto).ToList();
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<Categorium>> GetCategoria(int id)
+        public async Task<ActionResult<CategoriaDto>> GetCategoria(int id)
         {
             var categoria = await _context.Categoria.FindAsync(id);
             if (categoria == null) return NotFound();
-            return categoria;
+            return ToDto(categoria);
         }
 
         [HttpPost]
-        public async Task<ActionResult<Categorium>> PostCategoria(Categorium categoria)
+        public async Task<ActionResult<CategoriaDto>> PostCategoria(CategoriaDto dto)
         {
+            var nombre = dto.Nombre.Trim();
+
+            if (await _context.Categoria.AnyAsync(c => c.Nombre == nombre))
+                return Conflict("Ya existe una categoría con ese nombre.");
+
+            var categoria = new Categorium
+            {
+                Nombre = nombre,
+                Descripcion = dto.Descripcion
+            };
+
             _context.Categoria.Add(categoria);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetCategoria), new { id = categoria.IdCategoria }, categoria);
+
+            return CreatedAtAction(nameof(GetCategoria), new { id = categoria.IdCategoria }, ToDto(categoria));
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutCategoria(int id, Categorium categoria)
+        public async Task<IActionResult> PutCategoria(int id, CategoriaDto dto)
         {
-            if (id != categoria.IdCategoria) return BadRequest();
+            if (id != dto.IdCategoria) return BadRequest("El id de la dirección no coincide con el del cuerpo.");
 
             var existente = await _context.Categoria.FindAsync(id);
             if (existente == null) return NotFound();
 
-            existente.Nombre = categoria.Nombre;
-            existente.Descripcion = categoria.Descripcion;
+            var nombre = dto.Nombre.Trim();
+
+            if (await _context.Categoria.AnyAsync(c => c.Nombre == nombre && c.IdCategoria != id))
+                return Conflict("Ya existe otra categoría con ese nombre.");
+
+            existente.Nombre = nombre;
+            existente.Descripcion = dto.Descripcion;
             await _context.SaveChangesAsync();
             return NoContent();
         }
@@ -69,5 +95,17 @@ namespace ARKADesingAPI.Controllers
 
             return NoContent();
         }
+    }
+
+    public class CategoriaDto
+    {
+        public int IdCategoria { get; set; }
+
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        [StringLength(60, ErrorMessage = "El nombre no puede pasar de 60 caracteres.")]
+        public string Nombre { get; set; } = null!;
+
+        [StringLength(200, ErrorMessage = "La descripción no puede pasar de 200 caracteres.")]
+        public string? Descripcion { get; set; }
     }
 }
