@@ -1,0 +1,9 @@
+Agregar en program.cs esto: 
+
+using Microsoft.AspNetCore.Identity; //Arriba en lo primero 
+
+
+
+builder.Services.AddScoped<
+    IPasswordHasher<Usuario>,
+    PasswordHasher<Usuario>>();	// Y agregar este despues de builder.Services.AddControllers(); 
