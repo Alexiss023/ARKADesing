@@ -1,0 +1,3 @@
+Notas: 
+
+//Entrar a Usuarios.cs y arriba de public string ContrasenaHash { get; set; } = null!; poner  [JsonIgnore]
