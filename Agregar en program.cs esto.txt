@@ -1,84 +1,71 @@
 Program.cs CON Configuración de JWT y autorización
 
-
-
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
-using ARKADesingAPI.Models;
-using Microsoft.OpenApi.Models;
-using System.Text;
 using System.Security.Claims;
+using System.Text;
+using ARKADesingAPI.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Leer la configuración JWT
+// Conexion a la base de datos
+builder.Services.AddDbContext<ArkaDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    ));
+
+// PasswordHasher
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+// Configuracion JWT
 var jwtKey = builder.Configuration["Jwt:Key"];
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
 
-// 2. Verificar que la configuración esté completa
 if (string.IsNullOrWhiteSpace(jwtKey) ||
     Encoding.UTF8.GetByteCount(jwtKey) < 32 ||
     string.IsNullOrWhiteSpace(jwtIssuer) ||
     string.IsNullOrWhiteSpace(jwtAudience))
 {
     throw new InvalidOperationException(
-        "La configuración JWT está incompleta o la clave es demasiado corta."
+        "La configuracion JWT esta incompleta."
     );
 }
 
-// 3. Conectar con la base de datos
-builder.Services.AddDbContext<ArkaDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-    )
-);
-
-// 4. Registrar los controladores
-builder.Services.AddControllers();
-
-// 5. Registrar el servicio de contraseñas
-builder.Services.AddScoped<
-    IPasswordHasher<Usuario>,
-    PasswordHasher<Usuario>
->();
-
-// 6. Configurar autenticación JWT
 builder.Services.AddAuthentication(
     JwtBearerDefaults.AuthenticationScheme
 )
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters =
-        new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = jwtIssuer,
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
 
-            ValidateAudience = true,
-            ValidAudience = jwtAudience,
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
 
-            ValidateIssuerSigningKey = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            ),
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtKey)
+        ),
 
-            ValidateLifetime = true,
+        NameClaimType = ClaimTypes.Name,
+        RoleClaimType = ClaimTypes.Role,
 
-            ClockSkew = TimeSpan.FromSeconds(30),
-
-            NameClaimType = ClaimTypes.Name,
-            RoleClaimType = ClaimTypes.Role
-        };
+        ClockSkew = TimeSpan.FromSeconds(30)
+    };
 });
 
-// 7. Configurar autorización
 builder.Services.AddAuthorization();
 
-// 8. Configurar Swagger
+builder.Services.AddControllers();
+
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
@@ -91,7 +78,7 @@ builder.Services.AddSwaggerGen(options =>
             Scheme = "bearer",
             BearerFormat = "JWT",
             In = ParameterLocation.Header,
-            Description = "Ingresar el token JWT."
+            Description = "Ingrese su Access Token."
         });
 
     options.AddSecurityRequirement(
@@ -108,26 +95,28 @@ builder.Services.AddSwaggerGen(options =>
                 },
                 Array.Empty<string>()
             }
-        });
+        }
+    );
 });
 
 var app = builder.Build();
 
-// 9. Habilitar Swagger en desarrollo
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// 10. Orden de ejecución de los middleware
 app.UseHttpsRedirection();
 
-app.UseAuthentication();
+// Permite mostrar las vistas HTML de wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
+// IMPORTANTE: autenticacion antes de autorizacion
+app.UseAuthentication();
 app.UseAuthorization();
 
-// 11. Mapear los controladores
 app.MapControllers();
 
 app.Run();
