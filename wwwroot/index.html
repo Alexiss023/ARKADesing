@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Iniciar sesión</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e2a78 0%, #4a3aa7 50%, #8e44ad 100%);
+            padding: 20px;
+        }
+
+        .tarjeta {
+            background: #ffffff;
+            width: 100%;
+            max-width: 380px;
+            padding: 40px 34px 34px;
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.30);
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #4a3aa7, #8e44ad);
+            color: #fff;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 18px rgba(74, 58, 167, 0.40);
+        }
+
+        h1 {
+            margin: 0;
+            text-align: center;
+            font-size: 26px;
+            color: #1e2a78;
+        }
+
+        .subtitulo {
+            margin: 6px 0 26px;
+            text-align: center;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .campo {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            margin-top: 6px;
+            padding: 12px 14px;
+            font-size: 15px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+            input:focus {
+                border-color: #4a3aa7;
+                box-shadow: 0 0 0 3px rgba(74, 58, 167, 0.15);
+            }
+
+        #contrasena {
+            padding-right: 70px;
+        }
+
+        #ver {
+            position: absolute;
+            right: 10px;
+            top: 14px;
+            background: none;
+            border: 0;
+            color: #4a3aa7;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        #entrar {
+            width: 100%;
+            margin-top: 26px;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #4a3aa7, #8e44ad);
+            border: 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform .1s, opacity .2s;
+        }
+
+            #entrar:hover {
+                opacity: .92;
+            }
+
+            #entrar:active {
+                transform: scale(0.98);
+            }
+
+            #entrar:disabled {
+                opacity: .6;
+                cursor: default;
+            }
+
+        #mensaje {
+            margin-top: 18px;
+            min-height: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #c62828;
+        }
+
+        .ok {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .pie {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <div class="tarjeta">
+        <div class="logo">A</div>
+        <h1>Arka Desing</h1>
+        <p class="subtitulo">Inicia sesión para continuar</p>
+
+        <label for="correo">Correo</label>
+        <input id="correo" type="email" placeholder="usuario@arkadesing.com" autocomplete="username">
+
+        <label for="contrasena">Contraseña</label>
+        <div class="campo">
+            <input id="contrasena" type="password" placeholder="Tu contraseña" autocomplete="current-password">
+            <button id="ver" type="button">Ver</button>
+        </div>
+
+        <button id="entrar" type="button">Entrar</button>
+        <div id="mensaje"></div>
+
+        <div class="pie">Sistema de gestión de pedidos</div>
+    </div>
+
+    <script>
+        const mensaje = document.getElementById("mensaje");
+        const botonEntrar = document.getElementById("entrar");
+        const campoContrasena = document.getElementById("contrasena");
+
+        async function iniciarSesion() {
+            mensaje.className = "";
+            mensaje.textContent = "Entrando...";
+            botonEntrar.disabled = true;
+
+            try {
+                const respuesta = await fetch("/api/Auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        correo: document.getElementById("correo").value,
+                        contrasena: campoContrasena.value
+                    })
+                });
+
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    mensaje.className = "error";
+                    mensaje.textContent = datos.mensaje || "No se pudo iniciar sesión.";
+                    botonEntrar.disabled = false;
+                    return;
+                }
+
+                sessionStorage.setItem("token", datos.accessToken);
+                sessionStorage.setItem("nombre", datos.nombre);
+                sessionStorage.setItem("rol", datos.rol);
+
+                mensaje.className = "ok";
+                mensaje.textContent = "Bienvenido, " + datos.nombre + " (" + datos.rol + ")";
+                setTimeout(function () { window.location.href = "/panel.html"; }, 1200);
+            } catch (e) {
+                mensaje.className = "error";
+                mensaje.textContent = "No se pudo conectar con el servidor.";
+                botonEntrar.disabled = false;
+            }
+        }
+
+        botonEntrar.addEventListener("click", iniciarSesion);
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && !botonEntrar.disabled) iniciarSesion();
+        });
+
+        document.getElementById("ver").addEventListener("click", function () {
+            const oculta = campoContrasena.type === "password";
+            campoContrasena.type = oculta ? "text" : "password";
+            this.textContent = oculta ? "Ocultar" : "Ver";
+        });
+    </script>
+</body>
+</html>

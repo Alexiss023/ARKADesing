@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Productos</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Productos</h2>
+                <button id="botonNuevo" class="boton oculto" type="button">Nuevo producto</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <section id="formulario" class="formulario oculto">
+                <h3 id="tituloFormulario">Nuevo producto</h3>
+                <input id="idProducto" type="hidden">
+
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" maxlength="100">
+
+                <label for="descripcion">Descripción</label>
+                <input id="descripcion" type="text" maxlength="255">
+
+                <label for="idCategoria">Categoría</label>
+                <select id="idCategoria"></select>
+
+                <label for="tecnica">Técnica</label>
+                <select id="tecnica">
+                    <option value="sublimacion">Sublimación</option>
+                    <option value="vinil">Vinil</option>
+                    <option value="impresion">Impresión</option>
+                </select>
+
+                <label for="precioBase">Precio base (L)</label>
+                <input id="precioBase" type="number" min="0.01" step="0.01">
+
+                <div class="linea-casilla">
+                    <input id="activo" type="checkbox" checked>
+                    <label for="activo">Producto activo</label>
+                </div>
+
+                <div class="acciones">
+                    <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                    <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                </div>
+            </section>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Técnica</th>
+                        <th>Precio</th>
+                        <th>Activo</th>
+                        <th id="columnaAcciones" class="oculto">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="filas"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Solo el administrador crea, edita y elimina. La API lo exige de todos modos.
+    const puedeEditar = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+    const listaCategorias = document.getElementById("idCategoria");
+
+    const nombresTecnica = {
+      sublimacion: "Sublimación",
+      vinil: "Vinil",
+      impresion: "Impresión"
+    };
+
+    let categorias = [];
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function nombreCategoria(id) {
+      const c = categorias.find(x => x.idCategoria === id);
+      return c ? c.nombre : "Categoría " + id;
+    }
+
+    function dinero(valor) {
+      return "L " + Number(valor).toLocaleString("es-HN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function llenarListaCategorias() {
+      listaCategorias.innerHTML = "";
+      categorias.forEach(c => {
+        const opcion = document.createElement("option");
+        opcion.value = c.idCategoria;
+        opcion.textContent = c.nombre;
+        listaCategorias.appendChild(opcion);
+      });
+    }
+
+    function abrirFormulario(producto) {
+      document.getElementById("tituloFormulario").textContent =
+        producto ? "Editar producto" : "Nuevo producto";
+      document.getElementById("idProducto").value = producto ? producto.idProducto : "";
+      document.getElementById("nombre").value = producto ? producto.nombre : "";
+      document.getElementById("descripcion").value = producto ? (producto.descripcion || "") : "";
+      listaCategorias.value = producto ? producto.idCategoria : (categorias[0] ? categorias[0].idCategoria : "");
+      document.getElementById("tecnica").value = producto ? producto.tecnica : "sublimacion";
+      document.getElementById("precioBase").value = producto ? producto.precioBase : "";
+      document.getElementById("activo").checked = producto ? producto.activo : true;
+      formulario.classList.remove("oculto");
+      document.getElementById("nombre").focus();
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    async function cargar() {
+      try {
+        // Primero las categorías, para poder mostrar su nombre y llenar la lista
+        categorias = await API.llamar("/api/Categoria");
+        llenarListaCategorias();
+
+        const productos = await API.llamar("/api/Producto");
+        filas.innerHTML = "";
+
+        productos.forEach(p => {
+          const fila = document.createElement("tr");
+          fila.innerHTML =
+            "<td>" + p.idProducto + "</td>" +
+            "<td>" + API.escapar(p.nombre) + "</td>" +
+            "<td>" + API.escapar(nombreCategoria(p.idCategoria)) + "</td>" +
+            "<td>" + API.escapar(nombresTecnica[p.tecnica] || p.tecnica) + "</td>" +
+            "<td>" + dinero(p.precioBase) + "</td>" +
+            '<td><span class="' + (p.activo ? "etiqueta-si" : "etiqueta-no") + '">' +
+              (p.activo ? "Sí" : "No") + "</span></td>" +
+            (puedeEditar
+              ? '<td class="celda-botones">' +
+                  '<button class="boton" data-accion="editar">Editar</button>' +
+                  '<button class="boton boton-peligro" data-accion="eliminar" data-id="' + p.idProducto + '">Eliminar</button>' +
+                '</td>'
+              : "");
+          fila._producto = p;
+          filas.appendChild(fila);
+        });
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function guardar() {
+      const id = document.getElementById("idProducto").value;
+      const cuerpo = {
+        idCategoria: Number(listaCategorias.value),
+        nombre: document.getElementById("nombre").value,
+        descripcion: document.getElementById("descripcion").value.trim() || null,
+        tecnica: document.getElementById("tecnica").value,
+        precioBase: Number(document.getElementById("precioBase").value),
+        activo: document.getElementById("activo").checked
+      };
+
+      try {
+        if (id) {
+          cuerpo.idProducto = Number(id);
+          await API.llamar("/api/Producto/" + id, "PUT", cuerpo);
+          mostrarAviso("Producto actualizado.", false);
+        } else {
+          await API.llamar("/api/Producto", "POST", cuerpo);
+          mostrarAviso("Producto creado.", false);
+        }
+        cerrarFormulario();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function eliminar(id) {
+      if (!confirm("¿Seguro que desea eliminar este producto?")) return;
+
+      try {
+        await API.llamar("/api/Producto/" + id, "DELETE");
+        mostrarAviso("Producto eliminado.", false);
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    // Botones de cada fila
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (!boton) return;
+
+      const fila = boton.closest("tr");
+      if (boton.dataset.accion === "editar") abrirFormulario(fila._producto);
+      if (boton.dataset.accion === "eliminar") eliminar(boton.dataset.id);
+    });
+
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("botonNuevo").addEventListener("click", () => abrirFormulario(null));
+
+    // Mostrar los botones de edición solo al administrador
+    if (puedeEditar) {
+      document.getElementById("botonNuevo").classList.remove("oculto");
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargar();
+    </script>
+</body>
+</html>

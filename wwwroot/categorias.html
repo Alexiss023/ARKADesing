@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Categorías</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Categorías</h2>
+                <button id="botonNueva" class="boton oculto" type="button">Nueva categoría</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <section id="formulario" class="formulario oculto">
+                <h3 id="tituloFormulario">Nueva categoría</h3>
+                <input id="idCategoria" type="hidden">
+
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" maxlength="60">
+
+                <label for="descripcion">Descripción</label>
+                <input id="descripcion" type="text" maxlength="200">
+
+                <div class="acciones">
+                    <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                    <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                </div>
+            </section>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th id="columnaAcciones" class="oculto">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="filas"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Solo el administrador crea, edita y elimina. La API lo exige de todos modos.
+    const puedeEditar = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function abrirFormulario(categoria) {
+      document.getElementById("tituloFormulario").textContent =
+        categoria ? "Editar categoría" : "Nueva categoría";
+      document.getElementById("idCategoria").value = categoria ? categoria.idCategoria : "";
+      document.getElementById("nombre").value = categoria ? categoria.nombre : "";
+      document.getElementById("descripcion").value = categoria ? (categoria.descripcion || "") : "";
+      formulario.classList.remove("oculto");
+      document.getElementById("nombre").focus();
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    async function cargar() {
+      try {
+        const categorias = await API.llamar("/api/Categoria");
+        filas.innerHTML = "";
+
+        categorias.forEach(c => {
+          const fila = document.createElement("tr");
+          fila.innerHTML =
+            "<td>" + c.idCategoria + "</td>" +
+            "<td>" + API.escapar(c.nombre) + "</td>" +
+            "<td>" + API.escapar(c.descripcion) + "</td>" +
+            (puedeEditar
+              ? '<td class="celda-botones">' +
+                  '<button class="boton" data-accion="editar" data-id="' + c.idCategoria + '">Editar</button>' +
+                  '<button class="boton boton-peligro" data-accion="eliminar" data-id="' + c.idCategoria + '">Eliminar</button>' +
+                '</td>'
+              : "");
+          fila._categoria = c;
+          filas.appendChild(fila);
+        });
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function guardar() {
+      const id = document.getElementById("idCategoria").value;
+      const cuerpo = {
+        nombre: document.getElementById("nombre").value,
+        descripcion: document.getElementById("descripcion").value || null
+      };
+
+      try {
+        if (id) {
+          cuerpo.idCategoria = Number(id);
+          await API.llamar("/api/Categoria/" + id, "PUT", cuerpo);
+          mostrarAviso("Categoría actualizada.", false);
+        } else {
+          await API.llamar("/api/Categoria", "POST", cuerpo);
+          mostrarAviso("Categoría creada.", false);
+        }
+        cerrarFormulario();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function eliminar(id) {
+      if (!confirm("¿Seguro que desea eliminar esta categoría?")) return;
+
+      try {
+        await API.llamar("/api/Categoria/" + id, "DELETE");
+        mostrarAviso("Categoría eliminada.", false);
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    // Botones de cada fila
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (!boton) return;
+
+      const fila = boton.closest("tr");
+      if (boton.dataset.accion === "editar") abrirFormulario(fila._categoria);
+      if (boton.dataset.accion === "eliminar") eliminar(boton.dataset.id);
+    });
+
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("botonNueva").addEventListener("click", () => abrirFormulario(null));
+
+    // Mostrar los botones de edición solo al administrador
+    if (puedeEditar) {
+      document.getElementById("botonNueva").classList.remove("oculto");
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargar();
+    </script>
+</body>
+</html>

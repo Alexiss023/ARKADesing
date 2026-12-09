@@ -1,0 +1,29 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Panel</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <h2>Panel principal</h2>
+            <p id="saludo"></p>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+        document.getElementById("saludo").textContent = "Bienvenido, " + API.nombre() + ".";
+    </script>
+</body>
+</html>

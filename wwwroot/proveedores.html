@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Proveedores</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Proveedores</h2>
+                <button id="botonNuevo" class="boton oculto" type="button">Nuevo proveedor</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <section id="formulario" class="formulario oculto">
+                <h3 id="tituloFormulario">Nuevo proveedor</h3>
+                <input id="idProveedor" type="hidden">
+
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" maxlength="100">
+
+                <label for="telefono">Teléfono</label>
+                <input id="telefono" type="text" maxlength="20" placeholder="Ejemplo: 2233-3001">
+
+                <label for="correo">Correo</label>
+                <input id="correo" type="email" maxlength="100" placeholder="ventas@proveedor.hn">
+
+                <div class="acciones">
+                    <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                    <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                </div>
+            </section>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th id="columnaAcciones" class="oculto">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="filas"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Solo el administrador crea, edita y elimina. La API lo exige de todos modos.
+    const puedeEditar = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function abrirFormulario(proveedor) {
+      document.getElementById("tituloFormulario").textContent =
+        proveedor ? "Editar proveedor" : "Nuevo proveedor";
+      document.getElementById("idProveedor").value = proveedor ? proveedor.idProveedor : "";
+      document.getElementById("nombre").value = proveedor ? proveedor.nombre : "";
+      document.getElementById("telefono").value = proveedor ? (proveedor.telefono || "") : "";
+      document.getElementById("correo").value = proveedor ? (proveedor.correo || "") : "";
+      formulario.classList.remove("oculto");
+      document.getElementById("nombre").focus();
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    async function cargar() {
+      try {
+        const proveedores = await API.llamar("/api/Proveedor");
+        filas.innerHTML = "";
+
+        proveedores.forEach(p => {
+          const fila = document.createElement("tr");
+          fila.innerHTML =
+            "<td>" + p.idProveedor + "</td>" +
+            "<td>" + API.escapar(p.nombre) + "</td>" +
+            "<td>" + API.escapar(p.telefono) + "</td>" +
+            "<td>" + API.escapar(p.correo) + "</td>" +
+            (puedeEditar
+              ? '<td class="celda-botones">' +
+                  '<button class="boton" data-accion="editar">Editar</button>' +
+                  '<button class="boton boton-peligro" data-accion="eliminar" data-id="' + p.idProveedor + '">Eliminar</button>' +
+                '</td>'
+              : "");
+          fila._proveedor = p;
+          filas.appendChild(fila);
+        });
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function guardar() {
+      const id = document.getElementById("idProveedor").value;
+      const cuerpo = {
+        nombre: document.getElementById("nombre").value,
+        telefono: document.getElementById("telefono").value.trim() || null,
+        correo: document.getElementById("correo").value.trim() || null
+      };
+
+      try {
+        if (id) {
+          cuerpo.idProveedor = Number(id);
+          await API.llamar("/api/Proveedor/" + id, "PUT", cuerpo);
+          mostrarAviso("Proveedor actualizado.", false);
+        } else {
+          await API.llamar("/api/Proveedor", "POST", cuerpo);
+          mostrarAviso("Proveedor creado.", false);
+        }
+        cerrarFormulario();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function eliminar(id) {
+      if (!confirm("¿Seguro que desea eliminar este proveedor?")) return;
+
+      try {
+        await API.llamar("/api/Proveedor/" + id, "DELETE");
+        mostrarAviso("Proveedor eliminado.", false);
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    // Botones de cada fila
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (!boton) return;
+
+      const fila = boton.closest("tr");
+      if (boton.dataset.accion === "editar") abrirFormulario(fila._proveedor);
+      if (boton.dataset.accion === "eliminar") eliminar(boton.dataset.id);
+    });
+
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("botonNuevo").addEventListener("click", () => abrirFormulario(null));
+
+    // Mostrar los botones de edición solo al administrador
+    if (puedeEditar) {
+      document.getElementById("botonNuevo").classList.remove("oculto");
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargar();
+    </script>
+</body>
+</html>

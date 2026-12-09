@@ -1,0 +1,264 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: #f3f4f8;
+    color: #1f2937;
+}
+
+/* Encabezado */
+#encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    color: #fff;
+    background: linear-gradient(135deg, #1e2a78, #4a3aa7 60%, #8e44ad);
+}
+
+.marca {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.sesion {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+}
+
+    .sesion button {
+        padding: 8px 14px;
+        border: 1px solid rgba(255, 255, 255, .6);
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+    }
+
+        .sesion button:hover {
+            background: rgba(255, 255, 255, .15);
+        }
+
+/* Estructura: menú a la izquierda, contenido a la derecha */
+.contenedor {
+    display: flex;
+    min-height: calc(100vh - 62px);
+}
+
+#menu {
+    width: 220px;
+    padding: 16px 10px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+}
+
+    #menu a {
+        display: block;
+        padding: 10px 14px;
+        margin-bottom: 4px;
+        border-radius: 8px;
+        color: #374151;
+        text-decoration: none;
+        font-size: 15px;
+    }
+
+        #menu a:hover {
+            background: #eef0fb;
+        }
+
+        #menu a.activo {
+            background: #4a3aa7;
+            color: #fff;
+        }
+
+.contenido {
+    flex: 1;
+    padding: 28px 28px;
+}
+
+    .contenido h2 {
+        margin-top: 0;
+        color: #1e2a78;
+    }
+
+/* Elementos que van a reutilizar las demás pantallas */
+.boton {
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #4a3aa7;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .boton:hover {
+        opacity: .9;
+    }
+
+.boton-peligro {
+    background: #c62828;
+}
+
+.boton-claro {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #eef0f3;
+    font-size: 14px;
+}
+
+th {
+    background: #eef0fb;
+    color: #1e2a78;
+}
+
+.aviso-error {
+    color: #c62828;
+    margin: 10px 0;
+}
+
+.aviso-ok {
+    color: #2e7d32;
+    margin: 10px 0;
+}
+
+@media (max-width: 700px) {
+    .contenedor {
+        flex-direction: column;
+    }
+
+    #menu {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+}
+
+/* Barra de título con botón */
+.barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+    .barra h2 {
+        margin: 0;
+    }
+
+/* Formulario de crear y editar */
+.formulario {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+    .formulario h3 {
+        margin-top: 0;
+        color: #1e2a78;
+    }
+
+    .formulario label {
+        display: block;
+        margin-top: 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .formulario input {
+        width: 100%;
+        max-width: 420px;
+        margin-top: 4px;
+        padding: 10px;
+        border: 1.5px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+        .formulario input:focus {
+            outline: none;
+            border-color: #4a3aa7;
+        }
+
+.acciones {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+}
+
+.oculto {
+    display: none;
+}
+
+td.celda-botones {
+    white-space: nowrap;
+}
+
+td.celda-botones .boton {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin-right: 6px;
+}
+
+/* Listas desplegables y casillas dentro de los formularios */
+.formulario select {
+    width: 100%;
+    max-width: 420px;
+    margin-top: 4px;
+    padding: 10px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+}
+
+    .formulario select:focus {
+        outline: none;
+        border-color: #4a3aa7;
+    }
+
+.formulario .linea-casilla {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .formulario .linea-casilla input {
+        width: auto;
+        margin: 0;
+    }
+
+    .formulario .linea-casilla label {
+        margin: 0;
+    }
+
+.etiqueta-si {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.etiqueta-no {
+    color: #9ca3af;
+    font-weight: 600;
+}
