@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ARKADesingAPI.Models;
+using ARKADesingAPI.DTOs;
 
 namespace ARKADesingAPI.Controllers
 {
@@ -10,7 +11,6 @@ namespace ARKADesingAPI.Controllers
     {
         private readonly ArkaDbContext _context;
 
-        
         private static readonly string[] EstadosValidos =
         {
             "recibido",
@@ -18,7 +18,7 @@ namespace ARKADesingAPI.Controllers
             "en produccion",
             "listo",
             "entregado",
-            "cancelado" 
+            "cancelado"
         };
 
         public PedidosController(ArkaDbContext context)
@@ -78,7 +78,7 @@ namespace ARKADesingAPI.Controllers
             // Si no se envía fecha, asignamos la fecha actual
             if (pedido.Fecha == default)
             {
-                pedido.Fecha = DateOnly.FromDateTime(DateTime.Now); // Usa DateTime.Now si tu propiedad Fecha es DateTime
+                pedido.Fecha = DateOnly.FromDateTime(DateTime.Now);
             }
 
             if (!ModelState.IsValid)
@@ -162,6 +162,76 @@ namespace ARKADesingAPI.Controllers
             }
 
             return NoContent();
+        }
+
+        // PATCH: api/Pedidos/5/estado (KAN-93: Cambiar estado del pedido)
+        [HttpPatch("{id}/estado")]
+        public async Task<IActionResult> CambiarEstadoPedido(int id, [FromBody] CambiarEstadoPedidoDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Estado))
+            {
+                return BadRequest(new { mensaje = "Debe indicar el nuevo estado del pedido." });
+            }
+
+            string estadoNormalizado = dto.Estado.Trim().ToLower();
+
+            if (!EstadosValidos.Contains(estadoNormalizado))
+            {
+                return BadRequest(new
+                {
+                    mensaje = $"El estado '{dto.Estado}' no es válido.",
+                    estadosPermitidos = EstadosValidos
+                });
+            }
+
+            var pedido = await _context.Pedidos.FindAsync(id);
+            if (pedido == null)
+            {
+                return NotFound(new { mensaje = $"No se encontró el pedido con ID {id}." });
+            }
+
+            string estadoActual = pedido.Estado.Trim().ToLower();
+
+            // Evitar modificar pedidos que ya finalizaron o fueron cancelados
+            if (estadoActual == "entregado" || estadoActual == "cancelado")
+            {
+                return BadRequest(new
+                {
+                    mensaje = $"No se puede cambiar el estado de un pedido que ya está '{estadoActual}'."
+                });
+            }
+
+            // Exigir saldo en 0 antes de marcar como entregado
+            if (estadoNormalizado == "entregado" && pedido.Saldo > 0)
+            {
+                return BadRequest(new
+                {
+                    mensaje = $"El pedido aún tiene un saldo pendiente de L. {pedido.Saldo:N2}. Registre el pago total antes de entregarlo."
+                });
+            }
+
+            pedido.Estado = estadoNormalizado;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    mensaje = $"Estado del pedido #{pedido.IdPedido} actualizado a '{estadoNormalizado}'.",
+                    idPedido = pedido.IdPedido,
+                    estado = pedido.Estado,
+                    saldo = pedido.Saldo
+                });
+            }
+            catch (DbUpdateException ex)
+            {
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al actualizar el estado del pedido.",
+                    detalle = ex.InnerException?.Message ?? ex.Message
+                });
+            }
         }
 
         // DELETE: api/Pedidos/5
