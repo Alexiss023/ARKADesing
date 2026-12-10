@@ -476,4 +476,12 @@ namespace ARKADesingAPI.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                return StatusCode(500,
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al convertir la cotización en pedido.",
+                    detalle = ex.InnerException?.Message ?? ex.Message
+                });
+            }
+        }
+    }
+}
