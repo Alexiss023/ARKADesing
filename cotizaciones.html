@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arka Desing - Cotizaciones</title>
+    <!-- jQuery para peticiones AJAX -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <style>
         :root {
             --primary: #5e35b1;
@@ -15,42 +17,220 @@
             --border: #e5e7eb;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg-light); color: var(--text-dark); display: flex; min-height: 100vh; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
 
-        .sidebar { width: 240px; background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%); color: var(--white); padding: 24px 16px; display: flex; flex-direction: column; gap: 8px; }
-        .sidebar .brand { font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; padding-left: 12px; }
-        .sidebar a { color: rgba(255, 255, 255, 0.85); text-decoration: none; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; }
-        .sidebar a:hover, .sidebar a.active { background-color: rgba(255, 255, 255, 0.18); color: var(--white); font-weight: 600; }
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
 
-        .main-content { flex: 1; padding: 32px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .btn { background-color: var(--primary); color: var(--white); border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-        .btn:hover { background-color: var(--primary-dark); }
-        .btn-secondary { background-color: #e5e7eb; color: var(--text-dark); }
-        .btn-success { background-color: #059669; color: var(--white); }
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%);
+            color: var(--white);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-        .toolbar { background: var(--white); padding: 16px; border-radius: 12px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-        select, input, textarea { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 100%; }
+            .sidebar .brand {
+                font-size: 1.3rem;
+                font-weight: 700;
+                margin-bottom: 24px;
+                padding-left: 12px;
+            }
 
-        .card { background: var(--white); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: left; }
-        th, td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-        th { background-color: #f9fafb; color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
+            .sidebar a {
+                color: rgba(255, 255, 255, 0.85);
+                text-decoration: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                transition: background 0.2s;
+            }
 
-        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
-        .badge-pendiente { background: #fef3c7; color: #92400e; }
-        .badge-aprobada { background: #d1fae5; color: #065f46; }
-        .badge-rechazada { background: #fee2e2; color: #991b1b; }
-        .badge-vencida { background: #e5e7eb; color: #374151; }
-        .badge-convertida { background: #dbeafe; color: #1e40af; }
+                .sidebar a:hover, .sidebar a.active {
+                    background-color: rgba(255, 255, 255, 0.18);
+                    color: var(--white);
+                    font-weight: 600;
+                }
 
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); justify-content: center; align-items: center; padding: 16px; z-index: 50; }
-        .modal.open { display: flex; }
-        .modal-content { background: var(--white); padding: 24px; border-radius: 14px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; }
-        .detalle-row { display: grid; grid-template-columns: 2fr 1fr 2fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .main-content {
+            flex: 1;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+
+            .btn:hover {
+                background-color: var(--primary-dark);
+            }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-dark);
+        }
+
+            .btn-secondary:hover {
+                background-color: #d1d5db;
+            }
+
+        .btn-success {
+            background-color: #059669;
+            color: var(--white);
+        }
+
+        .toolbar {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        select, input, textarea {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+            select:focus, input:focus {
+                border-color: var(--primary);
+            }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-pendiente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-aprobada {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-rechazada {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-vencida {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .badge-convertida {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 0.84rem;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+
+        .detalle-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 2fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
     </style>
 </head>
 <body>
@@ -59,6 +239,7 @@
         <div class="brand">Arka Desing</div>
         <a href="panel.html">Panel Principal</a>
         <a href="cotizaciones.html" class="active">Cotizaciones</a>
+        <a href="pedidos.html">Pedidos</a>
         <a href="productos.html">Productos</a>
         <a href="categorias.html">Categorías</a>
         <a href="disenos.html">Diseños</a>
@@ -114,10 +295,10 @@
         <div class="modal-content">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
                 <h2>Nueva Cotización</h2>
-                <button class="btn btn-secondary" onclick="cerrarModal()">X</button>
+                <button class="btn btn-secondary" onclick="cerrarModal()" style="padding: 4px 10px;">X</button>
             </div>
 
-            <form id="formCotizacion" onsubmit="guardarCotizacion(event)">
+            <form id="formCotizacion">
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
                     <div class="form-group">
                         <label>Cliente</label>
@@ -169,90 +350,111 @@
         const API_URL = "/api/Cotizaciones";
         let productosDisponibles = [];
 
-        function getHeaders() {
-            const token = localStorage.getItem("accessToken") || localStorage.getItem("token");
-            return {
-                "Content-Type": "application/json",
-                ...(token ? { "Authorization": `Bearer ${token}` } : {})
-            };
-        }
+        // Configuración global AJAX para enviar siempre JSON y el token JWT
+        $.ajaxSetup({
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function (xhr) {
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token");
+                if (token) {
+                    xhr.setRequestHeader("Authorization", "Bearer " + token);
+                }
+            }
+        });
 
-        document.addEventListener("DOMContentLoaded", async () => {
+        $(document).ready(function () {
             const hoy = new Date();
             hoy.setDate(hoy.getDate() + 15);
-            document.getElementById("vigencia").valueAsDate = hoy;
+            $("#vigencia").val(hoy.toISOString().split("T")[0]);
 
-            await Promise.all([cargarClientes(), cargarProductos()]);
+            $("#formCotizacion").on("submit", function (e) {
+                e.preventDefault();
+                guardarCotizacion();
+            });
+
+            cargarClientes();
+            cargarProductos();
             cargarCotizaciones();
         });
 
-        async function cargarCotizaciones() {
-            const estado = document.getElementById("filtroEstado").value;
+        function cargarCotizaciones() {
+            const estado = $("#filtroEstado").val();
             const url = estado ? `${API_URL}/estado/${encodeURIComponent(estado)}` : API_URL;
-            const tbody = document.getElementById("tablaCotizaciones");
 
-            try {
-                const res = await fetch(url, { headers: getHeaders() });
-                const data = await res.json();
+            $.ajax({
+                url: url,
+                type: "GET",
+                success: function (data) {
+                    const $tbody = $("#tablaCotizaciones");
+                    if (!data.length) {
+                        $tbody.html(`<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>`);
+                        return;
+                    }
 
-                if (!data.length) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>`;
-                    return;
+                    const html = data.map(c => {
+                        const estClass = (c.estado || "Pendiente").toLowerCase();
+                        const esAprobada = estClass === "aprobada";
+                        const esConvertida = estClass === "convertida";
+
+                        const btnConvertir = esAprobada
+                            ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.8rem;" onclick="convertirAPedido(${c.idCotizacion})">Convertir a Pedido</button>`
+                            : "";
+
+                        const selectEstado = !esConvertida
+                            ? `<select onchange="cambiarEstado(${c.idCotizacion}, this.value)" style="padding:4px 8px; font-size:0.8rem; width:auto;">
+                                       <option value="">Estado...</option>
+                                       <option value="Pendiente">Pendiente</option>
+                                       <option value="Aprobada">Aprobada</option>
+                                       <option value="Rechazada">Rechazada</option>
+                                   </select>`
+                            : "";
+
+                        return `
+                                <tr>
+                                    <td>#${c.idCotizacion}</td>
+                                    <td>${c.cliente || c.idCliente}</td>
+                                    <td>${c.fecha}</td>
+                                    <td>${c.vigencia}</td>
+                                    <td><span class="badge badge-${estClass}">${c.estado}</span></td>
+                                    <td>L. ${Number(c.total).toFixed(2)}</td>
+                                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                                        ${btnConvertir}
+                                        ${selectEstado}
+                                        ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${c.idCotizacion})">Eliminar</button>` : ""}
+                                    </td>
+                                </tr>
+                            `;
+                    }).join("");
+
+                    $tbody.html(html);
+                },
+                error: function (xhr) {
+                    const msg = xhr.responseJSON?.mensaje || "Error al cargar cotizaciones.";
+                    $("#tablaCotizaciones").html(`<tr><td colspan="7" style="text-align:center; color:#b91c1c;">${msg}</td></tr>`);
                 }
-
-                tbody.innerHTML = data.map(c => {
-                    const estClass = (c.estado || "Pendiente").toLowerCase();
-                    const esAprobada = estClass === "aprobada";
-                    const esConvertida = estClass === "convertida";
-
-                    const btnConvertir = esAprobada
-                        ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.8rem;" onclick="convertirAPedido(${c.idCotizacion})">Convertir a Pedido</button>`
-                        : "";
-
-                    const selectEstado = !esConvertida
-                        ? `<select onchange="cambiarEstado(${c.idCotizacion}, this.value)" style="padding:4px 8px; font-size:0.8rem; width:auto;">
-                               <option value="">Estado...</option>
-                               <option value="Pendiente">Pendiente</option>
-                               <option value="Aprobada">Aprobada</option>
-                               <option value="Rechazada">Rechazada</option>
-                           </select>`
-                        : "";
-
-                    return `
-                        <tr>
-                            <td>#${c.idCotizacion}</td>
-                            <td>${c.cliente || c.idCliente}</td>
-                            <td>${c.fecha}</td>
-                            <td>${c.vigencia}</td>
-                            <td><span class="badge badge-${estClass}">${c.estado}</span></td>
-                            <td>L. ${Number(c.total).toFixed(2)}</td>
-                            <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                                ${btnConvertir}
-                                ${selectEstado}
-                                ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${c.idCotizacion})">Eliminar</button>` : ""}
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-            } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#b91c1c;">Error al cargar cotizaciones.</td></tr>`;
-            }
-        }
-
-        async function cargarClientes() {
-            const res = await fetch("/api/Clientes", { headers: getHeaders() });
-            if (!res.ok) return;
-            const clientes = await res.json();
-            const select = document.getElementById("idCliente");
-            clientes.forEach(c => {
-                select.innerHTML += `<option value="${c.idCliente}">${c.nombre}</option>`;
             });
         }
 
-        async function cargarProductos() {
-            const res = await fetch("/api/Productos", { headers: getHeaders() });
-            if (!res.ok) return;
-            productosDisponibles = await res.json();
+        function cargarClientes() {
+            $.ajax({
+                url: "/api/Clientes",
+                type: "GET",
+                success: function (clientes) {
+                    const $select = $("#idCliente");
+                    clientes.forEach(c => {
+                        $select.append(`<option value="${c.idCliente}">${c.nombre}</option>`);
+                    });
+                }
+            });
+        }
+
+        function cargarProductos() {
+            $.ajax({
+                url: "/api/Productos",
+                type: "GET",
+                success: function (productos) {
+                    productosDisponibles = productos;
+                }
+            });
         }
 
         function agregarFilaProducto() {
@@ -260,116 +462,138 @@
                 `<option value="${p.idProducto}">${p.nombre} (L. ${p.precioBase})</option>`
             ).join("");
 
-            const row = document.createElement("div");
-            row.className = "detalle-row";
-            row.innerHTML = `
-                <select class="det-producto" required><option value="">Producto...</option>${opciones}</select>
-                <input type="number" class="det-cantidad" min="1" value="1" required>
-                <input type="text" class="det-nota" placeholder="Nota personalización">
-                <button type="button" class="btn btn-secondary" onclick="this.parentElement.remove()">X</button>
-            `;
-            document.getElementById("listaDetalles").appendChild(row);
+            const rowHtml = `
+                    <div class="detalle-row">
+                        <select class="det-producto" required><option value="">Producto...</option>${opciones}</select>
+                        <input type="number" class="det-cantidad" min="1" value="1" required>
+                        <input type="text" class="det-nota" placeholder="Nota personalización">
+                        <button type="button" class="btn btn-secondary" onclick="$(this).parent().remove()">X</button>
+                    </div>
+                `;
+            $("#listaDetalles").append(rowHtml);
         }
 
         function obtenerDetallesFormulario() {
-            return Array.from(document.querySelectorAll(".detalle-row")).map(row => ({
-                idProducto: parseInt(row.querySelector(".det-producto").value),
-                cantidad: parseInt(row.querySelector(".det-cantidad").value),
-                notaPersonalizacion: row.querySelector(".det-nota").value || null
-            })).filter(d => d.idProducto > 0);
+            const detalles = [];
+            $(".detalle-row").each(function () {
+                const idProducto = parseInt($(this).find(".det-producto").val());
+                const cantidad = parseInt($(this).find(".det-cantidad").val());
+                const notaPersonalizacion = $(this).find(".det-nota").val() || null;
+
+                if (idProducto > 0) {
+                    detalles.push({ idProducto, cantidad, notaPersonalizacion });
+                }
+            });
+            return detalles;
         }
 
-        async function previsualizarTotal() {
+        function previsualizarTotal() {
             const detalles = obtenerDetallesFormulario();
             if (!detalles.length) return alert("Agrega al menos un producto.");
 
-            const res = await fetch(`${API_URL}/calcular`, {
-                method: "POST",
-                headers: getHeaders(),
-                body: JSON.stringify(detalles)
+            $.ajax({
+                url: `${API_URL}/calcular`,
+                type: "POST",
+                data: JSON.stringify(detalles),
+                success: function (data) {
+                    $("#totalPreview").text(`Total estimado: L. ${Number(data.total).toFixed(2)}`);
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.mensaje || "Error al calcular.");
+                }
             });
-            const data = await res.json();
-            if (res.ok) {
-                document.getElementById("totalPreview").textContent = `Total estimado: L. ${Number(data.total).toFixed(2)}`;
-            } else {
-                alert(data.mensaje || "Error al calcular.");
-            }
         }
 
-        async function guardarCotizacion(e) {
-            e.preventDefault();
+        function guardarCotizacion() {
             const detalles = obtenerDetallesFormulario();
             if (!detalles.length) return alert("Agrega al menos un producto.");
 
             const payload = {
-                idCliente: parseInt(document.getElementById("idCliente").value),
-                idUsuario: parseInt(document.getElementById("idUsuario").value),
-                vigencia: document.getElementById("vigencia").value,
-                descripcionTrabajo: document.getElementById("descripcionTrabajo").value,
-                estado: document.getElementById("estado").value,
-                detalles
+                idCliente: parseInt($("#idCliente").val()),
+                idUsuario: parseInt($("#idUsuario").val()),
+                vigencia: $("#vigencia").val(),
+                descripcionTrabajo: $("#descripcionTrabajo").val(),
+                estado: $("#estado").val(),
+                detalles: detalles
             };
 
-            const res = await fetch(API_URL, {
-                method: "POST",
-                headers: getHeaders(),
-                body: JSON.stringify(payload)
+            $.ajax({
+                url: API_URL,
+                type: "POST",
+                data: JSON.stringify(payload),
+                success: function () {
+                    cerrarModal();
+                    cargarCotizaciones();
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.mensaje || "No se pudo guardar la cotización.");
+                }
             });
-            const data = await res.json().catch(() => ({}));
-
-            if (!res.ok) return alert(data.mensaje || "No se pudo guardar.");
-            cerrarModal();
-            cargarCotizaciones();
         }
 
-        async function cambiarEstado(id, nuevoEstado) {
+        function cambiarEstado(id, nuevoEstado) {
             if (!nuevoEstado) return;
-            const res = await fetch(`${API_URL}/${id}/estado`, {
-                method: "PATCH",
-                headers: getHeaders(),
-                body: JSON.stringify(nuevoEstado) // Tu controlador espera [FromBody] string nuevoEstado
+
+            $.ajax({
+                url: `${API_URL}/${id}/estado`,
+                type: "PATCH",
+                data: JSON.stringify(nuevoEstado), // CotizacionesController espera [FromBody] string nuevoEstado
+                success: function () {
+                    cargarCotizaciones();
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.mensaje || "Error al cambiar estado.");
+                    cargarCotizaciones();
+                }
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) alert(data.mensaje || "Error al cambiar estado.");
-            cargarCotizaciones();
         }
 
-        async function convertirAPedido(id) {
+        // Flujo KAN-91 con AJAX usando ConvertirCotizacionPedidoDto
+        function convertirAPedido(id) {
             const fecha = prompt("Fecha de entrega estimada (AAAA-MM-DD) o deja vacío para +7 días:");
             if (fecha === null) return;
 
-            const res = await fetch(`${API_URL}/${id}/convertir-a-pedido`, {
-                method: "POST",
-                headers: getHeaders(),
-                body: JSON.stringify(fecha.trim() ? fecha.trim() : null)
-            });
-            const data = await res.json().catch(() => ({}));
+            const payload = fecha.trim() ? { fechaEntregaEstimada: fecha.trim() } : {};
 
-            if (!res.ok) return alert(data.mensaje || "No se pudo convertir a pedido.");
-            alert(`${data.mensaje}\nPedido generado: #${data.idPedido}`);
-            cargarCotizaciones();
+            $.ajax({
+                url: `${API_URL}/${id}/convertir-a-pedido`,
+                type: "POST",
+                data: JSON.stringify(payload),
+                success: function (data) {
+                    alert(`${data.mensaje}\nPedido generado: #${data.idPedido}`);
+                    cargarCotizaciones();
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.mensaje || "No se pudo convertir a pedido.");
+                }
+            });
         }
 
-        async function eliminarCotizacion(id) {
+        function eliminarCotizacion(id) {
             if (!confirm(`¿Eliminar cotización #${id}?`)) return;
-            const res = await fetch(`${API_URL}/${id}`, { method: "DELETE", headers: getHeaders() });
-            if (res.ok) cargarCotizaciones();
-            else {
-                const data = await res.json().catch(() => ({}));
-                alert(data.mensaje || "No se pudo eliminar.");
-            }
+
+            $.ajax({
+                url: `${API_URL}/${id}`,
+                type: "DELETE",
+                success: function () {
+                    cargarCotizaciones();
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.mensaje || "No se pudo eliminar.");
+                }
+            });
         }
 
         function abrirModal() {
-            document.getElementById("listaDetalles").innerHTML = "";
+            $("#listaDetalles").empty();
             agregarFilaProducto();
-            document.getElementById("modalCotizacion").classList.add("open");
+            $("#modalCotizacion").addClass("open");
         }
 
         function cerrarModal() {
-            document.getElementById("modalCotizacion").classList.remove("open");
-            document.getElementById("formCotizacion").reset();
-            document.getElementById("totalPreview").textContent = "Total estimado: L. 0.00";
+            $("#modalCotizacion").removeClass("open");
+            $("#formCotizacion")[0].reset();
+            $("#totalPreview").text("Total estimado: L. 0.00");
         }
     </script>
 </body>
