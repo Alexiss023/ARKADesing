@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Recetas</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+    <link rel="stylesheet" href="/css/inventario.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Recetas de productos</h2>
+                <button id="botonNuevo" class="boton oculto" type="button">Agregar insumo</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <div class="filtros">
+                <label for="producto">Producto</label>
+                <select id="producto"></select>
+                <label for="cantidad">Unidades a producir</label>
+                <input id="cantidad" type="number" min="1" step="1" value="1" style="width: 110px;">
+            </div>
+
+            <p id="resumen" class="resumen">Seleccione un producto para ver su receta.</p>
+
+            <section id="formulario" class="formulario oculto">
+                <h3 id="tituloFormulario">Agregar insumo a la receta</h3>
+
+                <label for="idInsumo">Insumo</label>
+                <select id="idInsumo"></select>
+
+                <label for="cantidadPorUnidad">Cantidad por unidad</label>
+                <input id="cantidadPorUnidad" type="number" min="0.01" step="0.01">
+                <p class="ayuda">Cuánto de este insumo se usa para fabricar una unidad del producto.</p>
+
+                <div class="acciones">
+                    <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                    <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                </div>
+            </section>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Insumo</th>
+                        <th>Unidad</th>
+                        <th class="numero">Por unidad</th>
+                        <th class="numero">Necesario</th>
+                        <th class="numero">Existencia</th>
+                        <th>¿Alcanza?</th>
+                        <th id="columnaAcciones" class="oculto">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="filas"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Administrador y operador agregan y cambian cantidades; solo el administrador quita.
+    const puedeEditar = API.tieneRol("administrador", "operador");
+    const puedeEliminar = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+    const selectProducto = document.getElementById("producto");
+
+    let insumos = [];
+    let receta = [];
+    let editando = null;
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function numero(valor) {
+      return Number(valor).toLocaleString("es-HN", { maximumFractionDigits: 2 });
+    }
+
+    function existenciaDe(idInsumo) {
+      const i = insumos.find(x => x.idInsumo === idInsumo);
+      return i ? i.existencia : null;
+    }
+
+    async function cargarCatalogos() {
+      try {
+        const productos = await API.llamar("/api/Producto");
+        productos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        selectProducto.innerHTML = '<option value="">Seleccione un producto</option>' +
+          productos.map(p => '<option value="' + p.idProducto + '">' + API.escapar(p.nombre) + "</option>").join("");
+        insumos = await API.llamar("/api/Insumo");
+        insumos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function cargarReceta() {
+      const idProducto = selectProducto.value;
+      document.getElementById("botonNuevo").classList.toggle("oculto", !puedeEditar || !idProducto);
+      cerrarFormulario();
+
+      if (!idProducto) {
+        receta = [];
+        dibujarTabla();
+        return;
+      }
+
+      try {
+        receta = await API.llamar("/api/ProductoInsumo/producto/" + idProducto);
+        dibujarTabla();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    function dibujarTabla() {
+      const cantidad = Math.max(1, Number(document.getElementById("cantidad").value) || 1);
+      const resumen = document.getElementById("resumen");
+      filas.innerHTML = "";
+
+      if (!selectProducto.value) {
+        resumen.textContent = "Seleccione un producto para ver su receta.";
+        return;
+      }
+      if (receta.length === 0) {
+        resumen.textContent = "Este producto todavía no tiene receta.";
+        filas.innerHTML = '<tr><td colspan="7">Agregue los insumos que lleva este producto.</td></tr>';
+        return;
+      }
+
+      let faltan = 0;
+      receta.forEach(r => {
+        const necesario = r.cantidadPorUnidad * cantidad;
+        const existencia = existenciaDe(r.idInsumo);
+        const alcanza = existencia !== null && existencia >= necesario;
+        if (!alcanza) faltan++;
+
+        const fila = document.createElement("tr");
+        if (!alcanza) fila.className = "fila-alerta";
+        fila.innerHTML =
+          "<td>" + API.escapar(r.insumo) + "</td>" +
+          "<td>" + API.escapar(r.unidadMedida) + "</td>" +
+          '<td class="numero">' + numero(r.cantidadPorUnidad) + "</td>" +
+          '<td class="numero">' + numero(necesario) + "</td>" +
+          '<td class="numero">' + (existencia === null ? "-" : numero(existencia)) + "</td>" +
+          "<td>" + (alcanza
+            ? '<span class="etiqueta-si">Sí</span>'
+            : '<span class="etiqueta-alerta">Faltan ' + numero(necesario - (existencia || 0)) + "</span>") + "</td>" +
+          (puedeEditar
+            ? '<td class="celda-botones">' +
+                '<button class="boton" data-accion="editar">Editar</button>' +
+                (puedeEliminar ? '<button class="boton boton-peligro" data-accion="quitar">Quitar</button>' : "") +
+              "</td>"
+            : "");
+        fila._receta = r;
+        filas.appendChild(fila);
+      });
+
+      resumen.textContent = receta.length + " insumo(s) en la receta. " +
+        (faltan === 0
+          ? "Hay existencia para producir " + cantidad + " unidad(es)."
+          : "Para " + cantidad + " unidad(es) no alcanzan " + faltan + " insumo(s).");
+    }
+
+    function abrirFormulario(fila) {
+      editando = fila;
+      const usados = receta.map(r => r.idInsumo);
+      const disponibles = insumos.filter(i => !usados.includes(i.idInsumo) || (fila && i.idInsumo === fila.idInsumo));
+      const select = document.getElementById("idInsumo");
+
+      select.innerHTML = '<option value="">Seleccione un insumo</option>' + disponibles.map(i =>
+        '<option value="' + i.idInsumo + '">' + API.escapar(i.nombre) + " (" + API.escapar(i.unidadMedida) + ")</option>").join("");
+      select.value = fila ? fila.idInsumo : "";
+      select.disabled = !!fila;
+
+      document.getElementById("tituloFormulario").textContent = fila ? "Cambiar cantidad de " + fila.insumo : "Agregar insumo a la receta";
+      document.getElementById("cantidadPorUnidad").value = fila ? fila.cantidadPorUnidad : "";
+      formulario.classList.remove("oculto");
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    async function guardar() {
+      const idProducto = Number(selectProducto.value);
+      const cuerpo = {
+        idProducto: idProducto,
+        idInsumo: Number(document.getElementById("idInsumo").value),
+        cantidadPorUnidad: Number(document.getElementById("cantidadPorUnidad").value)
+      };
+
+      if (!cuerpo.idInsumo) {
+        mostrarAviso("Seleccione un insumo.", true);
+        return;
+      }
+
+      try {
+        if (editando) {
+          await API.llamar("/api/ProductoInsumo/" + idProducto + "/" + cuerpo.idInsumo, "PUT", cuerpo);
+          mostrarAviso("Cantidad actualizada.", false);
+        } else {
+          await API.llamar("/api/ProductoInsumo", "POST", cuerpo);
+          mostrarAviso("Insumo agregado a la receta.", false);
+        }
+        await cargarReceta();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function quitar(r) {
+      if (!confirm("¿Seguro que desea quitar " + r.insumo + " de la receta?")) return;
+
+      try {
+        await API.llamar("/api/ProductoInsumo/" + r.idProducto + "/" + r.idInsumo, "DELETE");
+        mostrarAviso("Insumo quitado de la receta.", false);
+        await cargarReceta();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (!boton) return;
+
+      const fila = boton.closest("tr");
+      if (boton.dataset.accion === "editar") abrirFormulario(fila._receta);
+      if (boton.dataset.accion === "quitar") quitar(fila._receta);
+    });
+
+    selectProducto.addEventListener("change", cargarReceta);
+    document.getElementById("cantidad").addEventListener("input", dibujarTabla);
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("botonNuevo").addEventListener("click", () => abrirFormulario(null));
+
+    if (puedeEditar) {
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargarCatalogos();
+    </script>
+</body>
+</html>

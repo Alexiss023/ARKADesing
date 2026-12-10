@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Insumos</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+    <link rel="stylesheet" href="/css/inventario.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Insumos</h2>
+                <button id="botonNuevo" class="boton oculto" type="button">Nuevo insumo</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <!-- Alerta de existencia mínima (KAN-74) -->
+            <div id="alerta" class="alerta-minimo oculto">
+                <strong>Insumos por debajo de la existencia mínima</strong>
+                <ul id="listaAlerta"></ul>
+            </div>
+
+            <section id="formulario" class="formulario oculto">
+                <h3 id="tituloFormulario">Nuevo insumo</h3>
+                <input id="idInsumo" type="hidden">
+
+                <label for="nombre">Nombre</label>
+                <input id="nombre" type="text" maxlength="100">
+
+                <label for="idProveedor">Proveedor</label>
+                <select id="idProveedor"></select>
+
+                <label for="unidadMedida">Unidad de medida</label>
+                <input id="unidadMedida" type="text" maxlength="20" placeholder="unidad, ml, hojas, metros...">
+
+                <label for="existencia">Existencia</label>
+                <input id="existencia" type="number" min="0" step="0.01">
+                <p class="ayuda">Para sumar o restar existencia use Movimientos, así queda registrado.</p>
+
+                <label for="existenciaMinima">Existencia mínima</label>
+                <input id="existenciaMinima" type="number" min="0" step="0.01">
+
+                <div class="acciones">
+                    <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                    <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                </div>
+            </section>
+
+            <div class="filtros">
+                <input id="buscar" type="search" placeholder="Buscar insumo...">
+                <select id="filtroProveedor">
+                    <option value="">Todos los proveedores</option>
+                </select>
+                <label><input id="soloBajos" type="checkbox"> Solo bajo el mínimo</label>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Nombre</th>
+                        <th>Proveedor</th>
+                        <th>Unidad</th>
+                        <th class="numero">Existencia</th>
+                        <th class="numero">Mínimo</th>
+                        <th>Estado</th>
+                        <th id="columnaAcciones" class="oculto">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="filas"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Administrador y operador crean y editan; solo el administrador elimina.
+    // La API lo exige de todos modos (403).
+    const puedeEditar = API.tieneRol("administrador", "operador");
+    const puedeEliminar = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+
+    let insumos = [];
+    let proveedores = [];
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function nombreProveedor(id) {
+      const p = proveedores.find(x => x.idProveedor === id);
+      return p ? p.nombre : "#" + id;
+    }
+
+    function numero(valor) {
+      return Number(valor).toLocaleString("es-HN", { maximumFractionDigits: 2 });
+    }
+
+    function estadoExistencia(i) {
+      if (i.existencia <= 0) return '<span class="etiqueta-alerta">Agotado</span>';
+      if (i.existencia < i.existenciaMinima) return '<span class="etiqueta-aviso">Bajo el mínimo</span>';
+      return '<span class="etiqueta-si">Suficiente</span>';
+    }
+
+    function abrirFormulario(insumo) {
+      document.getElementById("tituloFormulario").textContent = insumo ? "Editar insumo" : "Nuevo insumo";
+      document.getElementById("idInsumo").value = insumo ? insumo.idInsumo : "";
+      document.getElementById("nombre").value = insumo ? insumo.nombre : "";
+      document.getElementById("idProveedor").value = insumo ? insumo.idProveedor : "";
+      document.getElementById("unidadMedida").value = insumo ? insumo.unidadMedida : "";
+      document.getElementById("existencia").value = insumo ? insumo.existencia : 0;
+      document.getElementById("existenciaMinima").value = insumo ? insumo.existenciaMinima : 0;
+      formulario.classList.remove("oculto");
+      document.getElementById("nombre").focus();
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    // Alerta de existencia mínima: se calcula con la misma lista de insumos
+    function mostrarAlerta() {
+      const bajos = insumos
+        .filter(i => i.existencia < i.existenciaMinima)
+        .sort((a, b) => (a.existencia / (a.existenciaMinima || 1)) - (b.existencia / (b.existenciaMinima || 1)));
+
+      document.getElementById("alerta").classList.toggle("oculto", bajos.length === 0);
+      document.getElementById("listaAlerta").innerHTML = bajos.map(i =>
+        "<li>" + API.escapar(i.nombre) + ": hay " + numero(i.existencia) + " " + API.escapar(i.unidadMedida) +
+        " de un mínimo de " + numero(i.existenciaMinima) +
+        " (faltan " + numero(i.existenciaMinima - i.existencia) + "). Proveedor: " +
+        API.escapar(nombreProveedor(i.idProveedor)) + "</li>").join("");
+    }
+
+    function dibujarTabla() {
+      const texto = document.getElementById("buscar").value.trim().toLowerCase();
+      const proveedor = document.getElementById("filtroProveedor").value;
+      const soloBajos = document.getElementById("soloBajos").checked;
+
+      const lista = insumos.filter(i =>
+        (!texto || i.nombre.toLowerCase().includes(texto)) &&
+        (!proveedor || String(i.idProveedor) === proveedor) &&
+        (!soloBajos || i.existencia < i.existenciaMinima));
+
+      filas.innerHTML = "";
+      if (lista.length === 0) {
+        filas.innerHTML = '<tr><td colspan="8">No hay insumos para mostrar.</td></tr>';
+        return;
+      }
+
+      lista.forEach(i => {
+        const fila = document.createElement("tr");
+        if (i.existencia < i.existenciaMinima) fila.className = "fila-alerta";
+        fila.innerHTML =
+          "<td>" + i.idInsumo + "</td>" +
+          "<td>" + API.escapar(i.nombre) + "</td>" +
+          "<td>" + API.escapar(nombreProveedor(i.idProveedor)) + "</td>" +
+          "<td>" + API.escapar(i.unidadMedida) + "</td>" +
+          '<td class="numero">' + numero(i.existencia) + "</td>" +
+          '<td class="numero">' + numero(i.existenciaMinima) + "</td>" +
+          "<td>" + estadoExistencia(i) + "</td>" +
+          (puedeEditar
+            ? '<td class="celda-botones">' +
+                '<button class="boton" data-accion="editar">Editar</button>' +
+                (puedeEliminar ? '<button class="boton boton-peligro" data-accion="eliminar">Eliminar</button>' : "") +
+              "</td>"
+            : "");
+        fila._insumo = i;
+        filas.appendChild(fila);
+      });
+    }
+
+    async function cargarProveedores() {
+      try {
+        proveedores = await API.llamar("/api/Proveedor");
+      } catch {
+        proveedores = [];
+      }
+      const opciones = proveedores.map(p =>
+        '<option value="' + p.idProveedor + '">' + API.escapar(p.nombre) + "</option>").join("");
+      document.getElementById("idProveedor").innerHTML = '<option value="">Seleccione un proveedor</option>' + opciones;
+      document.getElementById("filtroProveedor").innerHTML = '<option value="">Todos los proveedores</option>' + opciones;
+    }
+
+    async function cargar() {
+      try {
+        insumos = await API.llamar("/api/Insumo");
+        insumos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        mostrarAlerta();
+        dibujarTabla();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function guardar() {
+      const id = document.getElementById("idInsumo").value;
+      const cuerpo = {
+        idInsumo: id ? Number(id) : 0,
+        idProveedor: Number(document.getElementById("idProveedor").value),
+        nombre: document.getElementById("nombre").value,
+        unidadMedida: document.getElementById("unidadMedida").value,
+        existencia: Number(document.getElementById("existencia").value),
+        existenciaMinima: Number(document.getElementById("existenciaMinima").value)
+      };
+
+      if (!cuerpo.idProveedor) {
+        mostrarAviso("Seleccione un proveedor.", true);
+        return;
+      }
+
+      try {
+        if (id) {
+          await API.llamar("/api/Insumo/" + id, "PUT", cuerpo);
+          mostrarAviso("Insumo actualizado.", false);
+        } else {
+          await API.llamar("/api/Insumo", "POST", cuerpo);
+          mostrarAviso("Insumo creado.", false);
+        }
+        cerrarFormulario();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function eliminar(insumo) {
+      if (!confirm("¿Seguro que desea eliminar el insumo " + insumo.nombre + "?")) return;
+
+      try {
+        await API.llamar("/api/Insumo/" + insumo.idInsumo, "DELETE");
+        mostrarAviso("Insumo eliminado.", false);
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    // Botones de cada fila
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (!boton) return;
+
+      const fila = boton.closest("tr");
+      if (boton.dataset.accion === "editar") abrirFormulario(fila._insumo);
+      if (boton.dataset.accion === "eliminar") eliminar(fila._insumo);
+    });
+
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("botonNuevo").addEventListener("click", () => abrirFormulario(null));
+    document.getElementById("buscar").addEventListener("input", dibujarTabla);
+    document.getElementById("filtroProveedor").addEventListener("change", dibujarTabla);
+    document.getElementById("soloBajos").addEventListener("change", dibujarTabla);
+
+    if (puedeEditar) {
+      document.getElementById("botonNuevo").classList.remove("oculto");
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargarProveedores().then(cargar);
+    </script>
+</body>
+</html>

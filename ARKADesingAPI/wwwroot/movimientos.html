@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Movimientos de inventario</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+    <link rel="stylesheet" href="/css/inventario.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+            <div class="barra">
+                <h2>Movimientos de inventario</h2>
+                <button id="botonNuevo" class="boton oculto" type="button">Registrar movimiento</button>
+            </div>
+
+            <div id="aviso"></div>
+
+            <div class="pestanas">
+                <button type="button" class="activa" data-pestana="historial">Historial</button>
+                <button type="button" data-pestana="produccion">Producción de pedidos</button>
+            </div>
+
+            <!-- ===== HISTORIAL ===== -->
+            <div id="historial">
+                <section id="formulario" class="formulario oculto">
+                    <h3>Registrar movimiento</h3>
+
+                    <label for="movInsumo">Insumo</label>
+                    <select id="movInsumo"></select>
+                    <p id="existenciaActual" class="ayuda"></p>
+
+                    <label for="movTipo">Tipo</label>
+                    <select id="movTipo">
+                        <option value="entrada">Entrada (suma a la existencia)</option>
+                        <option value="salida">Salida (resta a la existencia)</option>
+                    </select>
+
+                    <label for="movCantidad">Cantidad</label>
+                    <input id="movCantidad" type="number" min="0.01" step="0.01">
+
+                    <label for="movPedido">Pedido relacionado (opcional)</label>
+                    <input id="movPedido" type="number" min="1">
+
+                    <label for="movMotivo">Motivo</label>
+                    <input id="movMotivo" type="text" maxlength="200" placeholder="Compra al proveedor, merma, ajuste...">
+
+                    <div class="acciones">
+                        <button id="botonGuardar" class="boton" type="button">Guardar</button>
+                        <button id="botonCancelar" class="boton boton-claro" type="button">Cancelar</button>
+                    </div>
+                </section>
+
+                <div class="filtros">
+                    <select id="filtroInsumo">
+                        <option value="">Todos los insumos</option>
+                    </select>
+                    <select id="filtroTipo">
+                        <option value="">Entradas y salidas</option>
+                        <option value="entrada">Solo entradas</option>
+                        <option value="salida">Solo salidas</option>
+                    </select>
+                    <label for="filtroDesde">Desde</label>
+                    <input id="filtroDesde" type="date">
+                    <label for="filtroHasta">Hasta</label>
+                    <input id="filtroHasta" type="date">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Fecha</th>
+                            <th>Insumo</th>
+                            <th>Tipo</th>
+                            <th class="numero">Cantidad</th>
+                            <th>Pedido</th>
+                            <th>Usuario</th>
+                            <th>Motivo</th>
+                            <th id="columnaAcciones" class="oculto">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filas"></tbody>
+                </table>
+            </div>
+
+            <!-- ===== PRODUCCIÓN DE PEDIDOS (KAN-87) ===== -->
+            <div id="produccion" class="oculto">
+                <p class="resumen">Calcula los insumos que necesita un pedido según la receta de cada producto. Si todo alcanza, se descuentan juntos y el pedido pasa a "en produccion".</p>
+
+                <div class="filtros">
+                    <label for="idPedido">Pedido</label>
+                    <input id="idPedido" type="number" min="1" placeholder="Número de pedido" style="width: 160px;">
+                    <button id="botonCalcular" class="boton boton-claro" type="button">Calcular insumos</button>
+                    <button id="botonIniciar" class="boton oculto" type="button" disabled>Iniciar producción y descontar</button>
+                </div>
+
+                <p id="resumenProduccion" class="resumen"></p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Insumo</th>
+                            <th>Unidad</th>
+                            <th class="numero">Necesario</th>
+                            <th class="numero">Disponible</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filasProduccion"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+    <script>
+    API.exigirSesion();
+    Menu.dibujar();
+
+    // Administrador y operador registran movimientos e inician producción; solo el administrador anula.
+    const puedeRegistrar = API.tieneRol("administrador", "operador");
+    const puedeAnular = API.tieneRol("administrador");
+
+    const aviso = document.getElementById("aviso");
+    const formulario = document.getElementById("formulario");
+    const filas = document.getElementById("filas");
+
+    let insumos = [];
+    let calculo = null;
+
+    function mostrarAviso(texto, esError) {
+      aviso.className = esError ? "aviso-error" : "aviso-ok";
+      aviso.textContent = texto;
+    }
+
+    function numero(valor) {
+      return Number(valor).toLocaleString("es-HN", { maximumFractionDigits: 2 });
+    }
+
+    function fecha(valor) {
+      return new Date(valor).toLocaleString("es-HN", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    // ---------- Pestañas ----------
+    document.querySelectorAll(".pestanas button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".pestanas button").forEach(x => x.classList.toggle("activa", x === b));
+        document.getElementById("historial").classList.toggle("oculto", b.dataset.pestana !== "historial");
+        document.getElementById("produccion").classList.toggle("oculto", b.dataset.pestana !== "produccion");
+        document.getElementById("botonNuevo").classList.toggle("oculto", !puedeRegistrar || b.dataset.pestana !== "historial");
+      });
+    });
+
+    // ---------- Historial ----------
+    async function cargarInsumos() {
+      try {
+        insumos = await API.llamar("/api/Insumo");
+        insumos.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+      const opciones = insumos.map(i => '<option value="' + i.idInsumo + '">' + API.escapar(i.nombre) + "</option>").join("");
+      const filtro = document.getElementById("filtroInsumo").value;
+      document.getElementById("filtroInsumo").innerHTML = '<option value="">Todos los insumos</option>' + opciones;
+      document.getElementById("filtroInsumo").value = filtro;
+      document.getElementById("movInsumo").innerHTML = '<option value="">Seleccione un insumo</option>' + opciones;
+    }
+
+    async function cargar() {
+      const parametros = new URLSearchParams();
+      const valores = {
+        idInsumo: document.getElementById("filtroInsumo").value,
+        tipo: document.getElementById("filtroTipo").value,
+        desde: document.getElementById("filtroDesde").value,
+        hasta: document.getElementById("filtroHasta").value
+      };
+      Object.keys(valores).forEach(k => { if (valores[k]) parametros.set(k, valores[k]); });
+
+      try {
+        const movimientos = await API.llamar("/api/MovimientoInventario?" + parametros.toString());
+        filas.innerHTML = "";
+
+        if (movimientos.length === 0) {
+          filas.innerHTML = '<tr><td colspan="9">No hay movimientos para mostrar.</td></tr>';
+          return;
+        }
+
+        movimientos.forEach(m => {
+          const fila = document.createElement("tr");
+          fila.innerHTML =
+            "<td>" + m.idMovimiento + "</td>" +
+            "<td>" + fecha(m.fecha) + "</td>" +
+            "<td>" + API.escapar(m.insumo) + "</td>" +
+            "<td>" + (m.tipo === "entrada" ? '<span class="etiqueta-si">Entrada</span>' : '<span class="etiqueta-alerta">Salida</span>') + "</td>" +
+            '<td class="numero">' + numero(m.cantidad) + "</td>" +
+            "<td>" + (m.idPedido ? "#" + m.idPedido : "-") + "</td>" +
+            "<td>" + API.escapar(m.usuario) + "</td>" +
+            "<td>" + API.escapar(m.motivo || "-") + "</td>" +
+            (puedeAnular
+              ? '<td class="celda-botones"><button class="boton boton-peligro" data-accion="anular">Anular</button></td>'
+              : "");
+          fila._movimiento = m;
+          filas.appendChild(fila);
+        });
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    function mostrarExistencia() {
+      const insumo = insumos.find(i => i.idInsumo === Number(document.getElementById("movInsumo").value));
+      document.getElementById("existenciaActual").textContent = insumo
+        ? "Existencia actual: " + numero(insumo.existencia) + " " + insumo.unidadMedida + " (mínimo " + numero(insumo.existenciaMinima) + ")"
+        : "";
+    }
+
+    function abrirFormulario() {
+      document.getElementById("movInsumo").value = document.getElementById("filtroInsumo").value;
+      document.getElementById("movTipo").value = "entrada";
+      document.getElementById("movCantidad").value = "";
+      document.getElementById("movPedido").value = "";
+      document.getElementById("movMotivo").value = "";
+      mostrarExistencia();
+      formulario.classList.remove("oculto");
+    }
+
+    function cerrarFormulario() {
+      formulario.classList.add("oculto");
+    }
+
+    async function guardar() {
+      const pedido = document.getElementById("movPedido").value;
+      const cuerpo = {
+        idInsumo: Number(document.getElementById("movInsumo").value),
+        tipo: document.getElementById("movTipo").value,
+        cantidad: Number(document.getElementById("movCantidad").value),
+        idPedido: pedido ? Number(pedido) : null,
+        motivo: document.getElementById("movMotivo").value || null
+      };
+
+      if (!cuerpo.idInsumo) {
+        mostrarAviso("Seleccione un insumo.", true);
+        return;
+      }
+
+      try {
+        const r = await API.llamar("/api/MovimientoInventario", "POST", cuerpo);
+        mostrarAviso("Movimiento registrado. Existencia de " + r.insumo + ": " + numero(r.existenciaResultante) +
+          (r.bajoMinimo ? ". Atención: quedó por debajo del mínimo." : "."), false);
+        cerrarFormulario();
+        await cargarInsumos();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function anular(m) {
+      if (!confirm("¿Seguro que desea anular el movimiento " + m.idMovimiento + "? La existencia de " + m.insumo + " se corregirá.")) return;
+
+      try {
+        await API.llamar("/api/MovimientoInventario/" + m.idMovimiento, "DELETE");
+        mostrarAviso("Movimiento anulado y existencia corregida.", false);
+        await cargarInsumos();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    filas.addEventListener("click", function (evento) {
+      const boton = evento.target.closest("button");
+      if (boton && boton.dataset.accion === "anular") anular(boton.closest("tr")._movimiento);
+    });
+
+    // ---------- Producción de pedidos ----------
+    function dibujarProduccion(descontado) {
+      const resumen = document.getElementById("resumenProduccion");
+      const tabla = document.getElementById("filasProduccion");
+      const botonIniciar = document.getElementById("botonIniciar");
+      const terminado = ["en produccion", "listo", "entregado"].includes((calculo.estadoActual || "").toLowerCase());
+
+      botonIniciar.disabled = calculo.insumos.length === 0 || !calculo.existenciaSuficiente || calculo.yaDescontado || terminado;
+
+      let texto = "Pedido " + calculo.idPedido + " (estado: " + calculo.estadoActual + "). ";
+      if (descontado) texto += "Insumos descontados y pedido en producción.";
+      else if (calculo.yaDescontado) texto += "Sus insumos ya fueron descontados.";
+      else if (terminado) texto += "Ya pasó por producción.";
+      else if (calculo.insumos.length === 0) texto += "Sus productos no tienen receta.";
+      else if (!calculo.existenciaSuficiente) texto += "Hay insumos que no alcanzan.";
+      else texto += "Todo alcanza, puede iniciar la producción.";
+      if (calculo.productosSinReceta.length) texto += " Productos sin receta: " + calculo.productosSinReceta.join(", ") + ".";
+      resumen.textContent = texto;
+
+      tabla.innerHTML = calculo.insumos.map(r => {
+        let estado;
+        if (descontado) estado = r.bajoMinimo ? '<span class="etiqueta-aviso">Descontado, quedó bajo el mínimo</span>' : '<span class="etiqueta-si">Descontado</span>';
+        else estado = r.suficiente ? '<span class="etiqueta-si">Alcanza</span>' : '<span class="etiqueta-alerta">Faltan ' + numero(r.faltante) + "</span>";
+        return '<tr class="' + (r.suficiente ? "" : "fila-alerta") + '">' +
+          "<td>" + API.escapar(r.insumo) + "</td>" +
+          "<td>" + API.escapar(r.unidadMedida) + "</td>" +
+          '<td class="numero">' + numero(r.requerido) + "</td>" +
+          '<td class="numero">' + numero(r.disponible) + "</td>" +
+          "<td>" + estado + "</td></tr>";
+      }).join("") || '<tr><td colspan="5">No hay insumos que descontar.</td></tr>';
+    }
+
+    async function calcular() {
+      const id = document.getElementById("idPedido").value;
+      if (!id) {
+        mostrarAviso("Escriba el número del pedido.", true);
+        return;
+      }
+
+      try {
+        calculo = await API.llamar("/api/Produccion/pedido/" + id + "/requerimientos");
+        dibujarProduccion(false);
+      } catch (e) {
+        calculo = null;
+        document.getElementById("filasProduccion").innerHTML = "";
+        document.getElementById("resumenProduccion").textContent = "";
+        document.getElementById("botonIniciar").disabled = true;
+        mostrarAviso(e.message, true);
+      }
+    }
+
+    async function iniciar() {
+      if (!calculo) return;
+      if (!confirm("¿Pasar el pedido " + calculo.idPedido + " a producción y descontar sus insumos?")) return;
+
+      try {
+        calculo = await API.llamar("/api/Produccion/pedido/" + calculo.idPedido + "/iniciar", "POST", {});
+        dibujarProduccion(true);
+        mostrarAviso("Pedido " + calculo.idPedido + " en producción. Insumos descontados.", false);
+        await cargarInsumos();
+        await cargar();
+      } catch (e) {
+        mostrarAviso(e.message, true);
+        await calcular();
+      }
+    }
+
+    // ---------- Eventos ----------
+    document.getElementById("botonNuevo").addEventListener("click", abrirFormulario);
+    document.getElementById("botonGuardar").addEventListener("click", guardar);
+    document.getElementById("botonCancelar").addEventListener("click", cerrarFormulario);
+    document.getElementById("movInsumo").addEventListener("change", mostrarExistencia);
+    ["filtroInsumo", "filtroTipo", "filtroDesde", "filtroHasta"].forEach(id =>
+      document.getElementById(id).addEventListener("change", cargar));
+    document.getElementById("botonCalcular").addEventListener("click", calcular);
+    document.getElementById("botonIniciar").addEventListener("click", iniciar);
+
+    if (puedeRegistrar) {
+      document.getElementById("botonNuevo").classList.remove("oculto");
+      document.getElementById("botonIniciar").classList.remove("oculto");
+    }
+    if (puedeAnular) {
+      document.getElementById("columnaAcciones").classList.remove("oculto");
+    }
+
+    cargarInsumos().then(cargar);
+    </script>
+</body>
+</html>

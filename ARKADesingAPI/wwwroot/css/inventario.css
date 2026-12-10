@@ -1,0 +1,100 @@
+/* Arka Desing - Estilos extra de Insumos, Recetas y Movimientos.
+   Complementa css/estilo.css (no lo reemplaza). Dueña: Julissa. */
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+    .filtros input,
+    .filtros select {
+        padding: 9px 10px;
+        border: 1.5px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #fff;
+    }
+
+    .filtros label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+.alerta-minimo {
+    background: #fff8e1;
+    border-left: 5px solid #f9a825;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+    .alerta-minimo strong {
+        color: #8d6e00;
+    }
+
+    .alerta-minimo ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+    }
+
+.pestanas {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+    .pestanas button {
+        padding: 10px 16px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: #6b7280;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .pestanas button.activa {
+            color: #1e2a78;
+            border-bottom-color: #4a3aa7;
+        }
+
+.numero {
+    text-align: right;
+}
+
+.resumen {
+    font-size: 14px;
+    color: #4b5563;
+    margin: 8px 0 12px;
+}
+
+.etiqueta-alerta {
+    color: #c62828;
+    font-weight: 600;
+}
+
+.etiqueta-aviso {
+    color: #b26a00;
+    font-weight: 600;
+}
+
+tr.fila-alerta td {
+    background: #fff8e1;
+}
+
+.formulario .ayuda {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.boton:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
