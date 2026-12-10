@@ -1,4 +1,4 @@
-﻿using ARKADesingAPI.DTOs;
+using ARKADesingAPI.DTOs;
 using ARKADesingAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -389,5 +389,91 @@ namespace ARKADesingAPI.Controllers
 
             return NoContent();
         }
-    }
-}
+
+        // 9. POST: api/Cotizaciones/5/convertir-a-pedido (Flujo KAN-91)
+        [HttpPost("{id}/convertir-a-pedido")]
+        public async Task<IActionResult> ConvertirAPedido(int id, [FromBody] DateOnly? fechaEntregaEstimada = null)
+        {
+            var cotizacion = await _context.Cotizacions
+                .Include(c => c.DetalleCotizacions)
+                .Include(c => c.Pedido)
+                .FirstOrDefaultAsync(c => c.IdCotizacion == id);
+
+            if (cotizacion == null)
+            {
+                return NotFound(new { mensaje = "Cotización no encontrada." });
+            }
+
+            // Validar que esté en estado "Aprobada"
+            if (!string.Equals(cotizacion.Estado, "Aprobada", StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new { mensaje = $"Solo se pueden convertir cotizaciones aprobadas. Estado actual: '{cotizacion.Estado}'." });
+            }
+
+            // Validar que no haya sido convertida antes
+            if (cotizacion.Pedido != null || cotizacion.Estado == "Convertida")
+            {
+                return BadRequest(new { mensaje = "Esta cotización ya fue convertida a pedido anteriormente." });
+            }
+
+            // Validar que la vigencia no haya expirado
+            if (cotizacion.Vigencia < DateOnly.FromDateTime(DateTime.Now))
+            {
+                cotizacion.Estado = "Vencida";
+                await _context.SaveChangesAsync();
+                return BadRequest(new { mensaje = "La cotización está vencida y no puede convertirse en pedido." });
+            }
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // 1. Crear el Pedido
+                var nuevoPedido = new Pedido
+                {
+                    IdCliente = cotizacion.IdCliente,
+                    IdUsuario = cotizacion.IdUsuario,
+                    IdCotizacion = cotizacion.IdCotizacion,
+                    Fecha = DateOnly.FromDateTime(DateTime.Now),
+                    FechaEntregaEstimada = fechaEntregaEstimada ?? DateOnly.FromDateTime(DateTime.Now.AddDays(7)),
+                    Estado = "recibido",
+                    Total = cotizacion.Total,
+                    Saldo = cotizacion.Total
+                };
+
+                _context.Pedidos.Add(nuevoPedido);
+                await _context.SaveChangesAsync();
+
+                // 2. Copiar los productos de DetalleCotizacion a DetallePedido
+                foreach (var det in cotizacion.DetalleCotizacions)
+                {
+                    var detallePedido = new DetallePedido
+                    {
+                        IdPedido = nuevoPedido.IdPedido,
+                        IdProducto = det.IdProducto,
+                        Cantidad = det.Cantidad,
+                        PrecioUnitario = det.PrecioUnitario,
+                        Subtotal = det.Subtotal
+                    };
+                    _context.DetallePedidos.Add(detallePedido);
+                }
+
+                // 3. Cambiar el estado de la cotización a "Convertida"
+                cotizacion.Estado = "Convertida";
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    mensaje = "Cotización convertida a pedido exitosamente.",
+                    idPedido = nuevoPedido.IdPedido,
+                    idCotizacion = cotizacion.IdCotizacion,
+                    estadoCotizacion = cotizacion.Estado,
+                    total = nuevoPedido.Total
+                });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return StatusCode(500,
