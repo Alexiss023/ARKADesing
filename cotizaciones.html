@@ -349,22 +349,57 @@
     <script>
         const API_URL = "/api/Cotizaciones";
         let productosDisponibles = [];
+        let clientesDisponibles = [];
 
-        // Configuración global AJAX para enviar siempre JSON y el token JWT
+        // Configuración global AJAX para enviar siempre JSON y el token JWT si existe
         $.ajaxSetup({
             contentType: "application/json; charset=utf-8",
             beforeSend: function (xhr) {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token");
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken");
                 if (token) {
                     xhr.setRequestHeader("Authorization", "Bearer " + token);
                 }
             }
         });
 
+        function obtenerIdUsuarioDesdeToken() {
+            try {
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken");
+                if (!token) return 1;
+                const payload = JSON.parse(atob(token.split(".")[1]));
+                const claimId = payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] || payload.nameid || payload.sub;
+                return parseInt(claimId) || 1;
+            } catch (e) {
+                return 1;
+            }
+        }
+
+        function extraerLista(res) {
+            if (Array.isArray(res)) return res;
+            if (res && Array.isArray(res.data)) return res.data;
+            if (res && Array.isArray(res.$values)) return res.$values;
+            return [];
+        }
+
+        function extraerMensajeError(xhr, fallback) {
+            if (xhr.status === 401) {
+                return "No autorizado (HTTP 401). Verifica el token o inicia sesión nuevamente.";
+            }
+            const res = xhr.responseJSON;
+            if (!res) {
+                const texto = xhr.responseText ? ` - ${xhr.responseText.substring(0, 120)}` : "";
+                return `${fallback} (HTTP ${xhr.status}${texto})`;
+            }
+            if (res.mensaje) return `${res.mensaje}${res.detalle ? "\nDetalle: " + res.detalle : ""}`;
+            if (res.errors) return Object.values(res.errors).flat().join("\n");
+            return res.title || `${fallback} (HTTP ${xhr.status})`;
+        }
+
         $(document).ready(function () {
             const hoy = new Date();
             hoy.setDate(hoy.getDate() + 15);
             $("#vigencia").val(hoy.toISOString().split("T")[0]);
+            $("#idUsuario").val(obtenerIdUsuarioDesdeToken());
 
             $("#formCotizacion").on("submit", function (e) {
                 e.preventDefault();
@@ -383,7 +418,8 @@
             $.ajax({
                 url: url,
                 type: "GET",
-                success: function (data) {
+                success: function (res) {
+                    const data = extraerLista(res);
                     const $tbody = $("#tablaCotizaciones");
                     if (!data.length) {
                         $tbody.html(`<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>`);
@@ -391,16 +427,23 @@
                     }
 
                     const html = data.map(c => {
-                        const estClass = (c.estado || "Pendiente").toLowerCase();
+                        const id = c.idCotizacion ?? c.IdCotizacion;
+                        const cliente = c.cliente ?? c.Cliente ?? c.idCliente ?? c.IdCliente;
+                        const fecha = c.fecha ?? c.Fecha;
+                        const vigencia = c.vigencia ?? c.Vigencia;
+                        const est = c.estado ?? c.Estado ?? "Pendiente";
+                        const total = Number(c.total ?? c.Total ?? 0);
+
+                        const estClass = est.toLowerCase();
                         const esAprobada = estClass === "aprobada";
                         const esConvertida = estClass === "convertida";
 
                         const btnConvertir = esAprobada
-                            ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.8rem;" onclick="convertirAPedido(${c.idCotizacion})">Convertir a Pedido</button>`
+                            ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.8rem;" onclick="convertirAPedido(${id})">Convertir a Pedido</button>`
                             : "";
 
                         const selectEstado = !esConvertida
-                            ? `<select onchange="cambiarEstado(${c.idCotizacion}, this.value)" style="padding:4px 8px; font-size:0.8rem; width:auto;">
+                            ? `<select onchange="cambiarEstado(${id}, this.value)" style="padding:4px 8px; font-size:0.8rem; width:auto;">
                                        <option value="">Estado...</option>
                                        <option value="Pendiente">Pendiente</option>
                                        <option value="Aprobada">Aprobada</option>
@@ -410,16 +453,16 @@
 
                         return `
                                 <tr>
-                                    <td>#${c.idCotizacion}</td>
-                                    <td>${c.cliente || c.idCliente}</td>
-                                    <td>${c.fecha}</td>
-                                    <td>${c.vigencia}</td>
-                                    <td><span class="badge badge-${estClass}">${c.estado}</span></td>
-                                    <td>L. ${Number(c.total).toFixed(2)}</td>
+                                    <td>#${id}</td>
+                                    <td>${cliente}</td>
+                                    <td>${fecha}</td>
+                                    <td>${vigencia}</td>
+                                    <td><span class="badge badge-${estClass}">${est}</span></td>
+                                    <td>L. ${total.toFixed(2)}</td>
                                     <td style="display:flex; gap:6px; flex-wrap:wrap;">
                                         ${btnConvertir}
                                         ${selectEstado}
-                                        ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${c.idCotizacion})">Eliminar</button>` : ""}
+                                        ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${id})">Eliminar</button>` : ""}
                                     </td>
                                 </tr>
                             `;
@@ -428,43 +471,69 @@
                     $tbody.html(html);
                 },
                 error: function (xhr) {
-                    const msg = xhr.responseJSON?.mensaje || "Error al cargar cotizaciones.";
+                    const msg = extraerMensajeError(xhr, "Error al cargar cotizaciones.");
                     $("#tablaCotizaciones").html(`<tr><td colspan="7" style="text-align:center; color:#b91c1c;">${msg}</td></tr>`);
                 }
             });
         }
 
+        function poblarSelectClientes(clientes) {
+            clientesDisponibles = clientes;
+            const $select = $("#idCliente");
+            $select.html(`<option value="">Seleccione...</option>`);
+            clientesDisponibles.forEach(c => {
+                const id = c.idCliente ?? c.IdCliente ?? c.id_cliente ?? c.id;
+                const nombre = c.nombre ?? c.Nombre ?? `Cliente #${id}`;
+                $select.append(`<option value="${id}">${nombre}</option>`);
+            });
+        }
+
         function cargarClientes() {
-            $.ajax({
+            return $.ajax({
                 url: "/api/Clientes",
                 type: "GET",
-                success: function (clientes) {
-                    const $select = $("#idCliente");
-                    clientes.forEach(c => {
-                        $select.append(`<option value="${c.idCliente}">${c.nombre}</option>`);
-                    });
+                success: function (res) {
+                    poblarSelectClientes(extraerLista(res));
+                },
+                error: function (xhr) {
+                    if (xhr.status === 404) {
+                        return $.ajax({
+                            url: "/api/Cliente",
+                            type: "GET",
+                            success: function (res) { poblarSelectClientes(extraerLista(res)); }
+                        });
+                    }
                 }
             });
         }
 
         function cargarProductos() {
-            $.ajax({
-                url: "/api/Productos",
+            return $.ajax({
+                url: "/api/Producto",
                 type: "GET",
-                success: function (productos) {
-                    productosDisponibles = productos;
+                success: function (res) {
+                    productosDisponibles = extraerLista(res);
+                },
+                error: function (xhr) {
+                    alert(extraerMensajeError(xhr, "No se pudieron cargar los productos."));
                 }
             });
         }
 
         function agregarFilaProducto() {
-            const opciones = productosDisponibles.map(p =>
-                `<option value="${p.idProducto}">${p.nombre} (L. ${p.precioBase})</option>`
-            ).join("");
+            const opciones = productosDisponibles.map(p => {
+                const id = p.idProducto ?? p.IdProducto ?? p.id_producto ?? p.id;
+                const nombre = p.nombre ?? p.Nombre ?? "Sin nombre";
+                const precio = Number(p.precioBase ?? p.PrecioBase ?? p.precio_base ?? 0).toFixed(2);
+                return `<option value="${id}">${nombre} (L. ${precio})</option>`;
+            }).join("");
 
             const rowHtml = `
                     <div class="detalle-row">
-                        <select class="det-producto" required><option value="">Producto...</option>${opciones}</select>
+                        <select class="det-producto" required>
+                            <option value="">${productosDisponibles.length ? "Producto..." : "Sin productos disponibles"}</option>
+                            ${opciones}
+                        </select>
                         <input type="number" class="det-cantidad" min="1" value="1" required>
                         <input type="text" class="det-nota" placeholder="Nota personalización">
                         <button type="button" class="btn btn-secondary" onclick="$(this).parent().remove()">X</button>
@@ -478,9 +547,9 @@
             $(".detalle-row").each(function () {
                 const idProducto = parseInt($(this).find(".det-producto").val());
                 const cantidad = parseInt($(this).find(".det-cantidad").val());
-                const notaPersonalizacion = $(this).find(".det-nota").val() || null;
+                const notaPersonalizacion = $(this).find(".det-nota").val()?.trim() || null;
 
-                if (idProducto > 0) {
+                if (!isNaN(idProducto) && idProducto > 0 && !isNaN(cantidad) && cantidad > 0) {
                     detalles.push({ idProducto, cantidad, notaPersonalizacion });
                 }
             });
@@ -496,23 +565,27 @@
                 type: "POST",
                 data: JSON.stringify(detalles),
                 success: function (data) {
-                    $("#totalPreview").text(`Total estimado: L. ${Number(data.total).toFixed(2)}`);
+                    $("#totalPreview").text(`Total estimado: L. ${Number(data.total ?? data.Total).toFixed(2)}`);
                 },
                 error: function (xhr) {
-                    alert(xhr.responseJSON?.mensaje || "Error al calcular.");
+                    alert(extraerMensajeError(xhr, "Error al calcular."));
                 }
             });
         }
 
         function guardarCotizacion() {
+            const idCliente = parseInt($("#idCliente").val());
+            const idUsuario = parseInt($("#idUsuario").val());
             const detalles = obtenerDetallesFormulario();
+
+            if (isNaN(idCliente) || idCliente <= 0) return alert("Seleccione un cliente.");
             if (!detalles.length) return alert("Agrega al menos un producto.");
 
             const payload = {
-                idCliente: parseInt($("#idCliente").val()),
-                idUsuario: parseInt($("#idUsuario").val()),
+                idCliente: idCliente,
+                idUsuario: idUsuario,
                 vigencia: $("#vigencia").val(),
-                descripcionTrabajo: $("#descripcionTrabajo").val(),
+                descripcionTrabajo: $("#descripcionTrabajo").val()?.trim() || null,
                 estado: $("#estado").val(),
                 detalles: detalles
             };
@@ -526,7 +599,7 @@
                     cargarCotizaciones();
                 },
                 error: function (xhr) {
-                    alert(xhr.responseJSON?.mensaje || "No se pudo guardar la cotización.");
+                    alert(extraerMensajeError(xhr, "No se pudo guardar la cotización."));
                 }
             });
         }
@@ -537,23 +610,23 @@
             $.ajax({
                 url: `${API_URL}/${id}/estado`,
                 type: "PATCH",
-                data: JSON.stringify(nuevoEstado), // CotizacionesController espera [FromBody] string nuevoEstado
+                data: JSON.stringify(nuevoEstado),
                 success: function () {
                     cargarCotizaciones();
                 },
                 error: function (xhr) {
-                    alert(xhr.responseJSON?.mensaje || "Error al cambiar estado.");
+                    alert(extraerMensajeError(xhr, "Error al cambiar estado."));
                     cargarCotizaciones();
                 }
             });
         }
 
-        // Flujo KAN-91 con AJAX usando ConvertirCotizacionPedidoDto
         function convertirAPedido(id) {
             const fecha = prompt("Fecha de entrega estimada (AAAA-MM-DD) o deja vacío para +7 días:");
             if (fecha === null) return;
 
-            const payload = fecha.trim() ? { fechaEntregaEstimada: fecha.trim() } : {};
+            // Envía la cadena "AAAA-MM-DD" o null directamente como espera DateOnly? en el backend
+            const payload = fecha.trim() ? fecha.trim() : null;
 
             $.ajax({
                 url: `${API_URL}/${id}/convertir-a-pedido`,
@@ -564,7 +637,7 @@
                     cargarCotizaciones();
                 },
                 error: function (xhr) {
-                    alert(xhr.responseJSON?.mensaje || "No se pudo convertir a pedido.");
+                    alert(extraerMensajeError(xhr, "No se pudo convertir a pedido."));
                 }
             });
         }
@@ -572,19 +645,26 @@
         function eliminarCotizacion(id) {
             if (!confirm(`¿Eliminar cotización #${id}?`)) return;
 
-            $.ajax({
+            $.ajax({a
                 url: `${API_URL}/${id}`,
                 type: "DELETE",
                 success: function () {
                     cargarCotizaciones();
                 },
                 error: function (xhr) {
-                    alert(xhr.responseJSON?.mensaje || "No se pudo eliminar.");
+                    alert(extraerMensajeError(xhr, "No se pudo eliminar."));
                 }
             });
         }
 
-        function abrirModal() {
+        async function abrirModal() {
+            $("#idUsuario").val(obtenerIdUsuarioDesdeToken());
+            if (!clientesDisponibles.length) {
+                await cargarClientes();
+            }
+            if (!productosDisponibles.length) {
+                await cargarProductos();
+            }
             $("#listaDetalles").empty();
             agregarFilaProducto();
             $("#modalCotizacion").addClass("open");
@@ -593,6 +673,9 @@
         function cerrarModal() {
             $("#modalCotizacion").removeClass("open");
             $("#formCotizacion")[0].reset();
+            const hoy = new Date();
+            hoy.setDate(hoy.getDate() + 15);
+            $("#vigencia").val(hoy.toISOString().split("T")[0]);
             $("#totalPreview").text("Total estimado: L. 0.00");
         }
     </script>
