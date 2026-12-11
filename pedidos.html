@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arka Desing - Pedidos</title>
+    <!-- jQuery para peticiones AJAX -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        :root {
+            --primary: #5e35b1;
+            --primary-dark: #4527a0;
+            --bg-light: #f4f5f7;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --white: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Barra lateral */
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%);
+            color: var(--white);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .sidebar .brand {
+                font-size: 1.3rem;
+                font-weight: 700;
+                margin-bottom: 24px;
+                padding-left: 12px;
+            }
+
+            .sidebar a {
+                color: rgba(255, 255, 255, 0.85);
+                text-decoration: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                transition: background 0.2s;
+            }
+
+                .sidebar a:hover, .sidebar a.active {
+                    background-color: rgba(255, 255, 255, 0.18);
+                    color: var(--white);
+                    font-weight: 600;
+                }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+
+            .btn:hover {
+                background-color: var(--primary-dark);
+            }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-dark);
+        }
+
+            .btn-secondary:hover {
+                background-color: #d1d5db;
+            }
+
+        .btn-success {
+            background-color: #059669;
+            color: var(--white);
+        }
+
+        /* Barra de filtros */
+        .toolbar {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        select, input {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+            select:focus, input:focus {
+                border-color: var(--primary);
+            }
+
+        /* Tabla */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        /* Badges de estado */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .badge-recibido {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-en-diseno {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-en-produccion {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .badge-listo {
+            background: #cffafe;
+            color: #155e75;
+        }
+
+        .badge-entregado {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 0.85rem;
+                font-weight: 600;
+                margin-bottom: 5px;
+            }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Arka Desing</div>
+        <a href="panel.html">Panel Principal</a>
+        <a href="cotizaciones.html">Cotizaciones</a>
+        <a href="pedidos.html" class="active">Pedidos</a>
+        <a href="productos.html">Productos</a>
+        <a href="categorias.html">Categorías</a>
+        <a href="disenos.html">Diseños</a>
+        <a href="proveedores.html">Proveedores</a>
+        <a href="usuarios.html">Usuarios</a>
+        <a href="index.html" onclick="localStorage.clear()" style="margin-top: auto;">Cerrar sesión</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>Gestión de Pedidos</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Controla el avance de producción, pagos y entregas</p>
+            </div>
+            <button class="btn" onclick="abrirModalPedido()">+ Nuevo Pedido Directo</button>
+        </div>
+
+        <div class="toolbar">
+            <label for="filtroEstado" style="font-weight: 600; white-space: nowrap;">Filtrar estado:</label>
+            <select id="filtroEstado" onchange="filtrarPedidos()" style="max-width: 220px;">
+                <option value="">Todos</option>
+                <option value="recibido">Recibido</option>
+                <option value="en diseno">En Diseño</option>
+                <option value="en produccion">En Producción</option>
+                <option value="listo">Listo</option>
+                <option value="entregado">Entregado</option>
+                <option value="cancelado">Cancelado</option>
+            </select>
+            <button class="btn btn-secondary" onclick="cargarPedidos()">Actualizar</button>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Cotización</th>
+                        <th>Fecha</th>
+                        <th>Entrega Est.</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                        <th>Saldo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPedidos">
+                    <tr><td colspan="9" style="text-align:center;">Cargando pedidos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Nuevo Pedido -->
+    <div class="modal" id="modalPedido">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2>Nuevo Pedido Directo</h2>
+                <button class="btn btn-secondary" onclick="cerrarModalPedido()" style="padding: 4px 10px;">X</button>
+            </div>
+
+            <form id="formPedido">
+                <div class="form-group">
+                    <label for="idCliente">Cliente</label>
+                    <select id="idCliente" required>
+                        <option value="">Seleccione un cliente...</option>
+                    </select>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label for="idUsuario">ID Usuario</label>
+                        <input type="number" id="idUsuario" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaEntregaEstimada">Entrega Estimada</label>
+                        <input type="date" id="fechaEntregaEstimada" required>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label for="total">Total (L.)</label>
+                        <input type="number" step="0.01" min="0" id="total" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="saldo">Saldo Pendiente (L.)</label>
+                        <input type="number" step="0.01" min="0" id="saldo" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalPedido()">Cancelar</button>
+                    <button type="submit" class="btn">Guardar Pedido</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Registrar Pago -->
+    <div class="modal" id="modalPago">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2 id="tituloModalPago">Registrar Pago</h2>
+                <button class="btn btn-secondary" onclick="cerrarModalPago()" style="padding: 4px 10px;">X</button>
+            </div>
+
+            <form id="formPago">
+                <input type="hidden" id="pagoIdPedido">
+
+                <div class="form-group">
+                    <label for="montoPago">Monto a abonar (L.)</label>
+                    <input type="number" step="0.01" min="0.01" id="montoPago" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="metodoPago">Método de Pago</label>
+                    <select id="metodoPago" required>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="transferencia">Transferencia</option>
+                        <option value="tarjeta">Tarjeta</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModalPago()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Confirmar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/api/Pedidos";
+        const CLIENTES_URL = "/api/Clientes";
+        const PAGOS_URL = "/api/Pagos";
+
+        let listaPedidos = [];
+        let mapaClientes = {};
+
+        // Configuración global AJAX para enviar siempre el token JWT y Content-Type JSON
+        $.ajaxSetup({
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function (xhr) {
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token");
+                if (token) {
+                    xhr.setRequestHeader("Authorization", "Bearer " + token);
+                }
+            }
+        });
+
+        $(document).ready(function () {
+            const entregaDefault = new Date();
+            entregaDefault.setDate(entregaDefault.getDate() + 7);
+            $("#fechaEntregaEstimada").val(entregaDefault.toISOString().split("T")[0]);
+
+            $("#total").on("input", function () {
+                $("#saldo").val($(this).val());
+            });
+
+            $("#formPedido").on("submit", function (e) {
+                e.preventDefault();
+                guardarPedido();
+            });
+
+            $("#formPago").on("submit", function (e) {
+                e.preventDefault();
+                registrarPago();
+            });
+
+            cargarClientes();
+            cargarPedidos();
+        });
+
+        function cargarClientes() {
+            $.ajax({
+                url: CLIENTES_URL,
+                type: "GET",
+                success: function (clientes) {
+                    const $select = $("#idCliente");
+                    clientes.forEach(c => {
+                        const id = c.idCliente ?? c.id_cliente ?? c.id;
+                        const nombre = c.nombre ?? `Cliente #${id}`;
+                        mapaClientes[id] = nombre;
+                        $select.append(`<option value="${id}">${nombre}</option>`);
+                    });
+                    if (listaPedidos.length) filtrarPedidos();
+                },
+                error: function (xhr) {
+                    console.warn("No se pudieron cargar los clientes:", xhr.responseText);
+                }
+            });
+        }
+
+        function cargarPedidos() {
+            $.ajax({
+                url: API_URL,
+                type: "GET",
+                success: function (data) {
+                    listaPedidos = data;
+                    filtrarPedidos();
+                },
+                error: function (xhr) {
+                    const msg = xhr.response
