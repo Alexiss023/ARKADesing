@@ -1,7 +1,7 @@
-using ARKADesingAPI.DTOs;
 using ARKADesingAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection;
 
 namespace ARKADesingAPI.Controllers
 {
@@ -11,477 +11,289 @@ namespace ARKADesingAPI.Controllers
     {
         private readonly ArkaDbContext _context;
 
-        // Estados permitidos para el flujo de cotizaciones
-        private static readonly string[] EstadosValidos = { "Pendiente", "Aprobada", "Rechazada", "Vencida", "Convertida" };
-
         public CotizacionesController(ArkaDbContext context)
         {
             _context = context;
         }
 
-        // 1. GET: api/Cotizaciones (Lista todas las cotizaciones con cliente y productos)
+        // GET: api/Cotizaciones
         [HttpGet]
         public async Task<ActionResult<IEnumerable<object>>> GetCotizaciones()
         {
-            var cotizaciones = await _context.Cotizacions
+            var lista = await _context.Cotizacions
                 .Include(c => c.IdClienteNavigation)
-                .Include(c => c.DetalleCotizacions)
-                    .ThenInclude(d => d.IdProductoNavigation)
+                .OrderByDescending(c => c.IdCotizacion)
                 .Select(c => new
                 {
                     c.IdCotizacion,
                     c.IdCliente,
-                    Cliente = c.IdClienteNavigation.Nombre,
+                    Cliente = c.IdClienteNavigation != null ? c.IdClienteNavigation.Nombre : $"Cliente #{c.IdCliente}",
                     c.IdUsuario,
                     c.Fecha,
                     c.Vigencia,
                     c.DescripcionTrabajo,
                     c.Estado,
-                    c.Total,
-                    Detalles = c.DetalleCotizacions.Select(d => new
-                    {
-                        d.IdDetalleCotizacion,
-                        d.IdProducto,
-                        Producto = d.IdProductoNavigation.Nombre,
-                        d.Cantidad,
-                        d.PrecioUnitario,
-                        d.Subtotal,
-                        d.NotaPersonalizacion
-                    })
+                    c.Total
                 })
                 .ToListAsync();
 
-            return Ok(cotizaciones);
+            return Ok(lista);
         }
 
-        // 2. GET: api/Cotizaciones/5 (Consulta una cotización por ID con sus detalles)
+        // GET: api/Cotizaciones/estado/Pendiente
+        [HttpGet("estado/{estado}")]
+        public async Task<ActionResult<IEnumerable<object>>> GetPorEstado(string estado)
+        {
+            var lista = await _context.Cotizacions
+                .Include(c => c.IdClienteNavigation)
+                .Where(c => c.Estado.ToLower() == estado.ToLower())
+                .OrderByDescending(c => c.IdCotizacion)
+                .Select(c => new
+                {
+                    c.IdCotizacion,
+                    c.IdCliente,
+                    Cliente = c.IdClienteNavigation != null ? c.IdClienteNavigation.Nombre : $"Cliente #{c.IdCliente}",
+                    c.IdUsuario,
+                    c.Fecha,
+                    c.Vigencia,
+                    c.DescripcionTrabajo,
+                    c.Estado,
+                    c.Total
+                })
+                .ToListAsync();
+
+            return Ok(lista);
+        }
+
+        // GET: api/Cotizaciones/5 (Incluye detalles para el recibo de impresión)
         [HttpGet("{id}")]
         public async Task<ActionResult<object>> GetCotizacion(int id)
         {
-            var cotizacion = await _context.Cotizacions
+            var cot = await _context.Cotizacions
                 .Include(c => c.IdClienteNavigation)
+                .Include(c => c.IdUsuarioNavigation)
                 .Include(c => c.DetalleCotizacions)
                     .ThenInclude(d => d.IdProductoNavigation)
-                .Where(c => c.IdCotizacion == id)
-                .Select(c => new
-                {
-                    c.IdCotizacion,
-                    c.IdCliente,
-                    Cliente = c.IdClienteNavigation.Nombre,
-                    c.IdUsuario,
-                    c.Fecha,
-                    c.Vigencia,
-                    c.DescripcionTrabajo,
-                    c.Estado,
-                    c.Total,
-                    Detalles = c.DetalleCotizacions.Select(d => new
-                    {
-                        d.IdDetalleCotizacion,
-                        d.IdProducto,
-                        Producto = d.IdProductoNavigation.Nombre,
-                        d.Cantidad,
-                        d.PrecioUnitario,
-                        d.Subtotal,
-                        d.NotaPersonalizacion
-                    })
-                })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(c => c.IdCotizacion == id);
 
-            if (cotizacion == null)
-            {
+            if (cot == null)
                 return NotFound(new { mensaje = "Cotización no encontrada." });
-            }
-
-            return Ok(cotizacion);
-        }
-
-        // 3. GET: api/Cotizaciones/estado/Pendiente (Filtra cotizaciones por estado)
-        [HttpGet("estado/{estado}")]
-        public async Task<ActionResult<IEnumerable<object>>> GetCotizacionesPorEstado(string estado)
-        {
-            var cotizaciones = await _context.Cotizacions
-                .Include(c => c.IdClienteNavigation)
-                .Where(c => c.Estado.ToLower() == estado.Trim().ToLower())
-                .Select(c => new
-                {
-                    c.IdCotizacion,
-                    c.IdCliente,
-                    Cliente = c.IdClienteNavigation.Nombre,
-                    c.Fecha,
-                    c.Vigencia,
-                    c.Total,
-                    c.Estado
-                })
-                .ToListAsync();
-
-            return Ok(cotizaciones);
-        }
-
-        // 4. POST: api/Cotizaciones/calcular (Previsualiza subtotales y total sin guardar)
-        [HttpPost("calcular")]
-        public async Task<ActionResult<object>> CalcularCotizacion([FromBody] List<DetalleCotizacionCreateDTO> detalles)
-        {
-            if (detalles == null || !detalles.Any())
-            {
-                return BadRequest(new { mensaje = "Debe enviar al menos un producto para calcular." });
-            }
-
-            decimal totalGeneral = 0;
-            var detallesCalculados = new List<object>();
-
-            foreach (var item in detalles)
-            {
-                if (item.Cantidad <= 0)
-                {
-                    return BadRequest(new { mensaje = $"La cantidad para el producto ID {item.IdProducto} debe ser mayor a 0." });
-                }
-
-                var producto = await _context.Productos.FindAsync(item.IdProducto);
-                if (producto == null)
-                {
-                    return BadRequest(new { mensaje = $"El producto con ID {item.IdProducto} no existe." });
-                }
-
-                decimal precioUnitario = producto.PrecioBase;
-                decimal subtotal = precioUnitario * item.Cantidad;
-                totalGeneral += subtotal;
-
-                detallesCalculados.Add(new
-                {
-                    item.IdProducto,
-                    Producto = producto.Nombre,
-                    item.Cantidad,
-                    PrecioUnitario = precioUnitario,
-                    Subtotal = subtotal,
-                    item.NotaPersonalizacion
-                });
-            }
 
             return Ok(new
             {
-                detalles = detallesCalculados,
-                total = totalGeneral
+                cot.IdCotizacion,
+                cot.IdCliente,
+                Cliente = cot.IdClienteNavigation?.Nombre ?? $"Cliente #{cot.IdCliente}",
+                cot.IdUsuario,
+                Usuario = cot.IdUsuarioNavigation?.Nombre ?? $"Usuario #{cot.IdUsuario}",
+                cot.Fecha,
+                cot.Vigencia,
+                cot.DescripcionTrabajo,
+                cot.Estado,
+                cot.Total,
+                Detalles = cot.DetalleCotizacions.Select(d => new
+                {
+                    d.IdDetalleCotizacion,
+                    d.IdProducto,
+                    Producto = d.IdProductoNavigation?.Nombre ?? $"Producto #{d.IdProducto}",
+                    d.Cantidad,
+                    d.PrecioUnitario,
+                    d.Subtotal,
+                    d.NotaPersonalizacion
+                })
             });
         }
 
-        // 5. POST: api/Cotizaciones (Crea la cotización con sus detalles y calcula subtotales y total)
+        // POST: api/Cotizaciones/calcular
+        [HttpPost("calcular")]
+        public async Task<IActionResult> CalcularTotal([FromBody] List<DetalleCotizacionInputDto> detalles)
+        {
+            if (detalles == null || !detalles.Any())
+                return BadRequest(new { mensaje = "Debes agregar al menos un producto." });
+
+            decimal total = 0;
+            foreach (var item in detalles)
+            {
+                var prod = await _context.Productos.FindAsync(item.IdProducto);
+                if (prod != null)
+                {
+                    total += prod.PrecioBase * item.Cantidad;
+                }
+            }
+
+            return Ok(new { total });
+        }
+
+        // POST: api/Cotizaciones
         [HttpPost]
-        public async Task<ActionResult> PostCotizacion(CotizacionCreateDTO dto)
+        public async Task<IActionResult> PostCotizacion([FromBody] CrearCotizacionDto dto)
         {
             if (dto.Detalles == null || !dto.Detalles.Any())
-            {
-                return BadRequest(new { mensaje = "La cotización debe incluir al menos un producto." });
-            }
+                return BadRequest(new { mensaje = "La cotización debe tener al menos un producto." });
 
-            bool clienteExiste = await _context.Clientes.AnyAsync(c => c.IdCliente == dto.IdCliente);
-            if (!clienteExiste)
-            {
-                return BadRequest(new { mensaje = "El cliente especificado no existe." });
-            }
-
-            bool usuarioExiste = await _context.Usuarios.AnyAsync(u => u.IdUsuario == dto.IdUsuario);
-            if (!usuarioExiste)
-            {
-                return BadRequest(new { mensaje = "El usuario especificado no existe." });
-            }
-
-            var estadoNormalizado = EstadosValidos.FirstOrDefault(e => e.Equals(dto.Estado?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "Pendiente";
-
-            var nuevaCotizacion = new Cotizacion
+            var cotizacion = new Cotizacion
             {
                 IdCliente = dto.IdCliente,
-                IdUsuario = dto.IdUsuario,
+                IdUsuario = dto.IdUsuario > 0 ? dto.IdUsuario : 1,
                 Fecha = DateOnly.FromDateTime(DateTime.Now),
                 Vigencia = dto.Vigencia,
                 DescripcionTrabajo = dto.DescripcionTrabajo,
-                Estado = estadoNormalizado,
-                Total = 0
+                Estado = string.IsNullOrWhiteSpace(dto.Estado) ? "Pendiente" : dto.Estado
             };
 
-            decimal totalGeneral = 0;
-
+            decimal total = 0;
             foreach (var item in dto.Detalles)
             {
-                if (item.Cantidad <= 0)
-                {
-                    return BadRequest(new { mensaje = $"La cantidad para el producto ID {item.IdProducto} debe ser mayor a 0." });
-                }
-
                 var producto = await _context.Productos.FindAsync(item.IdProducto);
                 if (producto == null)
-                {
-                    return BadRequest(new { mensaje = $"El producto con ID {item.IdProducto} no existe." });
-                }
+                    return BadRequest(new { mensaje = $"El producto #{item.IdProducto} no existe." });
 
-                decimal precioUnitario = producto.PrecioBase;
-                decimal subtotal = precioUnitario * item.Cantidad;
-                totalGeneral += subtotal;
+                decimal subtotal = producto.PrecioBase * item.Cantidad;
+                total += subtotal;
 
-                nuevaCotizacion.DetalleCotizacions.Add(new DetalleCotizacion
+                cotizacion.DetalleCotizacions.Add(new DetalleCotizacion
                 {
                     IdProducto = item.IdProducto,
                     Cantidad = item.Cantidad,
-                    PrecioUnitario = precioUnitario,
+                    PrecioUnitario = producto.PrecioBase,
                     Subtotal = subtotal,
                     NotaPersonalizacion = item.NotaPersonalizacion
                 });
             }
 
-            nuevaCotizacion.Total = totalGeneral;
-
-            _context.Cotizacions.Add(nuevaCotizacion);
+            cotizacion.Total = total;
+            _context.Cotizacions.Add(cotizacion);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetCotizacion), new { id = nuevaCotizacion.IdCotizacion }, new
+            return Ok(new
             {
-                mensaje = "Cotización creada exitosamente.",
-                idCotizacion = nuevaCotizacion.IdCotizacion,
-                estado = nuevaCotizacion.Estado,
-                totalCalculado = nuevaCotizacion.Total
+                mensaje = "Cotización creada correctamente.",
+                idCotizacion = cotizacion.IdCotizacion,
+                total = cotizacion.Total
             });
         }
 
-        // 6. PUT: api/Cotizaciones/5 (Edita productos/datos de la cotización y recalcula total)
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutCotizacion(int id, CotizacionCreateDTO dto)
+        // PATCH: api/Cotizaciones/5/estado
+        [HttpPatch("{id}/estado")]
+        public async Task<IActionResult> CambiarEstado(int id, [FromBody] string nuevoEstado)
         {
-            var cotizacionExistente = await _context.Cotizacions
+            var cot = await _context.Cotizacions.FindAsync(id);
+            if (cot == null)
+                return NotFound(new { mensaje = "Cotización no encontrada." });
+
+            cot.Estado = nuevoEstado;
+            await _context.SaveChangesAsync();
+
+            return Ok(new { mensaje = "Estado actualizado correctamente." });
+        }
+
+        // POST: api/Cotizaciones/5/convertir-a-pedido
+        [HttpPost("{id}/convertir-a-pedido")]
+        public async Task<IActionResult> ConvertirAPedido(int id, [FromBody] DateOnly? fechaEntrega)
+        {
+            var cot = await _context.Cotizacions
                 .Include(c => c.DetalleCotizacions)
                 .FirstOrDefaultAsync(c => c.IdCotizacion == id);
 
-            if (cotizacionExistente == null)
-            {
+            if (cot == null)
                 return NotFound(new { mensaje = "Cotización no encontrada." });
-            }
 
-            if (cotizacionExistente.Estado == "Convertida")
+            if (cot.Estado.Equals("Convertida", StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { mensaje = "Esta cotización ya fue convertida a pedido." });
+
+            var hoy = DateOnly.FromDateTime(DateTime.Now);
+            var entrega = fechaEntrega ?? DateOnly.FromDateTime(DateTime.Now.AddDays(7));
+
+            var pedido = new Pedido
             {
-                return BadRequest(new { mensaje = "No se puede editar una cotización que ya fue convertida en pedido." });
-            }
+                IdCliente = cot.IdCliente,
+                IdUsuario = cot.IdUsuario,
+                IdCotizacion = cot.IdCotizacion,
+                Estado = "Pendiente",
+                Total = cot.Total
+            };
 
-            if (dto.Detalles == null || !dto.Detalles.Any())
+            AsignarFechaSiExiste(pedido, new[] { "FechaPedido", "Fecha", "FechaCreacion" }, hoy);
+            AsignarFechaSiExiste(pedido, new[] { "FechaEntregaEstimada", "FechaEntrega" }, entrega);
+
+            foreach (var det in cot.DetalleCotizacions)
             {
-                return BadRequest(new { mensaje = "La cotización debe incluir al menos un producto." });
-            }
-
-            cotizacionExistente.IdCliente = dto.IdCliente;
-            cotizacionExistente.IdUsuario = dto.IdUsuario;
-            cotizacionExistente.Vigencia = dto.Vigencia;
-            cotizacionExistente.DescripcionTrabajo = dto.DescripcionTrabajo;
-
-            var estadoNormalizado = EstadosValidos.FirstOrDefault(e => e.Equals(dto.Estado?.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (estadoNormalizado != null)
-            {
-                cotizacionExistente.Estado = estadoNormalizado;
-            }
-
-            _context.DetalleCotizacions.RemoveRange(cotizacionExistente.DetalleCotizacions);
-
-            decimal totalGeneral = 0;
-
-            foreach (var item in dto.Detalles)
-            {
-                if (item.Cantidad <= 0)
+                pedido.DetallePedidos.Add(new DetallePedido
                 {
-                    return BadRequest(new { mensaje = $"La cantidad para el producto ID {item.IdProducto} debe ser mayor a 0." });
-                }
-
-                var producto = await _context.Productos.FindAsync(item.IdProducto);
-                if (producto == null)
-                {
-                    return BadRequest(new { mensaje = $"El producto con ID {item.IdProducto} no existe." });
-                }
-
-                decimal precioUnitario = producto.PrecioBase;
-                decimal subtotal = precioUnitario * item.Cantidad;
-                totalGeneral += subtotal;
-
-                cotizacionExistente.DetalleCotizacions.Add(new DetalleCotizacion
-                {
-                    IdProducto = item.IdProducto,
-                    Cantidad = item.Cantidad,
-                    PrecioUnitario = precioUnitario,
-                    Subtotal = subtotal,
-                    NotaPersonalizacion = item.NotaPersonalizacion
+                    IdProducto = det.IdProducto,
+                    Cantidad = det.Cantidad,
+                    PrecioUnitario = det.PrecioUnitario,
+                    Subtotal = det.Subtotal,
+                    NotaPersonalizacion = det.NotaPersonalizacion
                 });
             }
 
-            cotizacionExistente.Total = totalGeneral;
+            cot.Estado = "Convertida";
+            _context.Pedidos.Add(pedido);
             await _context.SaveChangesAsync();
 
             return Ok(new
             {
-                mensaje = "Cotización actualizada y total recalculado.",
-                idCotizacion = cotizacionExistente.IdCotizacion,
-                totalCalculado = cotizacionExistente.Total
+                mensaje = "Cotización convertida a pedido exitosamente.",
+                idPedido = pedido.IdPedido
             });
         }
 
-        // 7. PATCH: api/Cotizaciones/5/estado (Cambia el estado de la cotización con validaciones)
-        [HttpPatch("{id}/estado")]
-        public async Task<IActionResult> CambiarEstadoCotizacion(int id, [FromBody] string nuevoEstado)
-        {
-            if (string.IsNullOrWhiteSpace(nuevoEstado))
-            {
-                return BadRequest(new { mensaje = "Debe indicar el nuevo estado." });
-            }
-
-            var estadoNormalizado = EstadosValidos.FirstOrDefault(e => e.Equals(nuevoEstado.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (estadoNormalizado == null)
-            {
-                return BadRequest(new
-                {
-                    mensaje = $"Estado '{nuevoEstado}' no válido. Estados permitidos: {string.Join(", ", EstadosValidos)}."
-                });
-            }
-
-            var cotizacion = await _context.Cotizacions.FindAsync(id);
-            if (cotizacion == null)
-            {
-                return NotFound(new { mensaje = "Cotización no encontrada." });
-            }
-
-            if (estadoNormalizado == "Aprobada" && cotizacion.Vigencia < DateOnly.FromDateTime(DateTime.Now))
-            {
-                cotizacion.Estado = "Vencida";
-                await _context.SaveChangesAsync();
-                return BadRequest(new { mensaje = "La fecha de vigencia expiró; no se puede aprobar. Estado actualizado a Vencida." });
-            }
-
-            if (cotizacion.Estado == "Convertida" && estadoNormalizado != "Convertida")
-            {
-                return BadRequest(new { mensaje = "No se puede cambiar el estado de una cotización que ya fue convertida en pedido." });
-            }
-
-            cotizacion.Estado = estadoNormalizado;
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                mensaje = $"Estado actualizado a '{estadoNormalizado}'.",
-                idCotizacion = cotizacion.IdCotizacion,
-                estado = cotizacion.Estado
-            });
-        }
-
-        // 8. DELETE: api/Cotizaciones/5
+        // DELETE: api/Cotizaciones/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCotizacion(int id)
         {
-            var cotizacion = await _context.Cotizacions
+            var cot = await _context.Cotizacions
                 .Include(c => c.DetalleCotizacions)
-                .Include(c => c.Pedido)
                 .FirstOrDefaultAsync(c => c.IdCotizacion == id);
 
-            if (cotizacion == null)
-            {
+            if (cot == null)
                 return NotFound(new { mensaje = "Cotización no encontrada." });
-            }
 
-            if (cotizacion.Pedido != null)
-            {
-                return BadRequest(new { mensaje = "No se puede eliminar la cotización porque ya tiene un pedido asociado." });
-            }
-
-            _context.DetalleCotizacions.RemoveRange(cotizacion.DetalleCotizacions);
-            _context.Cotizacions.Remove(cotizacion);
+            _context.DetalleCotizacions.RemoveRange(cot.DetalleCotizacions);
+            _context.Cotizacions.Remove(cot);
             await _context.SaveChangesAsync();
 
-            return NoContent();
+            return Ok(new { mensaje = "Cotización eliminada correctamente." });
         }
 
-        // 9. POST: api/Cotizaciones/5/convertir-a-pedido (Flujo KAN-91)
-        [HttpPost("{id}/convertir-a-pedido")]
-        public async Task<IActionResult> ConvertirAPedido(int id, [FromBody] DateOnly? fechaEntregaEstimada = null)
+        private static void AsignarFechaSiExiste(object entidad, string[] posiblesNombres, DateOnly valor)
         {
-            var cotizacion = await _context.Cotizacions
-                .Include(c => c.DetalleCotizacions)
-                .Include(c => c.Pedido)
-                .FirstOrDefaultAsync(c => c.IdCotizacion == id);
-
-            if (cotizacion == null)
+            var tipo = entidad.GetType();
+            foreach (var nombre in posiblesNombres)
             {
-                return NotFound(new { mensaje = "Cotización no encontrada." });
-            }
-
-            // Validar que esté en estado "Aprobada"
-            if (!string.Equals(cotizacion.Estado, "Aprobada", StringComparison.OrdinalIgnoreCase))
-            {
-                return BadRequest(new { mensaje = $"Solo se pueden convertir cotizaciones aprobadas. Estado actual: '{cotizacion.Estado}'." });
-            }
-
-            // Validar que no haya sido convertida antes
-            if (cotizacion.Pedido != null || cotizacion.Estado == "Convertida")
-            {
-                return BadRequest(new { mensaje = "Esta cotización ya fue convertida a pedido anteriormente." });
-            }
-
-            // Validar que la vigencia no haya expirado
-            if (cotizacion.Vigencia < DateOnly.FromDateTime(DateTime.Now))
-            {
-                cotizacion.Estado = "Vencida";
-                await _context.SaveChangesAsync();
-                return BadRequest(new { mensaje = "La cotización está vencida y no puede convertirse en pedido." });
-            }
-
-            using var transaction = await _context.Database.BeginTransactionAsync();
-
-            try
-            {
-                // 1. Crear el Pedido
-                var nuevoPedido = new Pedido
+                var prop = tipo.GetProperty(nombre, BindingFlags.Public | BindingFlags.Instance);
+                if (prop != null && prop.CanWrite)
                 {
-                    IdCliente = cotizacion.IdCliente,
-                    IdUsuario = cotizacion.IdUsuario,
-                    IdCotizacion = cotizacion.IdCotizacion,
-                    Fecha = DateOnly.FromDateTime(DateTime.Now),
-                    FechaEntregaEstimada = fechaEntregaEstimada ?? DateOnly.FromDateTime(DateTime.Now.AddDays(7)),
-                    Estado = "recibido",
-                    Total = cotizacion.Total,
-                    Saldo = cotizacion.Total
-                };
-
-                _context.Pedidos.Add(nuevoPedido);
-                await _context.SaveChangesAsync();
-
-                // 2. Copiar los productos de DetalleCotizacion a DetallePedido
-                foreach (var det in cotizacion.DetalleCotizacions)
-                {
-                    var detallePedido = new DetallePedido
+                    if (prop.PropertyType == typeof(DateOnly) || prop.PropertyType == typeof(DateOnly?))
                     {
-                        IdPedido = nuevoPedido.IdPedido,
-                        IdProducto = det.IdProducto,
-                        Cantidad = det.Cantidad,
-                        PrecioUnitario = det.PrecioUnitario,
-                        Subtotal = det.Subtotal
-                    };
-                    _context.DetallePedidos.Add(detallePedido);
+                        prop.SetValue(entidad, valor);
+                        return;
+                    }
+                    if (prop.PropertyType == typeof(DateTime) || prop.PropertyType == typeof(DateTime?))
+                    {
+                        prop.SetValue(entidad, valor.ToDateTime(TimeOnly.MinValue));
+                        return;
+                    }
                 }
-
-                // 3. Cambiar el estado de la cotización a "Convertida"
-                cotizacion.Estado = "Convertida";
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                return Ok(new
-                {
-                    mensaje = "Cotización convertida a pedido exitosamente.",
-                    idPedido = nuevoPedido.IdPedido,
-                    idCotizacion = cotizacion.IdCotizacion,
-                    estadoCotizacion = cotizacion.Estado,
-                    total = nuevoPedido.Total
-                });
-            }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync();
-                return StatusCode(500, new
-                {
-                    mensaje = "Error al convertir la cotización en pedido.",
-                    detalle = ex.InnerException?.Message ?? ex.Message
-                });
             }
         }
+    }
+
+    public class CrearCotizacionDto
+    {
+        public int IdCliente { get; set; }
+        public int IdUsuario { get; set; }
+        public DateOnly Vigencia { get; set; }
+        public string? DescripcionTrabajo { get; set; }
+        public string? Estado { get; set; }
+        public List<DetalleCotizacionInputDto> Detalles { get; set; } = new();
+    }
+
+    public class DetalleCotizacionInputDto
+    {
+        public int IdProducto { get; set; }
+        public int Cantidad { get; set; }
+        public string? NotaPersonalizacion { get; set; }
     }
 }
