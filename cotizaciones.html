@@ -105,6 +105,15 @@
             color: var(--white);
         }
 
+        .btn-print {
+            background-color: #1b365d;
+            color: var(--white);
+        }
+
+            .btn-print:hover {
+                background-color: #132744;
+            }
+
         .toolbar {
             background: var(--white);
             padding: 16px;
@@ -231,6 +240,102 @@
             margin-bottom: 8px;
             align-items: center;
         }
+
+        /* Estilos del Recibo / Comprobante */
+        .recibo-box {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            background: var(--white);
+        }
+
+        .recibo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #1b365d;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+
+        .recibo-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1b365d;
+            letter-spacing: 0.5px;
+        }
+
+        .recibo-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .recibo-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+        }
+
+        .recibo-tabla th {
+            background: #1b365d;
+            color: #ffffff;
+            padding: 10px;
+            font-size: 0.78rem;
+        }
+
+        .recibo-tabla td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.86rem;
+        }
+
+        .recibo-totales {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            font-size: 0.95rem;
+        }
+
+        .recibo-total-final {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #1b365d;
+            border-top: 2px solid #1b365d;
+            padding-top: 6px;
+            margin-top: 4px;
+        }
+
+        /* Reglas exclusivas para Impresión / Guardar PDF */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #areaImpresionRecibo, #areaImpresionRecibo * {
+                visibility: visible;
+            }
+
+            #areaImpresionRecibo {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                padding: 10px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -240,19 +345,20 @@
         <a href="panel.html">Panel Principal</a>
         <a href="cotizaciones.html" class="active">Cotizaciones</a>
         <a href="pedidos.html">Pedidos</a>
+        <a href="clientes.html">Clientes</a>
         <a href="productos.html">Productos</a>
         <a href="categorias.html">Categorías</a>
         <a href="disenos.html">Diseños</a>
         <a href="proveedores.html">Proveedores</a>
         <a href="usuarios.html">Usuarios</a>
-        <a href="index.html" onclick="localStorage.clear()" style="margin-top: auto;">Cerrar sesión</a>
+        <a href="index.html" onclick="localStorage.clear(); sessionStorage.clear();" style="margin-top: auto;">Cerrar sesión</a>
     </aside>
 
     <main class="main-content">
         <div class="header">
             <div>
                 <h1>Gestión de Cotizaciones</h1>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Administra cotizaciones y convierte las aprobadas en pedidos</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Administra cotizaciones, imprime comprobantes y convierte las aprobadas en pedidos</p>
             </div>
             <button class="btn" onclick="abrirModal()">+ Nueva Cotización</button>
         </div>
@@ -346,8 +452,72 @@
         </div>
     </div>
 
+    <!-- Modal Vista Previa / Impresión de Recibo de Cotización -->
+    <div class="modal" id="modalRecibo">
+        <div class="modal-content" style="max-width: 720px;">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2 style="color: #1b365d;">Comprobante de Cotización</h2>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+                    <button class="btn btn-secondary" onclick="cerrarModalRecibo()" style="padding: 6px 12px;">Cerrar</button>
+                </div>
+            </div>
+
+            <div id="areaImpresionRecibo" class="recibo-box">
+                <div class="recibo-header">
+                    <div>
+                        <div class="recibo-brand">ARKA DESING</div>
+                        <div class="recibo-sub">Diseño Gráfico, Impresión y Publicidad</div>
+                        <div class="recibo-sub">Tegucigalpa, Honduras</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 800; font-size: 1.1rem; color: #1b365d;" id="reciboNumero">COTIZACIÓN #000</div>
+                        <div class="recibo-sub" id="reciboFecha">Fecha: --/--/----</div>
+                        <div class="recibo-sub" id="reciboVigencia">Válida hasta: --/--/----</div>
+                        <div style="margin-top: 4px;" id="reciboEstadoBadge"></div>
+                    </div>
+                </div>
+
+                <div class="recibo-meta">
+                    <div>
+                        <strong>Cliente:</strong> <span id="reciboCliente">-</span><br>
+                        <strong>Atendido por:</strong> <span id="reciboUsuario">-</span>
+                    </div>
+                    <div>
+                        <strong>Descripción del trabajo:</strong><br>
+                        <span id="reciboDescripcion">Sin descripción adicional</span>
+                    </div>
+                </div>
+
+                <table class="recibo-tabla">
+                    <thead>
+                        <tr>
+                            <th>PRODUCTO</th>
+                            <th>NOTA / DETALLE</th>
+                            <th style="text-align:center;">CANT.</th>
+                            <th style="text-align:right;">PRECIO UNIT.</th>
+                            <th style="text-align:right;">SUBTOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reciboDetalleBody">
+                        <tr><td colspan="5" style="text-align:center;">Cargando detalle...</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="recibo-totales">
+                    <div class="recibo-total-final" id="reciboTotal">TOTAL: L. 0.00</div>
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 0.78rem; color: var(--text-muted); text-align: center;">
+                    Este documento es una cotización comercial sujeta a la fecha de vigencia indicada. ¡Gracias por preferir a ARKA DESIGN!
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const API_URL = "/api/Cotizaciones";
+        let listaCotizacionesCache = [];
         let productosDisponibles = [];
         let clientesDisponibles = [];
 
@@ -355,7 +525,7 @@
         $.ajaxSetup({
             contentType: "application/json; charset=utf-8",
             beforeSend: function (xhr) {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken");
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken") || sessionStorage.getItem("token");
                 if (token) {
                     xhr.setRequestHeader("Authorization", "Bearer " + token);
                 }
@@ -364,7 +534,7 @@
 
         function obtenerIdUsuarioDesdeToken() {
             try {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken");
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken") || sessionStorage.getItem("token");
                 if (!token) return 1;
                 const payload = JSON.parse(atob(token.split(".")[1]));
                 const claimId = payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] || payload.nameid || payload.sub;
@@ -420,6 +590,7 @@
                 type: "GET",
                 success: function (res) {
                     const data = extraerLista(res);
+                    listaCotizacionesCache = data;
                     const $tbody = $("#tablaCotizaciones");
                     if (!data.length) {
                         $tbody.html(`<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>`);
@@ -460,6 +631,7 @@
                                     <td><span class="badge badge-${estClass}">${est}</span></td>
                                     <td>L. ${total.toFixed(2)}</td>
                                     <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                                        <button class="btn btn-print" style="padding:4px 10px; font-size:0.8rem;" onclick="abrirRecibo(${id})">🖨️ Imprimir</button>
                                         ${btnConvertir}
                                         ${selectEstado}
                                         ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${id})">Eliminar</button>` : ""}
@@ -475,6 +647,75 @@
                     $("#tablaCotizaciones").html(`<tr><td colspan="7" style="text-align:center; color:#b91c1c;">${msg}</td></tr>`);
                 }
             });
+        }
+
+        function abrirRecibo(id) {
+            const resumen = listaCotizacionesCache.find(x => (x.idCotizacion ?? x.IdCotizacion) === id) || {};
+
+            $("#reciboNumero").text(`COTIZACIÓN #${id}`);
+            $("#reciboFecha").text(`Fecha: ${resumen.fecha ?? resumen.Fecha ?? "-"}`);
+            $("#reciboVigencia").text(`Válida hasta: ${resumen.vigencia ?? resumen.Vigencia ?? "-"}`);
+            $("#reciboCliente").text(resumen.cliente ?? resumen.Cliente ?? "-");
+            $("#reciboUsuario").text(resumen.usuario ?? resumen.Usuario ?? `Usuario #${resumen.idUsuario ?? resumen.IdUsuario ?? 1}`);
+            $("#reciboDescripcion").text(resumen.descripcionTrabajo ?? resumen.DescripcionTrabajo ?? "Sin descripción adicional");
+
+            const est = resumen.estado ?? resumen.Estado ?? "Pendiente";
+            $("#reciboEstadoBadge").html(`<span class="badge badge-${est.toLowerCase()}">${est}</span>`);
+            $("#reciboTotal").text(`TOTAL: L. ${Number(resumen.total ?? resumen.Total ?? 0).toFixed(2)}`);
+            $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center;">Cargando productos...</td></tr>`);
+            $("#modalRecibo").addClass("open");
+
+            $.ajax({
+                url: `${API_URL}/${id}`,
+                type: "GET",
+                success: function (cot) {
+                    if (cot.cliente || cot.Cliente) $("#reciboCliente").text(cot.cliente ?? cot.Cliente);
+                    if (cot.usuario || cot.Usuario) $("#reciboUsuario").text(cot.usuario ?? cot.Usuario);
+                    if (cot.descripcionTrabajo || cot.DescripcionTrabajo) {
+                        $("#reciboDescripcion").text(cot.descripcionTrabajo ?? cot.DescripcionTrabajo);
+                    }
+                    if (cot.fecha || cot.Fecha) $("#reciboFecha").text(`Fecha: ${cot.fecha ?? cot.Fecha}`);
+                    if (cot.vigencia || cot.Vigencia) $("#reciboVigencia").text(`Válida hasta: ${cot.vigencia ?? cot.Vigencia}`);
+
+                    const detalles = extraerLista(cot.detalles ?? cot.Detalles ?? cot.detalleCotizacions ?? cot.DetalleCotizacions);
+                    const totalCot = Number(cot.total ?? cot.Total ?? resumen.total ?? 0);
+                    $("#reciboTotal").text(`TOTAL: L. ${totalCot.toFixed(2)}`);
+
+                    if (!detalles.length) {
+                        $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Detalle de productos no especificado.</td></tr>`);
+                        return;
+                    }
+
+                    const filas = detalles.map(d => {
+                        const idProd = d.idProducto ?? d.IdProducto;
+                        const prodCache = productosDisponibles.find(p => (p.idProducto ?? p.IdProducto) === idProd);
+                        const nombreProd = d.producto ?? d.Producto ?? d.nombreProducto ?? d.NombreProducto ?? prodCache?.nombre ?? prodCache?.Nombre ?? `Producto #${idProd}`;
+                        const nota = d.notaPersonalizacion ?? d.NotaPersonalizacion ?? "-";
+                        const cant = Number(d.cantidad ?? d.Cantidad ?? 1);
+                        const precioUnit = Number(d.precioUnitario ?? d.PrecioUnitario ?? prodCache?.precioBase ?? prodCache?.PrecioBase ?? 0);
+                        const subtotal = Number(d.subtotal ?? d.Subtotal ?? (cant * precioUnit));
+
+                        return `
+                                <tr>
+                                    <td><strong>${nombreProd}</strong></td>
+                                    <td>${nota}</td>
+                                    <td style="text-align:center;">${cant}</td>
+                                    <td style="text-align:right;">L. ${precioUnit.toFixed(2)}</td>
+                                    <td style="text-align:right;"><strong>L. ${subtotal.toFixed(2)}</strong></td>
+                                </tr>
+                            `;
+                    }).join("");
+
+                    $("#reciboDetalleBody").html(filas);
+                },
+                error: function () {
+                    $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No se pudo obtener el desglose de ítems.</td></tr>`);
+                }
+            });
+        }
+
+        function cerrarModalRecibo() {
+            $("#modalRecibo").removeClass("open");
         }
 
         function poblarSelectClientes(clientes) {
@@ -625,7 +866,6 @@
             const fecha = prompt("Fecha de entrega estimada (AAAA-MM-DD) o deja vacío para +7 días:");
             if (fecha === null) return;
 
-            // Envía la cadena "AAAA-MM-DD" o null directamente como espera DateOnly? en el backend
             const payload = fecha.trim() ? fecha.trim() : null;
 
             $.ajax({
@@ -645,7 +885,7 @@
         function eliminarCotizacion(id) {
             if (!confirm(`¿Eliminar cotización #${id}?`)) return;
 
-            $.ajax({a
+            $.ajax({
                 url: `${API_URL}/${id}`,
                 type: "DELETE",
                 success: function () {
