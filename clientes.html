@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arka Desing - Clientes</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        :root {
+            --primary: #5e35b1;
+            --primary-dark: #4527a0;
+            --bg-light: #f4f5f7;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --white: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%);
+            color: var(--white);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .sidebar .brand {
+                font-size: 1.3rem;
+                font-weight: 700;
+                margin-bottom: 24px;
+                padding-left: 12px;
+            }
+
+            .sidebar a {
+                color: rgba(255, 255, 255, 0.85);
+                text-decoration: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                font-size: 0.95rem;
+                transition: background 0.2s;
+            }
+
+                .sidebar a:hover, .sidebar a.active {
+                    background-color: rgba(255, 255, 255, 0.18);
+                    color: var(--white);
+                    font-weight: 600;
+                }
+
+        .main-content {
+            flex: 1;
+            padding: 32px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+
+            .btn:hover {
+                background-color: var(--primary-dark);
+            }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-dark);
+        }
+
+            .btn-secondary:hover {
+                background-color: #d1d5db;
+            }
+
+        .btn-edit {
+            background-color: #1b365d;
+            color: var(--white);
+        }
+
+            .btn-edit:hover {
+                background-color: #132744;
+            }
+
+        .toolbar {
+            background: var(--white);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        select, input, textarea {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+
+            select:focus, input:focus, textarea:focus {
+                border-color: var(--primary);
+            }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge-persona {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-empresa {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 0.84rem;
+                font-weight: 600;
+                margin-bottom: 4px;
+            }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Arka Desing</div>
+        <a href="panel.html">Panel Principal</a>
+        <a href="cotizaciones.html">Cotizaciones</a>
+        <a href="pedidos.html">Pedidos</a>
+        <a href="clientes.html" class="active">Clientes</a>
+        <a href="productos.html">Productos</a>
+        <a href="categorias.html">Categorías</a>
+        <a href="disenos.html">Diseños</a>
+        <a href="proveedores.html">Proveedores</a>
+        <a href="usuarios.html">Usuarios</a>
+        <a href="index.html" onclick="localStorage.clear(); sessionStorage.clear();" style="margin-top: auto;">Cerrar sesión</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>Gestión de Clientes</h1>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Administra personas naturales y empresas registradas</p>
+            </div>
+            <button class="btn" onclick="abrirModalCrear()">+ Nuevo Cliente</button>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="buscador" placeholder="Buscar por nombre, RTN o correo..." onkeyup="filtrarTabla()" style="max-width: 300px;">
+            <select id="filtroTipo" onchange="filtrarTabla()" style="max-width: 180px;">
+                <option value="">Todos los tipos</option>
+                <option value="persona">Persona</option>
+                <option value="empresa">Empresa</option>
+            </select>
+            <button class="btn btn-secondary" onclick="cargarClientes()">Actualizar</button>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>RTN</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Dirección</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaClientes">
+                    <tr><td colspan="8" style="text-align:center;">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal Crear / Editar Cliente -->
+    <div class="modal" id="modalCliente">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2 id="tituloModal">Nuevo Cliente</h2>
+                <button class="btn btn-secondary" onclick="cerrarModal()" style="padding: 4px 10px;">X</button>
+            </div>
+
+            <form id="formCliente">
+                <input type="hidden" id="idCliente">
+
+                <div class="form-group">
+                    <label>Nombre completo / Razón social *</label>
+                    <input type="text" id="nombre" placeholder="Ej. Juan Perez o Eventos Del Valle" required>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label>Tipo de Cliente *</label>
+                        <select id="tipo" onchange="toggleCampoRtn()" required>
+                            <option value="persona">Persona</option>
+                            <option value="empresa">Empresa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>RTN <span id="lblRtnOpcional" style="color:var(--text-muted); font-weight:400;">(Opcional)</span></label>
+                        <input type="text" id="rtn" maxlength="20" placeholder="Ej. 08011990123456">
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="telefono" placeholder="Ej. 9999-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo electrónico</label>
+                        <input type="email" id="correo" placeholder="cliente@correo.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <textarea id="direccion" rows="2" placeholder="Ej. Col. Kennedy, Tegucigalpa"></textarea>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn">Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/api/Clientes";
+        let clientesCache = [];
+
+        $.ajaxSetup({
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function (xhr) {
+                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || sessionStorage.getItem("token");
+                if (token) {
+                    xhr.setRequestHeader("Authorization", "Bearer " + token);
+                }
+            }
+        });
+
+        function extraerLista(res) {
+            if (Array.isArray(res)) return res;
+            if (res && Array.isArray(res.data)) return res.data;
+            if (res && Array.isArray(res.$values)) return res.$values;
+            return [];
+        }
+
+        function extraerMensajeError(xhr, fallback) {
+            const res = xhr.responseJSON;
+            if (!res) {
+                return `${fallback} (HTTP ${xhr.status})`;
+            }
+            return res.mensaje || res.title || fallback;
+        }
+
+        $(document).ready(function () {
+            $("#formCliente").on("submit", function (e) {
+                e.preventDefault();
+                guardarCliente();
+            });
+
+            cargarClientes();
+        });
+
+        function cargarClientes() {
+            $.ajax({
+                url: API_URL,
+                type: "GET",
+                success: function (res) {
+                    clientesCache = extraerLista(res);
+                    filtrarTabla();
+                },
+                error: function (xhr) {
+                    const msg = extraerMensajeError(xhr, "Error al cargar los clientes.");
+                    $("#tablaClientes").html(`<tr><td colspan="8" style="text-align:center; color:#b91c1c;">${msg}</td></tr>`);
+                }
+            });
+        }
+
+        function filtrarTabla() {
+            const texto = $("#buscador").val().toLowerCase().trim();
+            const tipoFiltro = $("#filtroTipo").val().toLowerCase();
+
+            const filtrados = clientesCache.filter(c => {
+                const nombre = (c.nombre ?? c.Nombre ?? "").toLowerCase();
+                const rtn = (c.rtn ?? c.Rtn ?? "").toLowerCase();
+                const correo = (c.correo ?? c.Correo ?? "").toLowerCase();
+                const tipo = (c.tipo ?? c.Tipo ?? "persona").toLowerCase();
+
+                const coincideTexto = !texto || nombre.includes(texto) || rtn.includes(texto) || correo.includes(texto);
+                const coincideTipo = !tipoFiltro || tipo === tipoFiltro;
+                return coincideTexto && coincideTipo;
+            });
+
+            renderizarTabla(filtrados);
+        }
+
+        function renderizarTabla(lista) {
+            const $tbody = $("#tablaClientes");
+            if (!lista.length) {
+                $tbody.html(`<tr><td colspan="8" style="text-align:center;">No se encontraron clientes.</td></tr>`);
+                return;
+            }
+
+            const html = lista.map(c => {
+                const id = c.idCliente ?? c.IdCliente;
+                const nombre = c.nombre ?? c.Nombre ?? "";
+                const tipo = (c.tipo ?? c.Tipo ?? "persona").toLowerCase();
+                const rtn = c.rtn ?? c.Rtn ?? "-";
+                const telefono = c.telefono ?? c.Telefono ?? "-";
+                const correo = c.correo ?? c.Correo ?? "-";
+                const direccion = c.direccion ?? c.Direccion ?? "-";
+
+                return `
+                    <tr>
+                        <td>#${id}</td>
+                        <td><strong>${nombre}</strong></td>
+                        <td><span class="badge badge-${tipo}">${tipo}</span></td>
+                        <td>${rtn || "-"}</td>
+                        <td>${telefono || "-"}</td>
+                        <td>${correo || "-"}</td>
+                        <td>${direccion || "-"}</td>
+                        <td style="display:flex; gap:6px;">
+                            <button class="btn btn-edit" style="padding:4px 10px; font-size:0.8rem;" onclick="abrirModalEditar(${id})">Editar</button>
+                            <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCliente(${id})">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            $tbody.html(html);
+        }
+
+        function toggleCampoRtn() {
+            const tipo = $("#tipo").val();
+            $("#lblRtnOpcional").text(tipo === "empresa" ? "(Recomendado)" : "(Opcional)");
+        }
+
+        function abrirModalCrear() {
+            $("#formCliente")[0].reset();
+            $("#idCliente").val("");
+            $("#tipo").val("persona");
+            toggleCampoRtn();
+            $("#tituloModal").text("Nuevo Cliente");
+            $("#modalCliente").addClass("open");
+        }
+
+        function abrirModalEditar(id) {
+            const c = clientesCache.find(x => (x.idCliente ?? x.IdCliente) === id);
+            if (!c) return;
+
+            $("#idCliente").val(id);
+            $("#nombre").val(c.nombre ?? c.Nombre ?? "");
+            $("#tipo").val((c.tipo ?? c.Tipo ?? "persona").toLowerCase());
+            $("#rtn").val(c.rtn ?? c.Rtn ?? "");
+            $("#telefono").val(c.telefono ?? c.Telefono ?? "");
+            $("#correo").val(c.correo ?? c.Correo ?? "");
+            $("#direccion").val(c.direccion ?? c.Direccion ?? "");
+
+            toggleCampoRtn();
+            $("#tituloModal").text(`Editar Cliente #${id}`);
+            $("#modalCliente").addClass("open");
+        }
+
+        function cerrarModal() {
+            $("#modalCliente").removeClass("open");
+        }
+
+        function guardarCliente() {
+            const id = $("#idCliente").val();
+            const payload = {
+                nombre: $("#nombre").val().trim(),
+                tipo: $("#tipo").val(),
+                rtn: $("#rtn").val().trim() || null,
+                telefono: $("#telefono").val().trim() || null,
+                correo: $("#correo").val().trim() || null,
+                direccion: $("#direccion").val().trim() || null
+            };
+
+            const esEdicion = Boolean(id);
+            $.ajax({
+                url: esEdicion ? `${API_URL}/${id}` : API_URL,
+                type: esEdicion ? "PUT" : "POST",
+                data: JSON.stringify(payload),
+                success: function () {
+                    cerrarModal();
+                    cargarClientes();
+                },
+                error: function (xhr) {
+                    alert(extraerMensajeError(xhr, "No se pudo guardar el cliente."));
+                }
+            });
+        }
+
+        function eliminarCliente(id) {
+            if (!confirm(`¿Seguro que deseas eliminar el cliente #${id}?`)) return;
+
+            $.ajax({
+                url: `${API_URL}/${id}`,
+                type: "DELETE",
+                success: function () {
+                    cargarClientes();
+                },
+                error: function (xhr) {
+                    alert(extraerMensajeError(xhr, "No se pudo eliminar el cliente."));
+                }
+            });
+        }
+    </script>
+</body>
+</html>
