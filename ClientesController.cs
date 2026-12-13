@@ -1,10 +1,11 @@
-﻿using ARKADesingAPI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ARKADesingAPI.Models;
 
 namespace ARKADesingAPI.Controllers
 {
     [Route("api/[controller]")]
+    [Route("api/Cliente")]
     [ApiController]
     public class ClientesController : ControllerBase
     {
@@ -17,63 +18,97 @@ namespace ARKADesingAPI.Controllers
 
         // GET: api/Clientes
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Cliente>>> GetClientes()
+        public async Task<ActionResult<IEnumerable<object>>> GetClientes()
         {
-            return await _context.Clientes.ToListAsync();
+            var clientes = await _context.Clientes
+                .OrderByDescending(c => c.IdCliente)
+                .Select(c => new
+                {
+                    c.IdCliente,
+                    c.Nombre,
+                    c.Tipo,
+                    c.Rtn,
+                    c.Telefono,
+                    c.Correo,
+                    c.Direccion
+                })
+                .ToListAsync();
+
+            return Ok(clientes);
         }
 
         // GET: api/Clientes/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Cliente>> GetCliente(int id)
+        public async Task<ActionResult<object>> GetCliente(int id)
         {
-            var cliente = await _context.Clientes.FindAsync(id);
+            var cliente = await _context.Clientes
+                .Where(c => c.IdCliente == id)
+                .Select(c => new
+                {
+                    c.IdCliente,
+                    c.Nombre,
+                    c.Tipo,
+                    c.Rtn,
+                    c.Telefono,
+                    c.Correo,
+                    c.Direccion
+                })
+                .FirstOrDefaultAsync();
 
             if (cliente == null)
-            {
                 return NotFound(new { mensaje = "Cliente no encontrado." });
-            }
 
-            return cliente;
+            return Ok(cliente);
         }
 
         // POST: api/Clientes
         [HttpPost]
-        public async Task<ActionResult<Cliente>> PostCliente(Cliente cliente)
+        public async Task<ActionResult> PostCliente([FromBody] ClienteDto dto)
         {
-            _context.Clientes.Add(cliente);
+            if (string.IsNullOrWhiteSpace(dto.Nombre))
+                return BadRequest(new { mensaje = "El nombre del cliente es obligatorio." });
+
+            var nuevoCliente = new Cliente
+            {
+                Nombre = dto.Nombre.Trim(),
+                Tipo = string.IsNullOrWhiteSpace(dto.Tipo) ? "persona" : dto.Tipo.Trim().ToLower(),
+                Rtn = string.IsNullOrWhiteSpace(dto.Rtn) ? null : dto.Rtn.Trim(),
+                Telefono = string.IsNullOrWhiteSpace(dto.Telefono) ? null : dto.Telefono.Trim(),
+                Correo = string.IsNullOrWhiteSpace(dto.Correo) ? null : dto.Correo.Trim(),
+                Direccion = string.IsNullOrWhiteSpace(dto.Direccion) ? null : dto.Direccion.Trim()
+            };
+
+            _context.Clientes.Add(nuevoCliente);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetCliente), new { id = cliente.IdCliente }, cliente);
+            return Ok(new
+            {
+                mensaje = "Cliente registrado correctamente.",
+                idCliente = nuevoCliente.IdCliente
+            });
         }
 
         // PUT: api/Clientes/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutCliente(int id, Cliente cliente)
+        public async Task<IActionResult> PutCliente(int id, [FromBody] ClienteDto dto)
         {
-            if (id != cliente.IdCliente)
-            {
-                return BadRequest(new { mensaje = "El ID de la URL no coincide con el ID del cliente." });
-            }
+            var cliente = await _context.Clientes.FindAsync(id);
+            if (cliente == null)
+                return NotFound(new { mensaje = "Cliente no encontrado." });
 
-            _context.Entry(cliente).State = EntityState.Modified;
+            if (string.IsNullOrWhiteSpace(dto.Nombre))
+                return BadRequest(new { mensaje = "El nombre del cliente es obligatorio." });
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!ClienteExists(id))
-                {
-                    return NotFound(new { mensaje = "Cliente no encontrado." });
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            cliente.Nombre = dto.Nombre.Trim();
+            cliente.Tipo = string.IsNullOrWhiteSpace(dto.Tipo) ? "persona" : dto.Tipo.Trim().ToLower();
+            cliente.Rtn = string.IsNullOrWhiteSpace(dto.Rtn) ? null : dto.Rtn.Trim();
+            cliente.Telefono = string.IsNullOrWhiteSpace(dto.Telefono) ? null : dto.Telefono.Trim();
+            cliente.Correo = string.IsNullOrWhiteSpace(dto.Correo) ? null : dto.Correo.Trim();
+            cliente.Direccion = string.IsNullOrWhiteSpace(dto.Direccion) ? null : dto.Direccion.Trim();
 
-            return NoContent();
+            await _context.SaveChangesAsync();
+
+            return Ok(new { mensaje = "Cliente actualizado correctamente." });
         }
 
         // DELETE: api/Clientes/5
@@ -82,19 +117,31 @@ namespace ARKADesingAPI.Controllers
         {
             var cliente = await _context.Clientes.FindAsync(id);
             if (cliente == null)
-            {
                 return NotFound(new { mensaje = "Cliente no encontrado." });
+
+            try
+            {
+                _context.Clientes.Remove(cliente);
+                await _context.SaveChangesAsync();
+                return Ok(new { mensaje = "Cliente eliminado correctamente." });
             }
-
-            _context.Clientes.Remove(cliente);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            catch (DbUpdateException)
+            {
+                return BadRequest(new
+                {
+                    mensaje = "No se puede eliminar el cliente porque tiene cotizaciones o pedidos asociados."
+                });
+            }
         }
+    }
 
-        private bool ClienteExists(int id)
-        {
-            return _context.Clientes.Any(e => e.IdCliente == id);
-        }
+    public class ClienteDto
+    {
+        public string Nombre { get; set; } = string.Empty;
+        public string Tipo { get; set; } = "persona";
+        public string? Rtn { get; set; }
+        public string? Telefono { get; set; }
+        public string? Correo { get; set; }
+        public string? Direccion { get; set; }
     }
 }
