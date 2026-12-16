@@ -1,22 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Arka Desing - Pedidos</title>
-    <!-- jQuery para peticiones AJAX -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="sidebar.js"></script>
     <style>
-        :root {
-            --primary: #5e35b1;
-            --primary-dark: #4527a0;
-            --bg-light: #f4f5f7;
-            --text-dark: #1f2937;
-            --text-muted: #6b7280;
-            --white: #ffffff;
-            --border: #e5e7eb;
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -25,81 +16,105 @@
         }
 
         body {
-            background-color: var(--bg-light);
-            color: var(--text-dark);
             display: flex;
             min-height: 100vh;
+            background-color: #f4f6f9;
+            color: #333;
         }
 
-        /* Barra lateral */
+        /* Sidebar */
         .sidebar {
-            width: 240px;
-            background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%);
-            color: var(--white);
-            padding: 24px 16px;
+            width: 250px;
+            background: linear-gradient(180deg, #4b208c 0%, #37156b 100%);
+            color: white;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
         }
 
-            .sidebar .brand {
-                font-size: 1.3rem;
+            .sidebar h2 {
+                padding: 0 25px 25px;
+                font-size: 22px;
                 font-weight: 700;
-                margin-bottom: 24px;
-                padding-left: 12px;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                margin-bottom: 15px;
             }
 
             .sidebar a {
-                color: rgba(255, 255, 255, 0.85);
+                color: rgba(255,255,255,0.85);
                 text-decoration: none;
-                padding: 10px 14px;
-                border-radius: 8px;
-                font-size: 0.95rem;
-                transition: background 0.2s;
+                padding: 12px 25px;
+                display: block;
+                font-size: 15px;
+                transition: 0.2s;
             }
 
                 .sidebar a:hover, .sidebar a.active {
-                    background-color: rgba(255, 255, 255, 0.18);
-                    color: var(--white);
+                    background-color: rgba(255,255,255,0.15);
+                    color: white;
                     font-weight: 600;
+                    border-left: 4px solid #a87ffb;
                 }
 
-        /* Contenido principal */
+            .sidebar .logout {
+                margin-top: auto;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                padding-top: 15px;
+            }
+
+        /* Main */
         .main-content {
+            margin-left: 250px;
             flex: 1;
-            padding: 32px;
+            padding: 30px;
         }
 
-        .header {
+        .header-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 25px;
         }
 
-            .header h1 {
-                font-size: 1.6rem;
+            .header-row h1 {
+                font-size: 28px;
+                color: #1f2937;
             }
 
-        .btn {
-            background-color: var(--primary);
-            color: var(--white);
+            .header-row p {
+                color: #6b7280;
+                font-size: 14px;
+                margin-top: 4px;
+            }
+
+        .btn-primary {
+            background-color: #6d28d9;
+            color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 11px 20px;
             border-radius: 8px;
-            cursor: pointer;
             font-weight: 600;
-            font-size: 0.88rem;
-            transition: background 0.2s;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
         }
 
-            .btn:hover {
-                background-color: var(--primary-dark);
+            .btn-primary:hover {
+                background-color: #5b21b6;
             }
 
         .btn-secondary {
             background-color: #e5e7eb;
-            color: var(--text-dark);
+            color: #374151;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
         }
 
             .btn-secondary:hover {
@@ -108,93 +123,93 @@
 
         .btn-success {
             background-color: #059669;
-            color: var(--white);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
         }
 
-        /* Barra de filtros */
-        .toolbar {
-            background: var(--white);
-            padding: 16px;
+            .btn-success:hover {
+                background-color: #047857;
+            }
+
+        /* Filtros y Tabla */
+        .filter-card, .table-card {
+            background: white;
             border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             margin-bottom: 20px;
+        }
+
+        .filter-card {
             display: flex;
-            gap: 12px;
+            gap: 15px;
             align-items: center;
             flex-wrap: wrap;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
         }
 
-        select, input {
+        select, input, textarea {
             padding: 9px 12px;
-            border: 1px solid var(--border);
+            border: 1px solid #d1d5db;
             border-radius: 8px;
-            font-size: 0.9rem;
-            width: 100%;
+            font-size: 14px;
             outline: none;
         }
 
-            select:focus, input:focus {
-                border-color: var(--primary);
+            select:focus, input:focus, textarea:focus {
+                border-color: #6d28d9;
             }
-
-        /* Tabla */
-        .card {
-            background: var(--white);
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            overflow-x: auto;
-        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            text-align: left;
-        }
-
-        th, td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.9rem;
         }
 
         th {
-            background-color: #f9fafb;
-            color: var(--text-muted);
-            font-size: 0.78rem;
+            text-align: left;
+            padding: 12px;
+            font-size: 12px;
             text-transform: uppercase;
+            color: #6b7280;
+            border-bottom: 2px solid #f3f4f6;
         }
 
-        /* Badges de estado */
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Badges de Estado */
         .badge {
             padding: 4px 10px;
             border-radius: 20px;
-            font-size: 0.78rem;
+            font-size: 12px;
             font-weight: 600;
             text-transform: capitalize;
-            white-space: nowrap;
+            display: inline-block;
         }
 
-        .badge-recibido {
+        .badge-recibido, .badge-pendiente {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .badge-en-diseno, .badge-en-produccion, .badge-en_proceso {
             background: #e0e7ff;
             color: #3730a3;
         }
 
-        .badge-en-diseno {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-en-produccion {
-            background: #ffedd5;
-            color: #9a3412;
-        }
-
-        .badge-listo {
-            background: #cffafe;
-            color: #155e75;
-        }
-
-        .badge-entregado {
+        .badge-listo, .badge-terminado, .badge-entregado {
             background: #d1fae5;
             color: #065f46;
         }
@@ -204,97 +219,279 @@
             color: #991b1b;
         }
 
+        .badge-pagado {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* Acciones */
+        .acciones {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+            .btn-info:hover {
+                background: #2563eb;
+            }
+
+        .btn-pay {
+            background: #059669;
+            color: white;
+        }
+
+            .btn-pay:hover {
+                background: #047857;
+            }
+
+        .btn-factura {
+            background: #7c3aed;
+            color: white;
+        }
+
+            .btn-factura:hover {
+                background: #6d28d9;
+            }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+            .btn-delete:hover {
+                background: #fecaca;
+            }
+
         /* Modal */
-        .modal {
+        .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.45);
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
             justify-content: center;
             align-items: center;
-            padding: 16px;
-            z-index: 50;
+            padding: 20px;
         }
 
-            .modal.open {
+            .modal-overlay.active {
                 display: flex;
             }
 
-        .modal-content {
-            background: var(--white);
-            padding: 24px;
+        .modal-box {
+            background: white;
             border-radius: 14px;
             width: 100%;
-            max-width: 500px;
+            max-width: 740px;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+            .modal-header h2 {
+                font-size: 20px;
+                color: #1f2937;
+            }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
         }
 
         .form-group {
-            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
             .form-group label {
-                display: block;
-                font-size: 0.85rem;
+                font-size: 13px;
                 font-weight: 600;
-                margin-bottom: 5px;
+                color: #374151;
             }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
 
         .modal-footer {
             display: flex;
             justify-content: flex-end;
             gap: 10px;
             margin-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
+        }
+
+        .detalle-info {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e5e7eb;
+            line-height: 1.6;
+        }
+
+        /* Resumen financiero en Modal de Pago */
+        .resumen-pago-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .resumen-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+            .resumen-box span {
+                display: block;
+                font-size: 12px;
+                color: #64748b;
+                text-transform: uppercase;
+                font-weight: 600;
+            }
+
+            .resumen-box strong {
+                display: block;
+                font-size: 18px;
+                margin-top: 4px;
+                color: #1e293b;
+            }
+
+            .resumen-box.saldo strong {
+                color: #dc2626;
+            }
+
+            .resumen-box.pagado strong {
+                color: #059669;
+            }
+
+        .btn-liquidar {
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #c4b5fd;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        /* Estilo limpio al imprimir la factura */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #areaImpresionFactura, #areaImpresionFactura * {
+                visibility: visible;
+            }
+
+            #areaImpresionFactura {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="brand">Arka Desing</div>
-        <a href="panel.html">Panel Principal</a>
+    <div class="sidebar">
+        <h2>Arka Desing</h2>
+        <a href="dashboard.html">Panel Principal</a>
         <a href="cotizaciones.html">Cotizaciones</a>
         <a href="pedidos.html" class="active">Pedidos</a>
+        <a href="clientes.html">Clientes</a>
         <a href="productos.html">Productos</a>
         <a href="categorias.html">Categorías</a>
         <a href="disenos.html">Diseños</a>
+        <a href="insumo.html">Insumos</a>
+        <a href="movimiento.html">Movimientos</a>
         <a href="proveedores.html">Proveedores</a>
         <a href="usuarios.html">Usuarios</a>
-        <a href="index.html" onclick="localStorage.clear()" style="margin-top: auto;">Cerrar sesión</a>
-    </aside>
+        <a href="#" class="logout" id="btnLogout">Cerrar sesión</a>
+    </div>
 
-    <main class="main-content">
-        <div class="header">
+    <div class="main-content">
+        <div class="header-row">
             <div>
                 <h1>Gestión de Pedidos</h1>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Controla el avance de producción, pagos y entregas</p>
+                <p>Controla órdenes de trabajo, estados de producción, entregas, pagos y facturación</p>
             </div>
-            <button class="btn" onclick="abrirModalPedido()">+ Nuevo Pedido Directo</button>
+            <button type="button" class="btn-primary" id="btnNuevoPedido">+ Nuevo Pedido</button>
         </div>
 
-        <div class="toolbar">
-            <label for="filtroEstado" style="font-weight: 600; white-space: nowrap;">Filtrar estado:</label>
-            <select id="filtroEstado" onchange="filtrarPedidos()" style="max-width: 220px;">
+        <div class="filter-card">
+            <label for="filtroEstado"><strong>Filtrar estado:</strong></label>
+            <select id="filtroEstado">
                 <option value="">Todos</option>
                 <option value="recibido">Recibido</option>
-                <option value="en diseno">En Diseño</option>
-                <option value="en produccion">En Producción</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en diseño">En Diseño</option>
+                <option value="en producción">En Producción</option>
                 <option value="listo">Listo</option>
                 <option value="entregado">Entregado</option>
                 <option value="cancelado">Cancelado</option>
             </select>
-            <button class="btn btn-secondary" onclick="cargarPedidos()">Actualizar</button>
+            <button type="button" class="btn-secondary" id="btnActualizar">Actualizar</button>
         </div>
 
-        <div class="card">
+        <div class="table-card">
             <table>
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Cliente</th>
-                        <th>Cotización</th>
                         <th>Fecha</th>
                         <th>Entrega Est.</th>
                         <th>Estado</th>
@@ -304,160 +501,693 @@
                     </tr>
                 </thead>
                 <tbody id="tablaPedidos">
-                    <tr><td colspan="9" style="text-align:center;">Cargando pedidos...</td></tr>
+                    <tr><td colspan="8" style="text-align:center;">Cargando pedidos...</td></tr>
                 </tbody>
             </table>
         </div>
-    </main>
+    </div>
 
     <!-- Modal Nuevo Pedido -->
-    <div class="modal" id="modalPedido">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h2>Nuevo Pedido Directo</h2>
-                <button class="btn btn-secondary" onclick="cerrarModalPedido()" style="padding: 4px 10px;">X</button>
+    <div class="modal-overlay" id="modalNuevoPedido">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Registrar Nuevo Pedido</h2>
+                <button type="button" class="close-btn" onclick="cerrarModal('modalNuevoPedido')">&times;</button>
             </div>
 
-            <form id="formPedido">
-                <div class="form-group">
-                    <label for="idCliente">Cliente</label>
-                    <select id="idCliente" required>
-                        <option value="">Seleccione un cliente...</option>
-                    </select>
-                </div>
-
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div class="form-group">
-                        <label for="idUsuario">ID Usuario</label>
-                        <input type="number" id="idUsuario" value="1" required>
+            <form id="formNuevoPedido">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="selectClientePedido">Cliente *</label>
+                        <select id="selectClientePedido" required>
+                            <option value="">Seleccione un cliente...</option>
+                        </select>
                     </div>
                     <div class="form-group">
-                        <label for="fechaEntregaEstimada">Entrega Estimada</label>
-                        <input type="date" id="fechaEntregaEstimada" required>
-                    </div>
-                </div>
-
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div class="form-group">
-                        <label for="total">Total (L.)</label>
-                        <input type="number" step="0.01" min="0" id="total" required>
+                        <label for="inputFechaEntrega">Fecha Entrega Estimada *</label>
+                        <input type="date" id="inputFechaEntrega" required>
                     </div>
                     <div class="form-group">
-                        <label for="saldo">Saldo Pendiente (L.)</label>
-                        <input type="number" step="0.01" min="0" id="saldo" required>
+                        <label for="selectEstadoPedido">Estado Inicial</label>
+                        <select id="selectEstadoPedido">
+                            <option value="recibido">Recibido</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en diseño">En Diseño</option>
+                            <option value="en producción">En Producción</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="inputTotalPedido">Total del Pedido (L.) *</label>
+                        <input type="number" id="inputTotalPedido" min="0" step="0.01" placeholder="0.00" required>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="cerrarModalPedido()">Cancelar</button>
-                    <button type="submit" class="btn">Guardar Pedido</button>
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalNuevoPedido')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Pedido</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal Registrar Pago -->
-    <div class="modal" id="modalPago">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h2 id="tituloModalPago">Registrar Pago</h2>
-                <button class="btn btn-secondary" onclick="cerrarModalPago()" style="padding: 4px 10px;">X</button>
+    <!-- Modal Ver Detalles del Pedido -->
+    <div class="modal-overlay" id="modalDetallesPedido">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="tituloDetallePedido">Detalle del Pedido</h2>
+                <button type="button" class="close-btn" onclick="cerrarModal('modalDetallesPedido')">&times;</button>
+            </div>
+            <div id="contenidoDetallePedido"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="cerrarModal('modalDetallesPedido')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Registrar Pago / Abono -->
+    <div class="modal-overlay" id="modalPagoPedido">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="tituloPagoPedido">Registrar Pago del Pedido</h2>
+                <button type="button" class="close-btn" onclick="cerrarModal('modalPagoPedido')">&times;</button>
             </div>
 
-            <form id="formPago">
+            <div class="resumen-pago-grid">
+                <div class="resumen-box">
+                    <span>Total Pedido</span>
+                    <strong id="pagoTotalPedido">L. 0.00</strong>
+                </div>
+                <div class="resumen-box pagado">
+                    <span>Total Abonado</span>
+                    <strong id="pagoTotalAbonado">L. 0.00</strong>
+                </div>
+                <div class="resumen-box saldo">
+                    <span>Saldo Pendiente</span>
+                    <strong id="pagoSaldoPendiente">L. 0.00</strong>
+                </div>
+            </div>
+
+            <form id="formRegistrarPago" style="margin-bottom: 20px;">
                 <input type="hidden" id="pagoIdPedido">
+                <input type="hidden" id="pagoSaldoNumerico" value="0">
 
-                <div class="form-group">
-                    <label for="montoPago">Monto a abonar (L.)</label>
-                    <input type="number" step="0.01" min="0.01" id="montoPago" required>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="inputMontoPago">Monto a Abonar (L.) *</label>
+                        <input type="number" id="inputMontoPago" min="0.01" step="0.01" placeholder="0.00" required>
+                        <button type="button" class="btn-liquidar" id="btnPagarSaldoCompleto">Liquidar saldo completo</button>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectMetodoPago">Método de Pago *</label>
+                        <select id="selectMetodoPago" required>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia Bancaria</option>
+                            <option value="tarjeta">Tarjeta POS</option>
+                            <option value="deposito">Depósito</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="inputReferenciaPago">Referencia / Comprobante (opcional)</label>
+                        <input type="text" id="inputReferenciaPago" placeholder="Ej. Transf. BAC #45892, Recibo #104...">
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="metodoPago">Método de Pago</label>
-                    <select id="metodoPago" required>
-                        <option value="efectivo">Efectivo</option>
-                        <option value="transferencia">Transferencia</option>
-                        <option value="tarjeta">Tarjeta</option>
-                    </select>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="cerrarModalPago()">Cancelar</button>
-                    <button type="submit" class="btn btn-success">Confirmar Pago</button>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalPagoPedido')">Cerrar</button>
+                    <button type="submit" class="btn-success" id="btnGuardarPago">Registrar Pago</button>
                 </div>
             </form>
+
+            <div>
+                <h3 style="font-size:15px; color:#374151; margin-bottom:10px; border-top:1px solid #e5e7eb; padding-top:15px;">Historial de Pagos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Método</th>
+                            <th>Referencia</th>
+                            <th>Monto</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaHistorialPagos">
+                        <tr><td colspan="6" style="text-align:center;">Sin pagos registrados.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Emitir Factura con RTN -->
+    <div class="modal-overlay" id="modalEmitirFactura">
+        <div class="modal-box" style="max-width:500px;">
+            <div class="modal-header">
+                <h2 id="tituloEmitirFactura">Emitir Factura</h2>
+                <button type="button" class="close-btn" onclick="cerrarModal('modalEmitirFactura')">&times;</button>
+            </div>
+            <form id="formEmitirFactura">
+                <input type="hidden" id="facturaIdPedido">
+                <div class="form-grid" style="grid-template-columns:1fr;">
+                    <div class="form-group">
+                        <label for="inputFacturaNombre">Razón Social / Nombre en Factura *</label>
+                        <input type="text" id="inputFacturaNombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputFacturaRtn">RTN del Cliente (14 dígitos o C/F)</label>
+                        <input type="text" id="inputFacturaRtn" maxlength="20" placeholder="Ej. 0801-1990-123456">
+                    </div>
+                    <div class="form-group" style="flex-direction:row; align-items:center; gap:8px;">
+                        <input type="checkbox" id="chkIncluyeIsv" checked style="width:auto;">
+                        <label for="chkIncluyeIsv" style="margin:0;">Desglosar ISV (15%) incluido en el total</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="cerrarModal('modalEmitirFactura')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Generar e Imprimir Factura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Vista Previa / Impresión de Factura -->
+    <div class="modal-overlay" id="modalVistaFactura">
+        <div class="modal-box" style="max-width:760px;">
+            <div class="modal-header">
+                <h2>Factura Fiscal</h2>
+                <button type="button" class="close-btn" onclick="cerrarModal('modalVistaFactura')">&times;</button>
+            </div>
+            <div id="areaImpresionFactura" style="padding:20px; border:1px solid #e5e7eb; border-radius:8px; background:white;"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="cerrarModal('modalVistaFactura')">Cerrar</button>
+                <button type="button" class="btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const API_URL = "/api/Pedidos";
-        const CLIENTES_URL = "/api/Clientes";
-        const PAGOS_URL = "/api/Pagos";
+        const token = localStorage.getItem('accessToken') || localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
 
-        let listaPedidos = [];
-        let mapaClientes = {};
-
-        // Configuración global AJAX para enviar siempre el token JWT y Content-Type JSON
         $.ajaxSetup({
-            contentType: "application/json; charset=utf-8",
-            beforeSend: function (xhr) {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token");
-                if (token) {
-                    xhr.setRequestHeader("Authorization", "Bearer " + token);
-                }
+            headers: {
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json'
             }
         });
 
+        let todosLosPedidos = [];
+
         $(document).ready(function () {
-            const entregaDefault = new Date();
-            entregaDefault.setDate(entregaDefault.getDate() + 7);
-            $("#fechaEntregaEstimada").val(entregaDefault.toISOString().split("T")[0]);
+            cargarClientesAjax();
+            cargarPedidosAjax();
 
-            $("#total").on("input", function () {
-                $("#saldo").val($(this).val());
-            });
-
-            $("#formPedido").on("submit", function (e) {
+            $('#btnLogout').on('click', function (e) {
                 e.preventDefault();
-                guardarPedido();
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
             });
 
-            $("#formPago").on("submit", function (e) {
+            $('#btnNuevoPedido').on('click', function () {
+                $('#formNuevoPedido')[0].reset();
+                const entrega = new Date();
+                entrega.setDate(entrega.getDate() + 7);
+                $('#inputFechaEntrega').val(entrega.toISOString().split('T')[0]);
+                $('#modalNuevoPedido').addClass('active');
+            });
+
+            $('#filtroEstado').on('change', renderizarTablaPedidos);
+            $('#btnActualizar').on('click', cargarPedidosAjax);
+
+            $('#formNuevoPedido').on('submit', function (e) {
                 e.preventDefault();
-                registrarPago();
+                guardarPedidoAjax();
             });
 
-            cargarClientes();
-            cargarPedidos();
+            $('#btnPagarSaldoCompleto').on('click', function () {
+                const saldo = parseFloat($('#pagoSaldoNumerico').val()) || 0;
+                if (saldo > 0) {
+                    $('#inputMontoPago').val(saldo.toFixed(2));
+                }
+            });
+
+            $('#formRegistrarPago').on('submit', function (e) {
+                e.preventDefault();
+                registrarPagoAjax();
+            });
+
+            $('#formEmitirFactura').on('submit', function (e) {
+                e.preventDefault();
+                emitirFacturaAjax();
+            });
         });
 
-        function cargarClientes() {
+        function cerrarModal(idModal) {
+            $('#' + idModal).removeClass('active');
+        }
+
+        function cargarClientesAjax() {
             $.ajax({
-                url: CLIENTES_URL,
-                type: "GET",
-                success: function (clientes) {
-                    const $select = $("#idCliente");
-                    clientes.forEach(c => {
-                        const id = c.idCliente ?? c.id_cliente ?? c.id;
-                        const nombre = c.nombre ?? `Cliente #${id}`;
-                        mapaClientes[id] = nombre;
+                url: '/api/Clientes',
+                type: 'GET',
+                success: function (data) {
+                    const $select = $('#selectClientePedido');
+                    $select.html('<option value="">Seleccione un cliente...</option>');
+                    $.each(data, function (_, c) {
+                        const id = c.idCliente ?? c.IdCliente;
+                        const nombre = c.nombre ?? c.Nombre;
                         $select.append(`<option value="${id}">${nombre}</option>`);
                     });
-                    if (listaPedidos.length) filtrarPedidos();
-                },
-                error: function (xhr) {
-                    console.warn("No se pudieron cargar los clientes:", xhr.responseText);
                 }
             });
         }
 
-        function cargarPedidos() {
+        function cargarPedidosAjax() {
             $.ajax({
-                url: API_URL,
-                type: "GET",
-                success: function (data) {
-                    listaPedidos = data;
-                    filtrarPedidos();
+                url: '/api/Pedidos',
+                type: 'GET',
+                success: function (datos) {
+                    todosLosPedidos = datos || [];
+                    renderizarTablaPedidos();
                 },
                 error: function (xhr) {
-                    const msg = xhr.response
+                    $('#tablaPedidos').html(`<tr><td colspan="8" style="text-align:center;color:red;">Error al cargar pedidos (${xhr.status})</td></tr>`);
+                }
+            });
+        }
+
+        function renderizarTablaPedidos() {
+            const filtro = ($('#filtroEstado').val() || '').toLowerCase();
+            const $tbody = $('#tablaPedidos');
+
+            const filtrados = filtro
+                ? todosLosPedidos.filter(p => (p.estado || '').toLowerCase() === filtro)
+                : todosLosPedidos;
+
+            if (!filtrados.length) {
+                $tbody.html('<tr><td colspan="8" style="text-align:center;">No hay pedidos para mostrar.</td></tr>');
+                return;
+            }
+
+            let html = '';
+            $.each(filtrados, function (_, p) {
+                const est = (p.estado || 'recibido').toLowerCase();
+                const badgeClass = est.replace(/\s+/g, '-').replace('ñ', 'n').replace('ó', 'o');
+                const origenCot = p.idCotizacion ? ` <small style="color:#6d28d9;">(Cot. #${p.idCotizacion})</small>` : '';
+                const total = Number(p.total || 0);
+                const saldo = Number(p.saldo ?? total);
+                const nombreSeguro = (p.cliente || 'Cliente #' + p.idCliente).replace(/'/g, "\\'");
+
+                const accionPagoHtml = saldo <= 0
+                    ? `<span class="badge-pagado">✓ Pagado</span>`
+                    : `<button type="button" class="btn-sm btn-pay" onclick="abrirModalPagoAjax(${p.idPedido})">💳 Pagar</button>`;
+
+                html += `
+                        <tr>
+                            <td><strong>#${p.idPedido}</strong>${origenCot}</td>
+                            <td>${p.cliente || 'Cliente #' + p.idCliente}</td>
+                            <td>${p.fecha || '-'}</td>
+                            <td>${p.fechaEntregaEstimada || '-'}</td>
+                            <td><span class="badge badge-${badgeClass}">${p.estado}</span></td>
+                            <td><strong>L. ${total.toFixed(2)}</strong></td>
+                            <td style="color:${saldo > 0 ? '#dc2626' : '#059669'}; font-weight:700;">L. ${saldo.toFixed(2)}</td>
+                            <td>
+                                <div class="acciones">
+                                    ${accionPagoHtml}
+                                    <button type="button" class="btn-sm btn-factura" onclick="abrirModalFacturaAjax(${p.idPedido}, '${nombreSeguro}')">🧾 Factura</button>
+                                    <button type="button" class="btn-sm btn-info" onclick="verDetallePedidoAjax(${p.idPedido})">Detalle</button>
+                                    <select onchange="cambiarEstadoPedidoAjax(${p.idPedido}, this.value)">
+                                        <option value="">Estado...</option>
+                                        <option value="recibido">Recibido</option>
+                                        <option value="pendiente">Pendiente</option>
+                                        <option value="en diseño">En Diseño</option>
+                                        <option value="en producción">En Producción</option>
+                                        <option value="listo">Listo</option>
+                                        <option value="entregado">Entregado</option>
+                                        <option value="cancelado">Cancelado</option>
+                                    </select>
+                                    <button type="button" class="btn-sm btn-delete" onclick="eliminarPedidoAjax(${p.idPedido})">Eliminar</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            });
+            $tbody.html(html);
+        }
+
+        function abrirModalPagoAjax(idPedido) {
+            $('#formRegistrarPago')[0].reset();
+            $('#pagoIdPedido').val(idPedido);
+            $('#tituloPagoPedido').text(`Pagos del Pedido #${idPedido}`);
+            $('#tablaHistorialPagos').html('<tr><td colspan="6" style="text-align:center;">Cargando pagos...</td></tr>');
+            $('#modalPagoPedido').addClass('active');
+
+            cargarHistorialPagosPedido(idPedido);
+        }
+
+        function cargarHistorialPagosPedido(idPedido) {
+            $.ajax({
+                url: `/api/Pagos/pedido/${idPedido}`,
+                type: 'GET',
+                success: function (res) {
+                    const total = Number(res.totalPedido || 0);
+                    const pagado = Number(res.totalPagado || 0);
+                    const saldo = Number(res.saldoPendiente || 0);
+
+                    $('#pagoTotalPedido').text(`L. ${total.toFixed(2)}`);
+                    $('#pagoTotalAbonado').text(`L. ${pagado.toFixed(2)}`);
+                    $('#pagoSaldoPendiente').text(`L. ${saldo.toFixed(2)}`);
+                    $('#pagoSaldoNumerico').val(saldo.toFixed(2));
+                    $('#inputMontoPago').attr('max', saldo.toFixed(2));
+
+                    if (saldo <= 0) {
+                        $('#btnGuardarPago, #btnPagarSaldoCompleto').prop('disabled', true);
+                    } else {
+                        $('#btnGuardarPago, #btnPagarSaldoCompleto').prop('disabled', false);
+                    }
+
+                    const pagos = res.pagos || [];
+                    if (pagos.length === 0) {
+                        $('#tablaHistorialPagos').html('<tr><td colspan="6" style="text-align:center;">Aún no se han registrado pagos para este pedido.</td></tr>');
+                        return;
+                    }
+
+                    let html = '';
+                    $.each(pagos, function (_, pg) {
+                        html += `
+                                <tr>
+                                    <td>#${pg.idPago}</td>
+                                    <td>${pg.fecha || '-'}</td>
+                                    <td style="text-transform:capitalize;">${pg.metodoPago}</td>
+                                    <td>${pg.referencia || '-'}</td>
+                                    <td><strong>L. ${Number(pg.monto || 0).toFixed(2)}</strong></td>
+                                    <td>
+                                        <button type="button" class="btn-sm btn-delete" onclick="eliminarPagoAjax(${pg.idPago}, ${idPedido})">Anular</button>
+                                    </td>
+                                </tr>
+                            `;
+                    });
+                    $('#tablaHistorialPagos').html(html);
+                },
+                error: function (xhr) {
+                    $('#tablaHistorialPagos').html(`<tr><td colspan="6" style="text-align:center;color:red;">Error al cargar pagos (${xhr.status})</td></tr>`);
+                }
+            });
+        }
+
+        function registrarPagoAjax() {
+            const idPedido = parseInt($('#pagoIdPedido').val());
+            const monto = parseFloat($('#inputMontoPago').val()) || 0;
+            const metodoPago = $('#selectMetodoPago').val();
+            const referencia = $('#inputReferenciaPago').val().trim();
+
+            if (!idPedido || monto <= 0) {
+                alert('Ingresa un monto válido mayor a 0.');
+                return;
+            }
+
+            $.ajax({
+                url: '/api/Pagos',
+                type: 'POST',
+                data: JSON.stringify({
+                    idPedido: idPedido,
+                    monto: monto,
+                    metodoPago: metodoPago,
+                    referencia: referencia
+                }),
+                success: function (resp) {
+                    alert(resp.mensaje || 'Pago registrado correctamente.');
+                    $('#inputMontoPago').val('');
+                    $('#inputReferenciaPago').val('');
+                    cargarHistorialPagosPedido(idPedido);
+                    cargarPedidosAjax();
+                },
+                error: function (xhr) {
+                    let msg = xhr.responseText || xhr.statusText;
+                    try {
+                        const obj = JSON.parse(xhr.responseText);
+                        if (obj.mensaje) msg = obj.mensaje;
+                    } catch (_) { }
+                    alert('No se pudo registrar el pago: ' + msg);
+                }
+            });
+        }
+
+        function eliminarPagoAjax(idPago, idPedido) {
+            if (!confirm(`¿Anular el pago #${idPago}? El saldo volverá a sumarse al pedido.`)) return;
+            $.ajax({
+                url: `/api/Pagos/${idPago}`,
+                type: 'DELETE',
+                success: function () {
+                    cargarHistorialPagosPedido(idPedido);
+                    cargarPedidosAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo anular el pago: ' + xhr.responseText);
+                }
+            });
+        }
+
+        function abrirModalFacturaAjax(idPedido, nombreCliente) {
+            $.ajax({
+                url: `/api/Facturas/pedido/${idPedido}`,
+                type: 'GET',
+                success: function (factura) {
+                    mostrarFacturaImprimible(factura);
+                },
+                error: function (xhr) {
+                    if (xhr.status === 404) {
+                        $('#facturaIdPedido').val(idPedido);
+                        $('#tituloEmitirFactura').text(`Emitir Factura - Pedido #${idPedido}`);
+                        $('#inputFacturaNombre').val(nombreCliente || '');
+                        $('#inputFacturaRtn').val('');
+                        $('#chkIncluyeIsv').prop('checked', true);
+                        $('#modalEmitirFactura').addClass('active');
+                    } else {
+                        alert('Error al consultar factura: ' + (xhr.responseText || xhr.statusText));
+                    }
+                }
+            });
+        }
+
+        function emitirFacturaAjax() {
+            const idPedido = parseInt($('#facturaIdPedido').val());
+            const nombreCliente = $('#inputFacturaNombre').val().trim();
+            const rtnCliente = $('#inputFacturaRtn').val().trim();
+            const incluyeIsv = $('#chkIncluyeIsv').is(':checked');
+
+            $.ajax({
+                url: '/api/Facturas',
+                type: 'POST',
+                data: JSON.stringify({
+                    idPedido: idPedido,
+                    nombreCliente: nombreCliente,
+                    rtnCliente: rtnCliente,
+                    incluyeIsv: incluyeIsv
+                }),
+                success: function () {
+                    cerrarModal('modalEmitirFactura');
+                    abrirModalFacturaAjax(idPedido, nombreCliente);
+                },
+                error: function (xhr) {
+                    alert('No se pudo emitir la factura: ' + (xhr.responseText || xhr.statusText));
+                }
+            });
+        }
+
+        function mostrarFacturaImprimible(f) {
+            let filas = '';
+            const detalles = f.detalles || [];
+            if (detalles.length > 0) {
+                $.each(detalles, function (_, d) {
+                    filas += `
+                            <tr>
+                                <td style="padding:8px; border-bottom:1px solid #e5e7eb;">${d.cantidad}</td>
+                                <td style="padding:8px; border-bottom:1px solid #e5e7eb;">${d.producto}</td>
+                                <td style="padding:8px; border-bottom:1px solid #e5e7eb; text-align:right;">L. ${Number(d.precioUnitario || 0).toFixed(2)}</td>
+                                <td style="padding:8px; border-bottom:1px solid #e5e7eb; text-align:right;">L. ${Number(d.subtotal || 0).toFixed(2)}</td>
+                            </tr>
+                        `;
+                });
+            } else {
+                filas = `
+                        <tr>
+                            <td style="padding:8px; border-bottom:1px solid #e5e7eb;">1</td>
+                            <td style="padding:8px; border-bottom:1px solid #e5e7eb;">Servicios / Productos según Pedido #${f.idPedido}</td>
+                            <td style="padding:8px; border-bottom:1px solid #e5e7eb; text-align:right;">L. ${Number(f.subtotal || 0).toFixed(2)}</td>
+                            <td style="padding:8px; border-bottom:1px solid #e5e7eb; text-align:right;">L. ${Number(f.subtotal || 0).toFixed(2)}</td>
+                        </tr>
+                    `;
+            }
+
+            const html = `
+                    <div style="display:flex; justify-content:space-between; border-bottom:2px solid #4b208c; padding-bottom:15px; margin-bottom:15px;">
+                        <div>
+                            <h2 style="color:#4b208c; margin:0;">${f.empresa || 'ARKA DESING'}</h2>
+                            <p style="font-size:13px; color:#374151; margin-top:4px;"><strong>RTN Empresa:</strong> ${f.rtnEmpresa}</p>
+                            <p style="font-size:12px; color:#6b7280;"><strong>CAI:</strong> ${f.cai}</p>
+                            <p style="font-size:12px; color:#6b7280;">Tegucigalpa, Honduras</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <h3 style="margin:0; color:#111827;">FACTURA</h3>
+                            <p style="font-size:14px; font-weight:700; color:#dc2626; margin-top:4px;">No. ${f.numeroFactura}</p>
+                            <p style="font-size:13px; color:#374151;"><strong>Fecha:</strong> ${f.fechaEmision}</p>
+                            <p style="font-size:13px; color:#374151;"><strong>Pedido Ref:</strong> #${f.idPedido}</p>
+                        </div>
+                    </div>
+
+                    <div style="background:#f9fafb; padding:12px; border-radius:8px; margin-bottom:15px; border:1px solid #e5e7eb;">
+                        <p style="font-size:14px; margin-bottom:4px;"><strong>Cliente:</strong> ${f.nombreCliente}</p>
+                        <p style="font-size:14px;"><strong>RTN Cliente:</strong> ${f.rtnCliente || 'C/F'}</p>
+                    </div>
+
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:15px;">
+                        <thead>
+                            <tr style="background:#f3f4f6;">
+                                <th style="padding:8px; text-align:left;">Cant.</th>
+                                <th style="padding:8px; text-align:left;">Descripción</th>
+                                <th style="padding:8px; text-align:right;">Precio Unit.</th>
+                                <th style="padding:8px; text-align:right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>${filas}</tbody>
+                    </table>
+
+                    <div style="display:flex; justify-content:flex-end;">
+                        <div style="width:260px;">
+                            <div style="display:flex; justify-content:space-between; padding:5px 0;">
+                                <span>Subtotal:</span>
+                                <strong>L. ${Number(f.subtotal || 0).toFixed(2)}</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding:5px 0;">
+                                <span>ISV (15%):</span>
+                                <strong>L. ${Number(f.isv || 0).toFixed(2)}</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding:8px 0; border-top:2px solid #111827; font-size:16px;">
+                                <span>Total a Pagar:</span>
+                                <strong style="color:#4b208c;">L. ${Number(f.total || 0).toFixed(2)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            $('#areaImpresionFactura').html(html);
+            $('#modalVistaFactura').addClass('active');
+        }
+
+        function guardarPedidoAjax() {
+            const idCliente = parseInt($('#selectClientePedido').val());
+            const fechaEntregaEstimada = $('#inputFechaEntrega').val();
+            const estado = $('#selectEstadoPedido').val();
+            const total = parseFloat($('#inputTotalPedido').val()) || 0;
+
+            if (!idCliente || total <= 0) {
+                alert('Selecciona un cliente y un monto total mayor a 0.');
+                return;
+            }
+
+            $.ajax({
+                url: '/api/Pedidos',
+                type: 'POST',
+                data: JSON.stringify({
+                    idCliente: idCliente,
+                    fechaEntregaEstimada: fechaEntregaEstimada || null,
+                    estado: estado,
+                    total: total
+                }),
+                success: function () {
+                    cerrarModal('modalNuevoPedido');
+                    cargarPedidosAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo guardar el pedido: ' + (xhr.responseText || xhr.statusText));
+                }
+            });
+        }
+
+        function verDetallePedidoAjax(id) {
+            $.ajax({
+                url: `/api/Pedidos/${id}`,
+                type: 'GET',
+                success: function (p) {
+                    $('#tituloDetallePedido').text(`Detalle del Pedido #${p.idPedido}`);
+
+                    let filasProd = '';
+                    const detalles = p.detalles || [];
+                    if (detalles.length > 0) {
+                        $.each(detalles, function (_, d) {
+                            filasProd += `
+                                    <tr>
+                                        <td>${d.producto}</td>
+                                        <td>${d.cantidad}</td>
+                                        <td>L. ${Number(d.precioUnitario || 0).toFixed(2)}</td>
+                                        <td><strong>L. ${Number(d.subtotal || 0).toFixed(2)}</strong></td>
+                                        <td>${d.notaPersonalizacion || '-'}</td>
+                                    </tr>
+                                `;
+                        });
+                    } else {
+                        filasProd = '<tr><td colspan="5" style="text-align:center;">Este pedido no tiene líneas de producto detalladas.</td></tr>';
+                    }
+
+                    const html = `
+                            <div class="detalle-info">
+                                <p><strong>Cliente:</strong> ${p.cliente}</p>
+                                <p><strong>Fecha de Pedido:</strong> ${p.fecha || '-'} &nbsp;|&nbsp; <strong>Entrega Estimada:</strong> ${p.fechaEntregaEstimada || '-'}</p>
+                                <p><strong>Estado:</strong> ${p.estado} ${p.idCotizacion ? `&nbsp;|&nbsp; <strong>Cotización origen:</strong> #${p.idCotizacion}` : ''}</p>
+                                <p><strong>Total:</strong> L. ${Number(p.total || 0).toFixed(2)} &nbsp;|&nbsp; <strong>Pagado:</strong> L. ${Number(p.pagado || 0).toFixed(2)} &nbsp;|&nbsp; <strong>Saldo:</strong> L. ${Number(p.saldo || 0).toFixed(2)}</p>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cant.</th>
+                                        <th>Precio Unit.</th>
+                                        <th>Subtotal</th>
+                                        <th>Nota</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${filasProd}</tbody>
+                            </table>
+                        `;
+                    $('#contenidoDetallePedido').html(html);
+                    $('#modalDetallesPedido').addClass('active');
+                },
+                error: function (xhr) {
+                    alert('No se pudo cargar el detalle: ' + xhr.responseText);
+                }
+            });
+        }
+
+        function cambiarEstadoPedidoAjax(id, nuevoEstado) {
+            if (!nuevoEstado) return;
+            $.ajax({
+                url: `/api/Pedidos/${id}/estado`,
+                type: 'PATCH',
+                data: JSON.stringify(nuevoEstado),
+                success: function () {
+                    cargarPedidosAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo actualizar el estado: ' + xhr.responseText);
+                }
+            });
+        }
+
+        function eliminarPedidoAjax(id) {
+            if (!confirm(`¿Seguro que deseas eliminar el pedido #${id}?`)) return;
+            $.ajax({
+                url: `/api/Pedidos/${id}`,
+                type: 'DELETE',
+                success: function () {
+                    cargarPedidosAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo eliminar el pedido.\nDetalle: ' + xhr.responseText);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
