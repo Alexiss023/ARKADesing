@@ -3,20 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Arka Desing - Cotizaciones</title>
-    <!-- jQuery para peticiones AJAX -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <style>
-        :root {
-            --primary: #5e35b1;
-            --primary-dark: #4527a0;
-            --bg-light: #f4f5f7;
-            --text-dark: #1f2937;
-            --text-muted: #6b7280;
-            --white: #ffffff;
-            --border: #e5e7eb;
-        }
-
         * {
             box-sizing: border-box;
             margin: 0;
@@ -25,155 +15,175 @@
         }
 
         body {
-            background-color: var(--bg-light);
-            color: var(--text-dark);
             display: flex;
             min-height: 100vh;
+            background-color: #f4f6f9;
+            color: #333;
         }
 
+        /* Sidebar */
         .sidebar {
-            width: 240px;
-            background: linear-gradient(180deg, #3b3086 0%, #5e35b1 100%);
-            color: var(--white);
-            padding: 24px 16px;
+            width: 250px;
+            background: linear-gradient(180deg, #4b208c 0%, #37156b 100%);
+            color: white;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
         }
 
-            .sidebar .brand {
-                font-size: 1.3rem;
+            .sidebar h2 {
+                padding: 0 25px 25px;
+                font-size: 22px;
                 font-weight: 700;
-                margin-bottom: 24px;
-                padding-left: 12px;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                margin-bottom: 15px;
             }
 
             .sidebar a {
-                color: rgba(255, 255, 255, 0.85);
+                color: rgba(255,255,255,0.85);
                 text-decoration: none;
-                padding: 10px 14px;
-                border-radius: 8px;
-                font-size: 0.95rem;
-                transition: background 0.2s;
+                padding: 13px 25px;
+                display: block;
+                font-size: 15px;
+                transition: 0.2s;
             }
 
                 .sidebar a:hover, .sidebar a.active {
-                    background-color: rgba(255, 255, 255, 0.18);
-                    color: var(--white);
+                    background-color: rgba(255,255,255,0.15);
+                    color: white;
                     font-weight: 600;
+                    border-left: 4px solid #a87ffb;
                 }
 
+            .sidebar .logout {
+                margin-top: auto;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                padding-top: 15px;
+            }
+
+        /* Main */
         .main-content {
+            margin-left: 250px;
             flex: 1;
-            padding: 32px;
+            padding: 30px;
         }
 
-        .header {
+        .header-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: 25px;
         }
 
-        .btn {
-            background-color: var(--primary);
-            color: var(--white);
+            .header-row h1 {
+                font-size: 28px;
+                color: #1f2937;
+            }
+
+            .header-row p {
+                color: #6b7280;
+                font-size: 14px;
+                margin-top: 4px;
+            }
+
+        .btn-primary {
+            background-color: #6d28d9;
+            color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 11px 20px;
             border-radius: 8px;
-            cursor: pointer;
             font-weight: 600;
-            font-size: 0.88rem;
-            transition: background 0.2s;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
         }
 
-            .btn:hover {
-                background-color: var(--primary-dark);
+            .btn-primary:hover {
+                background-color: #5b21b6;
             }
 
         .btn-secondary {
             background-color: #e5e7eb;
-            color: var(--text-dark);
+            color: #374151;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
         }
 
             .btn-secondary:hover {
                 background-color: #d1d5db;
             }
 
-        .btn-success {
-            background-color: #059669;
-            color: var(--white);
-        }
-
-        .btn-print {
-            background-color: #1b365d;
-            color: var(--white);
-        }
-
-            .btn-print:hover {
-                background-color: #132744;
-            }
-
-        .toolbar {
-            background: var(--white);
-            padding: 16px;
+        /* Filtros y Tabla */
+        .filter-card, .table-card {
+            background: white;
             border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             margin-bottom: 20px;
+        }
+
+        .filter-card {
             display: flex;
-            gap: 12px;
+            gap: 15px;
             align-items: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
         }
 
         select, input, textarea {
-            padding: 8px 12px;
-            border: 1px solid var(--border);
+            padding: 9px 12px;
+            border: 1px solid #d1d5db;
             border-radius: 8px;
-            font-size: 0.9rem;
-            width: 100%;
+            font-size: 14px;
             outline: none;
         }
 
-            select:focus, input:focus {
-                border-color: var(--primary);
+            select:focus, input:focus, textarea:focus {
+                border-color: #6d28d9;
             }
-
-        .card {
-            background: var(--white);
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            overflow-x: auto;
-        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            text-align: left;
-        }
-
-        th, td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.9rem;
         }
 
         th {
-            background-color: #f9fafb;
-            color: var(--text-muted);
-            font-size: 0.78rem;
+            text-align: left;
+            padding: 12px;
+            font-size: 12px;
             text-transform: uppercase;
+            color: #6b7280;
+            border-bottom: 2px solid #f3f4f6;
         }
 
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        /* Badges */
         .badge {
             padding: 4px 10px;
             border-radius: 20px;
-            font-size: 0.78rem;
+            font-size: 12px;
             font-weight: 600;
+            text-transform: capitalize;
+            display: inline-block;
         }
 
         .badge-pendiente {
             background: #fef3c7;
-            color: #92400e;
+            color: #b45309;
         }
 
         .badge-aprobada {
@@ -181,202 +191,224 @@
             color: #065f46;
         }
 
-        .badge-rechazada {
+        .badge-rechazada, .badge-vencida {
             background: #fee2e2;
             color: #991b1b;
         }
 
-        .badge-vencida {
-            background: #e5e7eb;
-            color: #374151;
-        }
-
         .badge-convertida {
-            background: #dbeafe;
-            color: #1e40af;
+            background: #e0e7ff;
+            color: #3730a3;
         }
 
-        .modal {
+        /* Acciones */
+        .acciones {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-print {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-convert {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+            .btn-delete:hover {
+                background: #fecaca;
+            }
+
+        /* Modal */
+        .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.45);
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
             justify-content: center;
             align-items: center;
-            padding: 16px;
-            z-index: 50;
+            padding: 20px;
         }
 
-            .modal.open {
+            .modal-overlay.active {
                 display: flex;
             }
 
-        .modal-content {
-            background: var(--white);
-            padding: 24px;
+        .modal-box {
+            background: white;
             border-radius: 14px;
             width: 100%;
-            max-width: 620px;
+            max-width: 740px;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+            .modal-header h2 {
+                font-size: 20px;
+                color: #1f2937;
+            }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
         }
 
         .form-group {
-            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
             .form-group label {
-                display: block;
-                font-size: 0.84rem;
+                font-size: 13px;
                 font-weight: 600;
-                margin-bottom: 4px;
+                color: #374151;
             }
 
-        .detalle-row {
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Productos de la cotización */
+        .productos-section {
+            margin-top: 10px;
+        }
+
+            .productos-section > label {
+                display: block;
+                font-size: 13px;
+                font-weight: 600;
+                color: #374151;
+                margin-bottom: 10px;
+            }
+
+        .producto-row {
             display: grid;
-            grid-template-columns: 2fr 1fr 2fr auto;
-            gap: 8px;
-            margin-bottom: 8px;
+            grid-template-columns: 2.2fr 0.7fr 1.8fr auto;
+            gap: 10px;
             align-items: center;
+            margin-bottom: 10px;
         }
 
-        /* Estilos del Recibo / Comprobante */
-        .recibo-box {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 24px;
-            background: var(--white);
+            .producto-row select, .producto-row input {
+                width: 100%;
+            }
+
+        .btn-quitar {
+            background: #e5e7eb;
+            color: #374151;
+            border: none;
+            width: 34px;
+            height: 36px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .recibo-header {
+            .btn-quitar:hover {
+                background: #fee2e2;
+                color: #dc2626;
+            }
+
+        .modal-footer {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid #1b365d;
-            padding-bottom: 14px;
-            margin-bottom: 16px;
+            align-items: center;
+            margin-top: 25px;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 15px;
         }
 
-        .recibo-brand {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: #1b365d;
-            letter-spacing: 0.5px;
+        .total-display {
+            font-size: 19px;
+            font-weight: 700;
+            color: #4b208c;
         }
 
-        .recibo-sub {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .recibo-meta {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            background: #f9fafb;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 0.88rem;
-        }
-
-        .recibo-tabla th {
-            background: #1b365d;
-            color: #ffffff;
-            padding: 10px;
-            font-size: 0.78rem;
-        }
-
-        .recibo-tabla td {
-            padding: 10px;
-            border-bottom: 1px solid var(--border);
-            font-size: 0.86rem;
-        }
-
-        .recibo-totales {
-            margin-top: 16px;
+        .footer-buttons {
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 4px;
-            font-size: 0.95rem;
-        }
-
-        .recibo-total-final {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: #1b365d;
-            border-top: 2px solid #1b365d;
-            padding-top: 6px;
-            margin-top: 4px;
-        }
-
-        /* Reglas exclusivas para Impresión / Guardar PDF */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-
-            #areaImpresionRecibo, #areaImpresionRecibo * {
-                visibility: visible;
-            }
-
-            #areaImpresionRecibo {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none;
-                padding: 10px;
-            }
-
-            .no-print {
-                display: none !important;
-            }
+            gap: 10px;
         }
     </style>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="brand">Arka Desing</div>
-        <a href="panel.html">Panel Principal</a>
+    <div class="sidebar">
+        <h2>Arka Desing</h2>
+        <a href="dashboard.html">Panel Principal</a>
         <a href="cotizaciones.html" class="active">Cotizaciones</a>
         <a href="pedidos.html">Pedidos</a>
         <a href="clientes.html">Clientes</a>
         <a href="productos.html">Productos</a>
-        <a href="categorias.html">Categorías</a>
-        <a href="disenos.html">Diseños</a>
+        <a href="categorias.html">Categorías / Inventario</a>
         <a href="proveedores.html">Proveedores</a>
         <a href="usuarios.html">Usuarios</a>
-        <a href="index.html" onclick="localStorage.clear(); sessionStorage.clear();" style="margin-top: auto;">Cerrar sesión</a>
-    </aside>
+        <a href="#" class="logout" id="btnLogout">Cerrar sesión</a>
+    </div>
 
-    <main class="main-content">
-        <div class="header">
+    <div class="main-content">
+        <div class="header-row">
             <div>
                 <h1>Gestión de Cotizaciones</h1>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">Administra cotizaciones, imprime comprobantes y convierte las aprobadas en pedidos</p>
+                <p>Administra cotizaciones, presupuestos y conversión a pedidos</p>
             </div>
-            <button class="btn" onclick="abrirModal()">+ Nueva Cotización</button>
+            <button type="button" class="btn-primary" id="btnNuevaCotizacion">+ Nueva Cotización</button>
         </div>
 
-        <div class="toolbar">
-            <label for="filtroEstado" style="font-weight: 600; white-space: nowrap;">Filtrar estado:</label>
-            <select id="filtroEstado" onchange="cargarCotizaciones()" style="max-width: 200px;">
-                <option value="">Todas</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="Aprobada">Aprobada</option>
-                <option value="Rechazada">Rechazada</option>
-                <option value="Vencida">Vencida</option>
-                <option value="Convertida">Convertida</option>
+        <div class="filter-card">
+            <label for="filtroEstado"><strong>Filtrar estado:</strong></label>
+            <select id="filtroEstado">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="aprobada">Aprobada</option>
+                <option value="rechazada">Rechazada</option>
+                <option value="vencida">Vencida</option>
+                <option value="convertida">Convertida</option>
             </select>
-            <button class="btn btn-secondary" onclick="cargarCotizaciones()">Actualizar</button>
+            <button type="button" class="btn-secondary" id="btnActualizar">Actualizar</button>
         </div>
 
-        <div class="card">
+        <div class="table-card">
             <table>
                 <thead>
                     <tr>
@@ -390,533 +422,352 @@
                     </tr>
                 </thead>
                 <tbody id="tablaCotizaciones">
-                    <tr><td colspan="7" style="text-align:center;">Cargando...</td></tr>
+                    <tr><td colspan="7" style="text-align:center;">Cargando cotizaciones...</td></tr>
                 </tbody>
             </table>
         </div>
-    </main>
+    </div>
 
     <!-- Modal Nueva Cotización -->
-    <div class="modal" id="modalCotizacion">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+    <div class="modal-overlay" id="modalCotizacion">
+        <div class="modal-box">
+            <div class="modal-header">
                 <h2>Nueva Cotización</h2>
-                <button class="btn btn-secondary" onclick="cerrarModal()" style="padding: 4px 10px;">X</button>
+                <button type="button" class="close-btn" id="btnCerrarModal">&times;</button>
             </div>
 
             <form id="formCotizacion">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div class="form-group">
-                        <label>Cliente</label>
-                        <select id="idCliente" required><option value="">Seleccione...</option></select>
-                    </div>
-                    <div class="form-group">
-                        <label>ID Usuario</label>
-                        <input type="number" id="idUsuario" value="1" required>
-                    </div>
-                </div>
-
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-                    <div class="form-group">
-                        <label>Vigencia</label>
-                        <input type="date" id="vigencia" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Estado Inicial</label>
-                        <select id="estado">
-                            <option value="Pendiente">Pendiente</option>
-                            <option value="Aprobada">Aprobada</option>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="selectCliente">Cliente *</label>
+                        <select id="selectCliente" required>
+                            <option value="">Seleccione un cliente...</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="inputVigencia">Vigencia *</label>
+                        <input type="date" id="inputVigencia" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectEstadoInicial">Estado Inicial</label>
+                        <select id="selectEstadoInicial">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="aprobada">Aprobada</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="inputDescripcion">Descripción del Trabajo</label>
+                        <input type="text" id="inputDescripcion" placeholder="Ej. Impresión de lonas y tarjetas">
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Descripción del Trabajo</label>
-                    <input type="text" id="descripcionTrabajo" placeholder="Ej. Impresión de lonas y tarjetas">
-                </div>
-
-                <div class="form-group">
+                <div class="productos-section">
                     <label>Productos de la cotización</label>
-                    <div id="listaDetalles"></div>
-                    <button type="button" class="btn btn-secondary" style="margin-top:6px;" onclick="agregarFilaProducto()">+ Agregar Producto</button>
+                    <div id="contenedorFilas"></div>
+                    <button type="button" class="btn-secondary" id="btnAgregarFila">+ Agregar Producto</button>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-                    <strong id="totalPreview">Total estimado: L. 0.00</strong>
-                    <div style="display:flex; gap:8px;">
-                        <button type="button" class="btn btn-secondary" onclick="previsualizarTotal()">Calcular Total</button>
-                        <button type="submit" class="btn">Guardar</button>
+                <div class="modal-footer">
+                    <div class="total-display">Total estimado: <span id="textoTotalGeneral">L. 0.00</span></div>
+                    <div class="footer-buttons">
+                        <button type="button" class="btn-secondary" id="btnCancelarModal">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar</button>
                     </div>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal Vista Previa / Impresión de Recibo de Cotización -->
-    <div class="modal" id="modalRecibo">
-        <div class="modal-content" style="max-width: 720px;">
-            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                <h2 style="color: #1b365d;">Comprobante de Cotización</h2>
-                <div style="display:flex; gap:8px;">
-                    <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
-                    <button class="btn btn-secondary" onclick="cerrarModalRecibo()" style="padding: 6px 12px;">Cerrar</button>
-                </div>
-            </div>
-
-            <div id="areaImpresionRecibo" class="recibo-box">
-                <div class="recibo-header">
-                    <div>
-                        <div class="recibo-brand">ARKA DESING</div>
-                        <div class="recibo-sub">Diseño Gráfico, Impresión y Publicidad</div>
-                        <div class="recibo-sub">Tegucigalpa, Honduras</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <div style="font-weight: 800; font-size: 1.1rem; color: #1b365d;" id="reciboNumero">COTIZACIÓN #000</div>
-                        <div class="recibo-sub" id="reciboFecha">Fecha: --/--/----</div>
-                        <div class="recibo-sub" id="reciboVigencia">Válida hasta: --/--/----</div>
-                        <div style="margin-top: 4px;" id="reciboEstadoBadge"></div>
-                    </div>
-                </div>
-
-                <div class="recibo-meta">
-                    <div>
-                        <strong>Cliente:</strong> <span id="reciboCliente">-</span><br>
-                        <strong>Atendido por:</strong> <span id="reciboUsuario">-</span>
-                    </div>
-                    <div>
-                        <strong>Descripción del trabajo:</strong><br>
-                        <span id="reciboDescripcion">Sin descripción adicional</span>
-                    </div>
-                </div>
-
-                <table class="recibo-tabla">
-                    <thead>
-                        <tr>
-                            <th>PRODUCTO</th>
-                            <th>NOTA / DETALLE</th>
-                            <th style="text-align:center;">CANT.</th>
-                            <th style="text-align:right;">PRECIO UNIT.</th>
-                            <th style="text-align:right;">SUBTOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reciboDetalleBody">
-                        <tr><td colspan="5" style="text-align:center;">Cargando detalle...</td></tr>
-                    </tbody>
-                </table>
-
-                <div class="recibo-totales">
-                    <div class="recibo-total-final" id="reciboTotal">TOTAL: L. 0.00</div>
-                </div>
-
-                <div style="margin-top: 24px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 0.78rem; color: var(--text-muted); text-align: center;">
-                    Este documento es una cotización comercial sujeta a la fecha de vigencia indicada. ¡Gracias por preferir a ARKA DESIGN!
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
-        const API_URL = "/api/Cotizaciones";
-        let listaCotizacionesCache = [];
-        let productosDisponibles = [];
-        let clientesDisponibles = [];
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
 
-        // Configuración global AJAX para enviar siempre JSON y el token JWT si existe
         $.ajaxSetup({
-            contentType: "application/json; charset=utf-8",
-            beforeSend: function (xhr) {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken") || sessionStorage.getItem("token");
-                if (token) {
-                    xhr.setRequestHeader("Authorization", "Bearer " + token);
-                }
+            headers: {
+                'Authorization': 'Bearer ' + token,
+                'Content-Type': 'application/json'
             }
         });
 
-        function obtenerIdUsuarioDesdeToken() {
-            try {
-                const token = localStorage.getItem("accessToken") || localStorage.getItem("token") || localStorage.getItem("jwtToken") || sessionStorage.getItem("token");
-                if (!token) return 1;
-                const payload = JSON.parse(atob(token.split(".")[1]));
-                const claimId = payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] || payload.nameid || payload.sub;
-                return parseInt(claimId) || 1;
-            } catch (e) {
-                return 1;
-            }
-        }
-
-        function extraerLista(res) {
-            if (Array.isArray(res)) return res;
-            if (res && Array.isArray(res.data)) return res.data;
-            if (res && Array.isArray(res.$values)) return res.$values;
-            return [];
-        }
-
-        function extraerMensajeError(xhr, fallback) {
-            if (xhr.status === 401) {
-                return "No autorizado (HTTP 401). Verifica el token o inicia sesión nuevamente.";
-            }
-            const res = xhr.responseJSON;
-            if (!res) {
-                const texto = xhr.responseText ? ` - ${xhr.responseText.substring(0, 120)}` : "";
-                return `${fallback} (HTTP ${xhr.status}${texto})`;
-            }
-            if (res.mensaje) return `${res.mensaje}${res.detalle ? "\nDetalle: " + res.detalle : ""}`;
-            if (res.errors) return Object.values(res.errors).flat().join("\n");
-            return res.title || `${fallback} (HTTP ${xhr.status})`;
-        }
+        let listaProductos = [];
 
         $(document).ready(function () {
-            const hoy = new Date();
-            hoy.setDate(hoy.getDate() + 15);
-            $("#vigencia").val(hoy.toISOString().split("T")[0]);
-            $("#idUsuario").val(obtenerIdUsuarioDesdeToken());
+            cargarClientesAjax();
+            cargarProductosAjax();
+            cargarCotizacionesAjax();
 
-            $("#formCotizacion").on("submit", function (e) {
+            $('#btnLogout').on('click', function (e) {
                 e.preventDefault();
-                guardarCotizacion();
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
             });
 
-            cargarClientes();
-            cargarProductos();
-            cargarCotizaciones();
+            $('#btnNuevaCotizacion').on('click', abrirModalNueva);
+            $('#btnCerrarModal, #btnCancelarModal').on('click', cerrarModal);
+            $('#btnAgregarFila').on('click', agregarFilaProducto);
+            $('#filtroEstado').on('change', cargarCotizacionesAjax);
+            $('#btnActualizar').on('click', cargarCotizacionesAjax);
+
+            // Recalcular en automático al elegir producto o cambiar cantidad
+            $('#contenedorFilas').on('change input keyup', '.prod-select, .prod-cant', function () {
+                recalcularTotalAutomatico();
+            });
+
+            // Quitar fila y recalcular en automático
+            $('#contenedorFilas').on('click', '.btn-quitar', function () {
+                if ($('#contenedorFilas .producto-row').length > 1) {
+                    $(this).closest('.producto-row').remove();
+                    recalcularTotalAutomatico();
+                } else {
+                    alert('Debe haber al menos un producto en la cotización.');
+                }
+            });
+
+            $('#formCotizacion').on('submit', function (e) {
+                e.preventDefault();
+                guardarCotizacionAjax();
+            });
         });
 
-        function cargarCotizaciones() {
-            const estado = $("#filtroEstado").val();
-            const url = estado ? `${API_URL}/estado/${encodeURIComponent(estado)}` : API_URL;
+        function cargarClientesAjax() {
+            $.ajax({
+                url: '/api/Clientes',
+                type: 'GET',
+                success: function (data) {
+                    const $select = $('#selectCliente');
+                    $select.html('<option value="">Seleccione un cliente...</option>');
+                    $.each(data, function (_, c) {
+                        const id = c.idCliente ?? c.IdCliente;
+                        const nombre = c.nombre ?? c.Nombre;
+                        $select.append(`<option value="${id}">${nombre}</option>`);
+                    });
+                }
+            });
+        }
+
+        function cargarProductosAjax() {
+            $.ajax({
+                url: '/api/Producto',
+                type: 'GET',
+                success: function (data) {
+                    listaProductos = data || [];
+                },
+                error: function () {
+                    $.ajax({
+                        url: '/api/Productos',
+                        type: 'GET',
+                        success: function (data) {
+                            listaProductos = data || [];
+                        }
+                    });
+                }
+            });
+        }
+
+        function cargarCotizacionesAjax() {
+            const estado = $('#filtroEstado').val();
+            const url = estado ? `/api/Cotizaciones?estado=${encodeURIComponent(estado)}` : '/api/Cotizaciones';
 
             $.ajax({
                 url: url,
-                type: "GET",
-                success: function (res) {
-                    const data = extraerLista(res);
-                    listaCotizacionesCache = data;
-                    const $tbody = $("#tablaCotizaciones");
-                    if (!data.length) {
-                        $tbody.html(`<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>`);
+                type: 'GET',
+                success: function (datos) {
+                    const $tbody = $('#tablaCotizaciones');
+                    if (!datos || datos.length === 0) {
+                        $tbody.html('<tr><td colspan="7" style="text-align:center;">No hay cotizaciones registradas.</td></tr>');
                         return;
                     }
 
-                    const html = data.map(c => {
-                        const id = c.idCotizacion ?? c.IdCotizacion;
-                        const cliente = c.cliente ?? c.Cliente ?? c.idCliente ?? c.IdCliente;
-                        const fecha = c.fecha ?? c.Fecha;
-                        const vigencia = c.vigencia ?? c.Vigencia;
-                        const est = c.estado ?? c.Estado ?? "Pendiente";
-                        const total = Number(c.total ?? c.Total ?? 0);
+                    let html = '';
+                    $.each(datos, function (_, c) {
+                        const est = (c.estado || 'pendiente').toLowerCase();
+                        const btnConvertir = est === 'aprobada'
+                            ? `<button type="button" class="btn-sm btn-convert" onclick="convertirAPedidoAjax(${c.idCotizacion})">Convertir a Pedido</button>`
+                            : '';
 
-                        const estClass = est.toLowerCase();
-                        const esAprobada = estClass === "aprobada";
-                        const esConvertida = estClass === "convertida";
-
-                        const btnConvertir = esAprobada
-                            ? `<button class="btn btn-success" style="padding:4px 10px; font-size:0.8rem;" onclick="convertirAPedido(${id})">Convertir a Pedido</button>`
-                            : "";
-
-                        const selectEstado = !esConvertida
-                            ? `<select onchange="cambiarEstado(${id}, this.value)" style="padding:4px 8px; font-size:0.8rem; width:auto;">
-                                       <option value="">Estado...</option>
-                                       <option value="Pendiente">Pendiente</option>
-                                       <option value="Aprobada">Aprobada</option>
-                                       <option value="Rechazada">Rechazada</option>
-                                   </select>`
-                            : "";
-
-                        return `
+                        html += `
                                 <tr>
-                                    <td>#${id}</td>
-                                    <td>${cliente}</td>
-                                    <td>${fecha}</td>
-                                    <td>${vigencia}</td>
-                                    <td><span class="badge badge-${estClass}">${est}</span></td>
-                                    <td>L. ${total.toFixed(2)}</td>
-                                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                                        <button class="btn btn-print" style="padding:4px 10px; font-size:0.8rem;" onclick="abrirRecibo(${id})">🖨️ Imprimir</button>
-                                        ${btnConvertir}
-                                        ${selectEstado}
-                                        ${!esConvertida ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem; color:#b91c1c;" onclick="eliminarCotizacion(${id})">Eliminar</button>` : ""}
+                                    <td><strong>#${c.idCotizacion}</strong></td>
+                                    <td>${c.cliente || 'Cliente #' + c.idCliente}</td>
+                                    <td>${c.fecha || '-'}</td>
+                                    <td>${c.vigencia || '-'}</td>
+                                    <td><span class="badge badge-${est}">${c.estado}</span></td>
+                                    <td><strong>L. ${Number(c.total || 0).toFixed(2)}</strong></td>
+                                    <td>
+                                        <div class="acciones">
+                                            <button type="button" class="btn-sm btn-print" onclick="window.print()">Imprimir</button>
+                                            ${btnConvertir}
+                                            <select onchange="cambiarEstadoAjax(${c.idCotizacion}, this.value)">
+                                                <option value="">Estado...</option>
+                                                <option value="pendiente">Pendiente</option>
+                                                <option value="aprobada">Aprobada</option>
+                                                <option value="rechazada">Rechazada</option>
+                                                <option value="vencida">Vencida</option>
+                                            </select>
+                                            <button type="button" class="btn-sm btn-delete" onclick="eliminarCotizacionAjax(${c.idCotizacion})">Eliminar</button>
+                                        </div>
                                     </td>
                                 </tr>
                             `;
-                    }).join("");
-
+                    });
                     $tbody.html(html);
                 },
                 error: function (xhr) {
-                    const msg = extraerMensajeError(xhr, "Error al cargar cotizaciones.");
-                    $("#tablaCotizaciones").html(`<tr><td colspan="7" style="text-align:center; color:#b91c1c;">${msg}</td></tr>`);
+                    $('#tablaCotizaciones').html(`<tr><td colspan="7" style="text-align:center;color:red;">Error al cargar cotizaciones (${xhr.status})</td></tr>`);
                 }
             });
         }
 
-        function abrirRecibo(id) {
-            const resumen = listaCotizacionesCache.find(x => (x.idCotizacion ?? x.IdCotizacion) === id) || {};
+        function abrirModalNueva() {
+            $('#formCotizacion')[0].reset();
+            const hoy = new Date();
+            hoy.setDate(hoy.getDate() + 15);
+            $('#inputVigencia').val(hoy.toISOString().split('T')[0]);
 
-            $("#reciboNumero").text(`COTIZACIÓN #${id}`);
-            $("#reciboFecha").text(`Fecha: ${resumen.fecha ?? resumen.Fecha ?? "-"}`);
-            $("#reciboVigencia").text(`Válida hasta: ${resumen.vigencia ?? resumen.Vigencia ?? "-"}`);
-            $("#reciboCliente").text(resumen.cliente ?? resumen.Cliente ?? "-");
-            $("#reciboUsuario").text(resumen.usuario ?? resumen.Usuario ?? `Usuario #${resumen.idUsuario ?? resumen.IdUsuario ?? 1}`);
-            $("#reciboDescripcion").text(resumen.descripcionTrabajo ?? resumen.DescripcionTrabajo ?? "Sin descripción adicional");
-
-            const est = resumen.estado ?? resumen.Estado ?? "Pendiente";
-            $("#reciboEstadoBadge").html(`<span class="badge badge-${est.toLowerCase()}">${est}</span>`);
-            $("#reciboTotal").text(`TOTAL: L. ${Number(resumen.total ?? resumen.Total ?? 0).toFixed(2)}`);
-            $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center;">Cargando productos...</td></tr>`);
-            $("#modalRecibo").addClass("open");
-
-            $.ajax({
-                url: `${API_URL}/${id}`,
-                type: "GET",
-                success: function (cot) {
-                    if (cot.cliente || cot.Cliente) $("#reciboCliente").text(cot.cliente ?? cot.Cliente);
-                    if (cot.usuario || cot.Usuario) $("#reciboUsuario").text(cot.usuario ?? cot.Usuario);
-                    if (cot.descripcionTrabajo || cot.DescripcionTrabajo) {
-                        $("#reciboDescripcion").text(cot.descripcionTrabajo ?? cot.DescripcionTrabajo);
-                    }
-                    if (cot.fecha || cot.Fecha) $("#reciboFecha").text(`Fecha: ${cot.fecha ?? cot.Fecha}`);
-                    if (cot.vigencia || cot.Vigencia) $("#reciboVigencia").text(`Válida hasta: ${cot.vigencia ?? cot.Vigencia}`);
-
-                    const detalles = extraerLista(cot.detalles ?? cot.Detalles ?? cot.detalleCotizacions ?? cot.DetalleCotizacions);
-                    const totalCot = Number(cot.total ?? cot.Total ?? resumen.total ?? 0);
-                    $("#reciboTotal").text(`TOTAL: L. ${totalCot.toFixed(2)}`);
-
-                    if (!detalles.length) {
-                        $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Detalle de productos no especificado.</td></tr>`);
-                        return;
-                    }
-
-                    const filas = detalles.map(d => {
-                        const idProd = d.idProducto ?? d.IdProducto;
-                        const prodCache = productosDisponibles.find(p => (p.idProducto ?? p.IdProducto) === idProd);
-                        const nombreProd = d.producto ?? d.Producto ?? d.nombreProducto ?? d.NombreProducto ?? prodCache?.nombre ?? prodCache?.Nombre ?? `Producto #${idProd}`;
-                        const nota = d.notaPersonalizacion ?? d.NotaPersonalizacion ?? "-";
-                        const cant = Number(d.cantidad ?? d.Cantidad ?? 1);
-                        const precioUnit = Number(d.precioUnitario ?? d.PrecioUnitario ?? prodCache?.precioBase ?? prodCache?.PrecioBase ?? 0);
-                        const subtotal = Number(d.subtotal ?? d.Subtotal ?? (cant * precioUnit));
-
-                        return `
-                                <tr>
-                                    <td><strong>${nombreProd}</strong></td>
-                                    <td>${nota}</td>
-                                    <td style="text-align:center;">${cant}</td>
-                                    <td style="text-align:right;">L. ${precioUnit.toFixed(2)}</td>
-                                    <td style="text-align:right;"><strong>L. ${subtotal.toFixed(2)}</strong></td>
-                                </tr>
-                            `;
-                    }).join("");
-
-                    $("#reciboDetalleBody").html(filas);
-                },
-                error: function () {
-                    $("#reciboDetalleBody").html(`<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No se pudo obtener el desglose de ítems.</td></tr>`);
-                }
-            });
-        }
-
-        function cerrarModalRecibo() {
-            $("#modalRecibo").removeClass("open");
-        }
-
-        function poblarSelectClientes(clientes) {
-            clientesDisponibles = clientes;
-            const $select = $("#idCliente");
-            $select.html(`<option value="">Seleccione...</option>`);
-            clientesDisponibles.forEach(c => {
-                const id = c.idCliente ?? c.IdCliente ?? c.id_cliente ?? c.id;
-                const nombre = c.nombre ?? c.Nombre ?? `Cliente #${id}`;
-                $select.append(`<option value="${id}">${nombre}</option>`);
-            });
-        }
-
-        function cargarClientes() {
-            return $.ajax({
-                url: "/api/Clientes",
-                type: "GET",
-                success: function (res) {
-                    poblarSelectClientes(extraerLista(res));
-                },
-                error: function (xhr) {
-                    if (xhr.status === 404) {
-                        return $.ajax({
-                            url: "/api/Cliente",
-                            type: "GET",
-                            success: function (res) { poblarSelectClientes(extraerLista(res)); }
-                        });
-                    }
-                }
-            });
-        }
-
-        function cargarProductos() {
-            return $.ajax({
-                url: "/api/Producto",
-                type: "GET",
-                success: function (res) {
-                    productosDisponibles = extraerLista(res);
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "No se pudieron cargar los productos."));
-                }
-            });
-        }
-
-        function agregarFilaProducto() {
-            const opciones = productosDisponibles.map(p => {
-                const id = p.idProducto ?? p.IdProducto ?? p.id_producto ?? p.id;
-                const nombre = p.nombre ?? p.Nombre ?? "Sin nombre";
-                const precio = Number(p.precioBase ?? p.PrecioBase ?? p.precio_base ?? 0).toFixed(2);
-                return `<option value="${id}">${nombre} (L. ${precio})</option>`;
-            }).join("");
-
-            const rowHtml = `
-                    <div class="detalle-row">
-                        <select class="det-producto" required>
-                            <option value="">${productosDisponibles.length ? "Producto..." : "Sin productos disponibles"}</option>
-                            ${opciones}
-                        </select>
-                        <input type="number" class="det-cantidad" min="1" value="1" required>
-                        <input type="text" class="det-nota" placeholder="Nota personalización">
-                        <button type="button" class="btn btn-secondary" onclick="$(this).parent().remove()">X</button>
-                    </div>
-                `;
-            $("#listaDetalles").append(rowHtml);
-        }
-
-        function obtenerDetallesFormulario() {
-            const detalles = [];
-            $(".detalle-row").each(function () {
-                const idProducto = parseInt($(this).find(".det-producto").val());
-                const cantidad = parseInt($(this).find(".det-cantidad").val());
-                const notaPersonalizacion = $(this).find(".det-nota").val()?.trim() || null;
-
-                if (!isNaN(idProducto) && idProducto > 0 && !isNaN(cantidad) && cantidad > 0) {
-                    detalles.push({ idProducto, cantidad, notaPersonalizacion });
-                }
-            });
-            return detalles;
-        }
-
-        function previsualizarTotal() {
-            const detalles = obtenerDetallesFormulario();
-            if (!detalles.length) return alert("Agrega al menos un producto.");
-
-            $.ajax({
-                url: `${API_URL}/calcular`,
-                type: "POST",
-                data: JSON.stringify(detalles),
-                success: function (data) {
-                    $("#totalPreview").text(`Total estimado: L. ${Number(data.total ?? data.Total).toFixed(2)}`);
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "Error al calcular."));
-                }
-            });
-        }
-
-        function guardarCotizacion() {
-            const idCliente = parseInt($("#idCliente").val());
-            const idUsuario = parseInt($("#idUsuario").val());
-            const detalles = obtenerDetallesFormulario();
-
-            if (isNaN(idCliente) || idCliente <= 0) return alert("Seleccione un cliente.");
-            if (!detalles.length) return alert("Agrega al menos un producto.");
-
-            const payload = {
-                idCliente: idCliente,
-                idUsuario: idUsuario,
-                vigencia: $("#vigencia").val(),
-                descripcionTrabajo: $("#descripcionTrabajo").val()?.trim() || null,
-                estado: $("#estado").val(),
-                detalles: detalles
-            };
-
-            $.ajax({
-                url: API_URL,
-                type: "POST",
-                data: JSON.stringify(payload),
-                success: function () {
-                    cerrarModal();
-                    cargarCotizaciones();
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "No se pudo guardar la cotización."));
-                }
-            });
-        }
-
-        function cambiarEstado(id, nuevoEstado) {
-            if (!nuevoEstado) return;
-
-            $.ajax({
-                url: `${API_URL}/${id}/estado`,
-                type: "PATCH",
-                data: JSON.stringify(nuevoEstado),
-                success: function () {
-                    cargarCotizaciones();
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "Error al cambiar estado."));
-                    cargarCotizaciones();
-                }
-            });
-        }
-
-        function convertirAPedido(id) {
-            const fecha = prompt("Fecha de entrega estimada (AAAA-MM-DD) o deja vacío para +7 días:");
-            if (fecha === null) return;
-
-            const payload = fecha.trim() ? fecha.trim() : null;
-
-            $.ajax({
-                url: `${API_URL}/${id}/convertir-a-pedido`,
-                type: "POST",
-                data: JSON.stringify(payload),
-                success: function (data) {
-                    alert(`${data.mensaje}\nPedido generado: #${data.idPedido}`);
-                    cargarCotizaciones();
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "No se pudo convertir a pedido."));
-                }
-            });
-        }
-
-        function eliminarCotizacion(id) {
-            if (!confirm(`¿Eliminar cotización #${id}?`)) return;
-
-            $.ajax({
-                url: `${API_URL}/${id}`,
-                type: "DELETE",
-                success: function () {
-                    cargarCotizaciones();
-                },
-                error: function (xhr) {
-                    alert(extraerMensajeError(xhr, "No se pudo eliminar."));
-                }
-            });
-        }
-
-        async function abrirModal() {
-            $("#idUsuario").val(obtenerIdUsuarioDesdeToken());
-            if (!clientesDisponibles.length) {
-                await cargarClientes();
-            }
-            if (!productosDisponibles.length) {
-                await cargarProductos();
-            }
-            $("#listaDetalles").empty();
+            $('#contenedorFilas').empty();
             agregarFilaProducto();
-            $("#modalCotizacion").addClass("open");
+            recalcularTotalAutomatico();
+
+            $('#modalCotizacion').addClass('active');
         }
 
         function cerrarModal() {
-            $("#modalCotizacion").removeClass("open");
-            $("#formCotizacion")[0].reset();
-            const hoy = new Date();
-            hoy.setDate(hoy.getDate() + 15);
-            $("#vigencia").val(hoy.toISOString().split("T")[0]);
-            $("#totalPreview").text("Total estimado: L. 0.00");
+            $('#modalCotizacion').removeClass('active');
+        }
+
+        function agregarFilaProducto() {
+            let opcionesProd = '<option value="" data-precio="0">Seleccione producto...</option>';
+            $.each(listaProductos, function (_, p) {
+                const id = p.idProducto ?? p.IdProducto;
+                const nombre = p.nombre ?? p.Nombre;
+                const precio = Number(p.precioBase ?? p.PrecioBase ?? p.precio ?? 0);
+                opcionesProd += `<option value="${id}" data-precio="${precio}">${nombre} (L. ${precio.toFixed(2)})</option>`;
+            });
+
+            const filaHtml = `
+                    <div class="producto-row">
+                        <select class="prod-select" required>${opcionesProd}</select>
+                        <input type="number" class="prod-cant" min="1" value="1" required>
+                        <input type="text" class="prod-nota" placeholder="Nota personalización">
+                        <button type="button" class="btn-quitar">X</button>
+                    </div>
+                `;
+            $('#contenedorFilas').append(filaHtml);
+            recalcularTotalAutomatico();
+        }
+
+        function recalcularTotalAutomatico() {
+            let totalGeneral = 0;
+
+            $('#contenedorFilas .producto-row').each(function () {
+                const idProd = parseInt($(this).find('.prod-select').val()) || 0;
+                const cantidad = parseInt($(this).find('.prod-cant').val()) || 0;
+                let precio = parseFloat($(this).find('.prod-select option:selected').data('precio')) || 0;
+
+                if (precio <= 0 && idProd > 0) {
+                    const prodObj = listaProductos.find(p => (p.idProducto ?? p.IdProducto) === idProd);
+                    if (prodObj) {
+                        precio = Number(prodObj.precioBase ?? prodObj.PrecioBase ?? prodObj.precio ?? 0);
+                    }
+                }
+
+                totalGeneral += precio * cantidad;
+            });
+
+            $('#textoTotalGeneral').text('L. ' + totalGeneral.toFixed(2));
+        }
+
+        function guardarCotizacionAjax() {
+            const idCliente = parseInt($('#selectCliente').val());
+            const vigencia = $('#inputVigencia').val();
+            const estado = $('#selectEstadoInicial').val() || 'pendiente';
+            const descripcionTrabajo = $('#inputDescripcion').val().trim();
+
+            const detalles = [];
+            $('#contenedorFilas .producto-row').each(function () {
+                const $select = $(this).find('.prod-select');
+                const idProducto = parseInt($select.val());
+                const precioUnitario = parseFloat($select.find('option:selected').data('precio')) || 0;
+                const cantidad = parseInt($(this).find('.prod-cant').val()) || 0;
+                const notaPersonalizacion = $(this).find('.prod-nota').val().trim();
+
+                if (idProducto > 0 && cantidad > 0) {
+                    detalles.push({
+                        idProducto: idProducto,
+                        cantidad: cantidad,
+                        precioUnitario: precioUnitario,
+                        notaPersonalizacion: notaPersonalizacion
+                    });
+                }
+            });
+
+            if (!idCliente || detalles.length === 0) {
+                alert('Selecciona un cliente y al menos un producto válido.');
+                return;
+            }
+
+            $.ajax({
+                url: '/api/Cotizaciones',
+                type: 'POST',
+                data: JSON.stringify({
+                    idCliente: idCliente,
+                    vigencia: vigencia || null,
+                    estado: estado,
+                    descripcionTrabajo: descripcionTrabajo,
+                    detalles: detalles
+                }),
+                success: function () {
+                    cerrarModal();
+                    cargarCotizacionesAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo guardar: ' + (xhr.responseText || xhr.statusText));
+                }
+            });
+        }
+
+        function cambiarEstadoAjax(id, nuevoEstado) {
+            if (!nuevoEstado) return;
+            $.ajax({
+                url: `/api/Cotizaciones/${id}/estado`,
+                type: 'PATCH',
+                data: JSON.stringify(nuevoEstado),
+                success: function () {
+                    cargarCotizacionesAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo cambiar el estado: ' + xhr.responseText);
+                }
+            });
+        }
+
+        function convertirAPedidoAjax(id) {
+            if (!confirm(`¿Convertir la cotización #${id} en un pedido activo?`)) return;
+            $.ajax({
+                url: `/api/Cotizaciones/${id}/convertir-pedido`,
+                type: 'POST',
+                success: function (resp) {
+                    alert(resp.mensaje || 'Cotización convertida a pedido exitosamente.');
+                    cargarCotizacionesAjax();
+                },
+                error: function (xhr) {
+                    alert('Error al convertir: ' + (xhr.responseText || xhr.statusText));
+                }
+            });
+        }
+
+        function eliminarCotizacionAjax(id) {
+            if (!confirm(`¿Seguro que deseas eliminar la cotización #${id}?`)) return;
+            $.ajax({
+                url: `/api/Cotizaciones/${id}`,
+                type: 'DELETE',
+                success: function () {
+                    cargarCotizacionesAjax();
+                },
+                error: function (xhr) {
+                    alert('No se pudo eliminar la cotización.\nDetalle: ' + xhr.responseText);
+                }
+            });
         }
     </script>
 </body>
