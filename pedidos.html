@@ -1,0 +1,1998 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arka Desing - Pedidos</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        .pedidos-app {
+            --d-primary: #4a3aa7;
+            --d-primary-dark: #1e2a78;
+            --d-text: #1f2937;
+            --d-muted: #6b7280;
+            --d-border: #e5e7eb;
+            --d-red: #c34f59;
+            --d-green: #22865c;
+            color: var(--d-text);
+        }
+
+            .pedidos-app * {
+                box-sizing: border-box;
+            }
+
+        .d-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .d-eyebrow {
+            color: #6b62b5;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .d-heading h1 {
+            color: var(--d-primary-dark);
+            margin: 5px 0;
+            font-size: 27px;
+        }
+
+        .d-heading p, .d-card-header p {
+            color: var(--d-muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .d-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 15px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .d-btn-primary {
+            background: var(--d-primary);
+            color: white;
+        }
+
+            .d-btn-primary:hover {
+                background: var(--d-primary-dark);
+            }
+
+        .d-btn-light {
+            background: #f0eff9;
+            color: var(--d-primary);
+        }
+
+            .d-btn-light:hover {
+                background: #e5e1f7;
+            }
+
+        .d-btn:disabled, .d-action:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .d-message {
+            display: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+            .d-message.show {
+                display: block;
+            }
+
+            .d-message.error {
+                background: #fff1f1;
+                color: #a52e39;
+                border: 1px solid #f2cdd0;
+            }
+
+            .d-message.success {
+                background: #eaf8ef;
+                color: #176b43;
+                border: 1px solid #c8ead4;
+            }
+
+        .d-stats {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .d-stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 12px;
+            padding: 17px;
+            box-shadow: 0 5px 20px rgba(35,55,75,.045);
+            min-width: 0;
+        }
+
+        .d-stat-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf0fb;
+            color: var(--d-primary);
+            font-size: 16px;
+            font-weight: 850;
+        }
+
+            .d-stat-icon.orange {
+                background: #fff3e5;
+                color: #b96a17;
+            }
+
+            .d-stat-icon.green {
+                background: #e8f7ef;
+                color: #168052;
+            }
+
+            .d-stat-icon.blue {
+                background: #eaf2ff;
+                color: #2863b5;
+            }
+
+        .d-stat-label {
+            color: var(--d-muted);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .d-stat-value {
+            color: var(--d-primary-dark);
+            font-size: 22px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .d-card {
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 13px;
+            box-shadow: 0 5px 22px rgba(35,55,75,.045);
+            overflow: hidden;
+        }
+
+        .d-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 19px 20px;
+        }
+
+            .d-card-header h2 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 17px;
+            }
+
+            .d-card-header p {
+                margin-top: 5px;
+            }
+
+        .d-tools {
+            display: grid;
+            grid-template-columns: minmax(210px,1.5fr) repeat(3,minmax(130px,1fr)) auto;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--d-border);
+            border-bottom: 1px solid var(--d-border);
+            align-items: end;
+        }
+
+        .d-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+            .d-field label {
+                color: #455867;
+                font-size: 11px;
+                font-weight: 750;
+            }
+
+        .d-control {
+            width: 100%;
+            min-height: 40px;
+            padding: 9px 11px;
+            border: 1px solid var(--d-border);
+            border-radius: 8px;
+            outline: none;
+            color: var(--d-text);
+            background: #fbfcfd;
+            font: inherit;
+            font-size: 12px;
+        }
+
+            .d-control:focus {
+                border-color: var(--d-primary);
+                background: white;
+                box-shadow: 0 0 0 3px rgba(74,58,167,.10);
+            }
+
+        .d-search {
+            position: relative;
+        }
+
+            .d-search span {
+                position: absolute;
+                top: 50%;
+                left: 12px;
+                transform: translateY(-50%);
+                color: var(--d-muted);
+                font-size: 18px;
+            }
+
+            .d-search input {
+                padding-left: 36px;
+            }
+
+        .d-count {
+            padding: 13px 20px 10px;
+            color: var(--d-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .d-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .d-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+            .d-table th {
+                padding: 13px;
+                color: var(--d-muted);
+                background: #f8fafb;
+                border-bottom: 1px solid var(--d-border);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: .6px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .d-table td {
+                padding: 13px;
+                color: #52616d;
+                border-bottom: 1px solid #edf0f2;
+                vertical-align: middle;
+                font-size: 12px;
+            }
+
+            .d-table tbody tr:hover {
+                background: #fafcfd;
+            }
+
+            .d-table tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+        .pedido-id {
+            color: var(--d-primary) !important;
+            font-weight: 800;
+        }
+
+        .monto {
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .d-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+            background: #edf0fb;
+            color: var(--d-primary);
+        }
+
+        .estado-recibido {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .estado-en-diseno {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .estado-en-produccion {
+            background: #fff3d9;
+            color: #a45b08;
+        }
+
+        .estado-listo {
+            background: #e5f7ee;
+            color: #047857;
+        }
+
+        .estado-entregado {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .d-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .d-action {
+            padding: 7px 9px;
+            border: 1px solid var(--d-border);
+            border-radius: 6px;
+            background: white;
+            color: var(--d-primary);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+            .d-action:hover {
+                border-color: var(--d-primary);
+                background: #f2f4fb;
+            }
+
+            .d-action.delete {
+                color: var(--d-red);
+            }
+
+        .d-empty, .cargando-pedido {
+            padding: 35px !important;
+            text-align: center;
+            color: var(--d-muted) !important;
+        }
+
+        /* Modales */
+        .modal-pedido {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(20,35,48,.56);
+            backdrop-filter: blur(3px);
+            overflow-y: auto;
+        }
+
+            .modal-pedido.activo {
+                display: flex;
+            }
+
+        .modal-caja {
+            width: min(560px,100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 22px 70px rgba(0,0,0,.2);
+        }
+
+            .modal-caja.grande {
+                width: min(1000px,100%);
+            }
+
+        .modal-cabecera-pedido {
+            padding: 19px 22px;
+            border-bottom: 1px solid var(--d-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .modal-cabecera-pedido h3 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 17px;
+            }
+
+        .cerrar-pedido {
+            width: 33px;
+            height: 33px;
+            border: 0;
+            border-radius: 8px;
+            background: #f0f3f5;
+            color: #536574;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .modal-cuerpo-pedido {
+            padding: 22px;
+        }
+
+        .modal-pie-pedido {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding: 15px 22px;
+            border-top: 1px solid var(--d-border);
+        }
+
+        .form-grid-pedido {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 14px;
+        }
+
+        .campo-completo-pedido, .seccion-pedido {
+            grid-column: 1/-1;
+        }
+
+        .seccion-pedido {
+            color: var(--d-primary-dark);
+            font-size: 13px;
+            font-weight: 800;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--d-border);
+            margin-top: 8px;
+        }
+
+        .fila-producto-pedido {
+            display: grid;
+            grid-template-columns: 2fr .7fr 1.5fr 35px;
+            gap: 9px;
+            align-items: end;
+            margin-bottom: 11px;
+        }
+
+        .quitar-producto-pedido {
+            height: 38px;
+            border: 0;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: var(--d-red);
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .resumen-total-pedido {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f3f2fa;
+            padding: 14px;
+            border-radius: 9px;
+            margin-top: 12px;
+        }
+
+            .resumen-total-pedido span {
+                color: var(--d-muted);
+                font-size: 12px;
+            }
+
+            .resumen-total-pedido strong {
+                color: var(--d-primary);
+                font-size: 20px;
+            }
+
+        .ayuda-pedido {
+            color: var(--d-muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .detalle-grid-pedido {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detalle-dato-pedido {
+            padding: 12px;
+            min-width: 0;
+            background: #f8f8fc;
+            border: 1px solid var(--d-border);
+            border-radius: 9px;
+        }
+
+            .detalle-dato-pedido span {
+                display: block;
+                color: var(--d-muted);
+                font-size: 10px;
+                margin-bottom: 6px;
+            }
+
+            .detalle-dato-pedido strong {
+                color: var(--d-primary-dark);
+                font-size: 12px;
+                overflow-wrap: anywhere;
+            }
+
+        .detalle-seccion-pedido {
+            margin-top: 20px;
+        }
+
+            .detalle-seccion-pedido h4 {
+                color: var(--d-primary-dark);
+                margin: 0 0 10px;
+                font-size: 14px;
+            }
+
+        .tabla-detalle-pedido {
+            overflow-x: auto;
+            border: 1px solid var(--d-border);
+            border-radius: 8px;
+        }
+
+            .tabla-detalle-pedido table {
+                width: 100%;
+                min-width: 540px;
+                border-collapse: collapse;
+            }
+
+            .tabla-detalle-pedido th, .tabla-detalle-pedido td {
+                padding: 10px;
+                font-size: 11px;
+                text-align: left;
+                border-bottom: 1px solid #eee;
+            }
+
+            .tabla-detalle-pedido th {
+                background: #f8fafb;
+                color: var(--d-muted);
+                text-transform: uppercase;
+            }
+
+        .historial-pedido {
+            border-left: 2px solid #d9d3f4;
+            padding: 0 0 15px 15px;
+            position: relative;
+        }
+
+            .historial-pedido:before {
+                content: "";
+                position: absolute;
+                left: -6px;
+                top: 2px;
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: var(--d-primary);
+            }
+
+            .historial-pedido strong {
+                color: var(--d-primary-dark);
+                font-size: 12px;
+            }
+
+            .historial-pedido p {
+                color: var(--d-muted);
+                font-size: 11px;
+                margin: 4px 0;
+            }
+
+        .acciones-detalle-pedido {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .boton-pedido {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .boton-principal-pedido {
+            background: var(--d-primary);
+            color: white;
+        }
+
+            .boton-principal-pedido:hover {
+                background: var(--d-primary-dark);
+            }
+
+        .boton-claro-pedido {
+            background: #f0eff9;
+            color: var(--d-primary);
+        }
+
+            .boton-claro-pedido:hover {
+                background: #e5e1f7;
+            }
+
+        .boton-pedido:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        @media(max-width:1050px) {
+            .d-stats {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .d-tools {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .detalle-grid-pedido {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+        }
+
+        @media(max-width:650px) {
+            .d-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+                .d-heading h1 {
+                    font-size: 24px;
+                }
+
+            .d-stats {
+                gap: 9px;
+            }
+
+            .d-stat {
+                padding: 12px;
+                gap: 9px;
+            }
+
+            .d-stat-icon {
+                width: 34px;
+                height: 34px;
+                flex-basis: 34px;
+            }
+
+            .d-stat-value {
+                font-size: 18px;
+            }
+
+            .d-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .d-tools, .form-grid-pedido {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-completo-pedido, .seccion-pedido {
+                grid-column: auto;
+            }
+
+            .fila-producto-pedido {
+                grid-template-columns: 1fr 1fr;
+                background: #f8f8fc;
+                padding: 10px;
+                border-radius: 9px;
+            }
+
+                .fila-producto-pedido .campo-pedido:first-child,
+                .fila-producto-pedido .campo-pedido:nth-child(3) {
+                    grid-column: 1/-1;
+                }
+
+            .quitar-producto-pedido {
+                grid-column: 2;
+                justify-self: end;
+                width: 36px;
+            }
+
+            .detalle-grid-pedido {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-pedido {
+                padding: 8px;
+            }
+
+            .modal-cuerpo-pedido {
+                padding: 14px;
+            }
+
+            .modal-cabecera-pedido, .modal-pie-pedido {
+                padding: 13px;
+            }
+        }
+
+        @media(max-width:390px) {
+            .d-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .detalle-grid-pedido {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido pedidos-app">
+
+            <section class="d-heading">
+                <div>
+                    <div class="d-eyebrow">Ventas / Pedidos</div>
+                    <h1>Pedidos</h1>
+                    <p>Consultá y administrá pedidos, pagos, entregas y estados de producción.</p>
+                </div>
+                <button id="botonNuevoPedido" class="d-btn d-btn-primary" type="button">
+                    + Nuevo pedido
+                </button>
+            </section>
+
+            <div id="mensajeGeneral" class="d-message" role="status" aria-live="polite"></div>
+
+            <section class="d-stats">
+                <article class="d-stat">
+                    <div class="d-stat-icon">P</div>
+                    <div>
+                        <div class="d-stat-label">Total de pedidos</div>
+                        <div id="totalPedidos" class="d-stat-value">0</div>
+                    </div>
+                </article>
+
+                <article class="d-stat">
+                    <div class="d-stat-icon orange">E</div>
+                    <div>
+                        <div class="d-stat-label">En producción</div>
+                        <div id="pedidosProduccion" class="d-stat-value">0</div>
+                    </div>
+                </article>
+
+                <article class="d-stat">
+                    <div class="d-stat-icon green">L</div>
+                    <div>
+                        <div class="d-stat-label">Pedidos listos</div>
+                        <div id="pedidosListos" class="d-stat-value">0</div>
+                    </div>
+                </article>
+
+                <article class="d-stat">
+                    <div class="d-stat-icon blue">$</div>
+                    <div>
+                        <div class="d-stat-label">Saldo pendiente</div>
+                        <div id="saldoPendiente" class="d-stat-value">L 0.00</div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="d-card">
+                <div class="d-card-header">
+                    <div>
+                        <h2>Listado de pedidos</h2>
+                        <p>Consultá, buscá y administrá los pedidos registrados.</p>
+                    </div>
+                    <button id="botonLimpiarFiltros" class="d-btn d-btn-light" type="button">
+                        Limpiar filtros
+                    </button>
+                </div>
+
+                <div class="d-tools">
+                    <div class="d-field">
+                        <label for="buscarPedido">Buscar pedido o cliente</label>
+                        <div class="d-search">
+                            <span>⌕</span>
+                            <input id="buscarPedido" type="search" class="d-control"
+                                   placeholder="ID o nombre del cliente..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="d-field">
+                        <label for="filtroEstado">Estado</label>
+                        <select id="filtroEstado" class="d-control">
+                            <option value="">Todos los estados</option>
+                            <option value="recibido">Recibido</option>
+                            <option value="en diseno">En diseño</option>
+                            <option value="en produccion">En producción</option>
+                            <option value="listo">Listo</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                    </div>
+
+                    <div class="d-field">
+                        <label for="fechaInicio">Desde</label>
+                        <input type="date" id="fechaInicio" class="d-control">
+                    </div>
+
+                    <div class="d-field">
+                        <label for="fechaFin">Hasta</label>
+                        <input type="date" id="fechaFin" class="d-control">
+                    </div>
+                </div>
+
+                <div class="d-count" id="contadorPedidos">Mostrando pedidos</div>
+
+                <div class="d-table-wrap">
+                    <table class="d-table">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Fecha</th>
+                                <th>Entrega estimada</th>
+                                <th>Total</th>
+                                <th>Saldo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPedidos">
+                            <tr><td colspan="8" class="d-empty">Cargando pedidos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: crear pedido -->
+    <div class="modal-pedido" id="modalCrear">
+        <div class="modal-caja grande">
+            <div class="modal-cabecera-pedido">
+                <h3>Crear nuevo pedido</h3>
+                <button class="cerrar-pedido" type="button" data-cerrar="modalCrear">×</button>
+            </div>
+
+            <form id="formCrearPedido">
+                <div class="modal-cuerpo-pedido">
+                    <div id="mensajeCrear" class="d-message"></div>
+
+                    <div class="form-grid-pedido">
+                        <div class="seccion-pedido">Información general</div>
+
+                        <div class="d-field">
+                            <label for="clientePedido">Cliente *</label>
+                            <select id="clientePedido" class="d-control" required>
+                                <option value="">Selecciona un cliente</option>
+                            </select>
+                        </div>
+
+                        <div class="d-field">
+                            <label for="fechaEntregaPedido">Fecha estimada de entrega *</label>
+                            <input type="date" id="fechaEntregaPedido" class="d-control" required>
+                        </div>
+
+                        <div class="d-field campo-completo-pedido">
+                            <label for="observacionPedido">Observación inicial</label>
+                            <textarea id="observacionPedido" class="d-control" maxlength="200"
+                                      placeholder="Observaciones del pedido..."></textarea>
+                        </div>
+
+                        <div class="seccion-pedido">Productos del pedido</div>
+
+                        <div class="d-field campo-completo-pedido">
+                            <div id="contenedorProductos"></div>
+                            <button type="button" id="botonAgregarProducto" class="boton-pedido boton-claro-pedido">
+                                + Agregar producto
+                            </button>
+                        </div>
+
+                        <div class="d-field campo-completo-pedido">
+                            <div class="resumen-total-pedido">
+                                <span>Total estimado del pedido</span>
+                                <strong id="totalEstimado">L 0.00</strong>
+                            </div>
+                            <p class="ayuda-pedido">
+                                El total definitivo lo calcula el servidor usando los precios base de los productos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-pie-pedido">
+                    <button type="button" class="boton-pedido boton-claro-pedido" data-cerrar="modalCrear">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="boton-pedido boton-principal-pedido" id="btnGuardarPedido">
+                        Crear pedido
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: detalle -->
+    <div class="modal-pedido" id="modalDetalle">
+        <div class="modal-caja grande">
+            <div class="modal-cabecera-pedido">
+                <h3 id="tituloDetalle">Detalle del pedido</h3>
+                <button class="cerrar-pedido" type="button" data-cerrar="modalDetalle">×</button>
+            </div>
+            <div class="modal-cuerpo-pedido" id="contenidoDetalle">
+                <div class="cargando-pedido">Cargando información...</div>
+            </div>
+            <div class="modal-pie-pedido">
+                <button class="boton-pedido boton-claro-pedido" type="button" data-cerrar="modalDetalle">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: pago -->
+    <div class="modal-pedido" id="modalPago">
+        <div class="modal-caja">
+            <div class="modal-cabecera-pedido">
+                <h3>Registrar pago</h3>
+                <button class="cerrar-pedido" type="button" data-cerrar="modalPago">×</button>
+            </div>
+
+            <form id="formPago">
+                <div class="modal-cuerpo-pedido">
+                    <div id="mensajePago" class="d-message"></div>
+                    <input type="hidden" id="idPedidoPago">
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label>Saldo pendiente</label>
+                        <input id="saldoPago" class="d-control" type="text" readonly>
+                    </div>
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label for="montoPago">Monto del abono *</label>
+                        <input id="montoPago" class="d-control" type="number" min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label for="metodoPago">Método de pago *</label>
+                        <select id="metodoPago" class="d-control" required>
+                            <option value="">Selecciona un método</option>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="transferencia">Transferencia</option>
+                            <option value="tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+
+                    <div class="d-field">
+                        <label for="referenciaPago">Referencia (opcional)</label>
+                        <input id="referenciaPago" class="d-control" type="text" maxlength="60"
+                               placeholder="Número de referencia...">
+                    </div>
+                </div>
+
+                <div class="modal-pie-pedido">
+                    <button type="button" class="boton-pedido boton-claro-pedido" data-cerrar="modalPago">Cancelar</button>
+                    <button type="submit" class="boton-pedido boton-principal-pedido" id="btnGuardarPago">
+                        Registrar abono
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: entrega -->
+    <div class="modal-pedido" id="modalEntrega">
+        <div class="modal-caja">
+            <div class="modal-cabecera-pedido">
+                <h3>Gestionar entrega</h3>
+                <button class="cerrar-pedido" type="button" data-cerrar="modalEntrega">×</button>
+            </div>
+
+            <form id="formEntrega">
+                <div class="modal-cuerpo-pedido">
+                    <div id="mensajeEntrega" class="d-message"></div>
+                    <input type="hidden" id="idPedidoEntrega">
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label for="tipoEntrega">Tipo de entrega *</label>
+                        <select id="tipoEntrega" class="d-control" required>
+                            <option value="retiro">Retiro en local</option>
+                            <option value="envio">Envío a domicilio</option>
+                        </select>
+                    </div>
+
+                    <div class="d-field" id="campoDireccion" style="margin-bottom:13px">
+                        <label for="direccionEntrega">Dirección de entrega</label>
+                        <textarea id="direccionEntrega" class="d-control" maxlength="200"
+                                  placeholder="Dirección completa..."></textarea>
+                    </div>
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label for="fechaEntrega">Fecha de entrega</label>
+                        <input type="date" id="fechaEntrega" class="d-control">
+                    </div>
+
+                    <div class="d-field">
+                        <label for="estadoEntrega">Estado de entrega *</label>
+                        <select id="estadoEntrega" class="d-control" required>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                    </div>
+
+                    <p class="ayuda-pedido">
+                        Al marcar la entrega como entregada, el pedido también pasará al estado «Entregado».
+                    </p>
+                </div>
+
+                <div class="modal-pie-pedido">
+                    <button type="button" class="boton-pedido boton-claro-pedido" data-cerrar="modalEntrega">Cancelar</button>
+                    <button type="submit" class="boton-pedido boton-principal-pedido" id="btnGuardarEntrega">
+                        Guardar entrega
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: estado -->
+    <div class="modal-pedido" id="modalEstado">
+        <div class="modal-caja">
+            <div class="modal-cabecera-pedido">
+                <h3>Actualizar estado del pedido</h3>
+                <button class="cerrar-pedido" type="button" data-cerrar="modalEstado">×</button>
+            </div>
+
+            <form id="formEstado">
+                <div class="modal-cuerpo-pedido">
+                    <div id="mensajeEstado" class="d-message"></div>
+                    <input type="hidden" id="idPedidoEstado">
+
+                    <div class="d-field" style="margin-bottom:13px">
+                        <label for="nuevoEstado">Nuevo estado *</label>
+                        <select id="nuevoEstado" class="d-control" required>
+                            <option value="recibido">Recibido</option>
+                            <option value="en diseno">En diseño</option>
+                            <option value="en produccion">En producción</option>
+                            <option value="listo">Listo</option>
+                            <option value="entregado">Entregado</option>
+                        </select>
+                    </div>
+
+                    <div class="d-field">
+                        <label for="observacionEstado">Observación</label>
+                        <textarea id="observacionEstado" class="d-control" maxlength="200"
+                                  placeholder="Describe el cambio de estado..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-pie-pedido">
+                    <button type="button" class="boton-pedido boton-claro-pedido" data-cerrar="modalEstado">Cancelar</button>
+                    <button type="submit" class="boton-pedido boton-principal-pedido" id="btnGuardarEstado">
+                        Actualizar estado
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+
+        const URL_PEDIDOS = "/api/Pedidos";
+
+        const puedeCrear = API.tieneRol("administrador", "vendedor");
+        const puedePagar = API.tieneRol("administrador", "vendedor");
+        const puedeGestionarEntrega = API.tieneRol("administrador", "vendedor", "operador");
+        const puedeCambiarEstado = API.tieneRol("administrador", "vendedor", "operador");
+
+        let pedidos = [];
+        let pedidosFiltrados = [];
+        let clientes = [];
+        let productos = [];
+
+        const $ = id => document.getElementById(id);
+
+        function valor(objeto, ...propiedades) {
+            if (!objeto) return undefined;
+
+            for (const propiedad of propiedades) {
+                if (objeto[propiedad] !== undefined && objeto[propiedad] !== null) {
+                    return objeto[propiedad];
+                }
+            }
+
+            return undefined;
+        }
+
+        function numero(valorNumerico) {
+            const n = Number(valorNumerico);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function moneda(valorMonetario) {
+            return "L " + numero(valorMonetario).toLocaleString("es-HN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function escapar(texto) {
+            return API.escapar(texto);
+        }
+
+        function fechaCorta(fecha) {
+            if (!fecha) return "—";
+
+            const partes = String(fecha).substring(0, 10).split("-");
+
+            return partes.length === 3
+                ? `${partes[2]}/${partes[1]}/${partes[0]}`
+                : String(fecha);
+        }
+
+        function nombreEstado(estado) {
+            const nombres = {
+                "recibido": "Recibido",
+                "en diseno": "En diseño",
+                "en produccion": "En producción",
+                "listo": "Listo",
+                "entregado": "Entregado"
+            };
+
+            return nombres[String(estado || "").toLowerCase()] || estado || "Sin estado";
+        }
+
+        function claseEstado(estado) {
+            return "estado-" + String(estado || "").toLowerCase().replaceAll(" ", "-");
+        }
+
+        function mostrarMensaje(id, texto, tipo = "error") {
+            const el = $(id);
+            el.textContent = texto;
+            el.className = "d-message show " + (tipo === "error" ? "error" : "success");
+        }
+
+        function ocultarMensaje(id) {
+            const el = $(id);
+            el.textContent = "";
+            el.className = "d-message";
+        }
+
+        function mensajeGeneral(texto, tipo = "success") {
+            mostrarMensaje("mensajeGeneral", texto, tipo);
+            window.setTimeout(() => ocultarMensaje("mensajeGeneral"), 5000);
+        }
+
+        function abrirModal(id) {
+            $(id).classList.add("activo");
+        }
+
+        function cerrarModal(id) {
+            $(id).classList.remove("activo");
+        }
+
+        document.querySelectorAll("[data-cerrar]").forEach(boton => {
+            boton.addEventListener("click", () => cerrarModal(boton.dataset.cerrar));
+        });
+
+        document.querySelectorAll(".modal-pedido").forEach(modal => {
+            modal.addEventListener("click", evento => {
+                if (evento.target === modal) modal.classList.remove("activo");
+            });
+        });
+
+        document.addEventListener("keydown", evento => {
+            if (evento.key === "Escape") {
+                document.querySelectorAll(".modal-pedido.activo").forEach(modal => {
+                    modal.classList.remove("activo");
+                });
+            }
+        });
+
+        $("botonNuevoPedido").hidden = !puedeCrear;
+
+        document.addEventListener("DOMContentLoaded", iniciar);
+
+        async function iniciar() {
+            establecerFechaMinima();
+            await cargarDatosIniciales();
+        }
+
+        function establecerFechaMinima() {
+            const hoy = new Date();
+
+            const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+
+            $("fechaEntregaPedido").min = fecha;
+        }
+
+        async function cargarDatosIniciales() {
+            try {
+                await Promise.all([
+                    cargarClientes(),
+                    cargarProductos(),
+                    cargarPedidos()
+                ]);
+            } catch (error) {
+                mensajeGeneral(error.message, "error");
+            }
+        }
+
+        async function cargarClientes() {
+            const datos = await API.llamar("/api/Clientes");
+
+            clientes = Array.isArray(datos)
+                ? datos
+                : (datos?.items || datos?.Items || []);
+
+            const select = $("clientePedido");
+            select.innerHTML = '<option value="">Selecciona un cliente</option>';
+
+            clientes.forEach(cliente => {
+                const id = valor(cliente, "IdCliente", "idCliente");
+                const nombre = valor(cliente, "Nombre", "nombre");
+
+                if (id == null) return;
+
+                select.insertAdjacentHTML(
+                    "beforeend",
+                    `<option value="${escapar(id)}">${escapar(nombre || "Cliente #" + id)}</option>`
+                );
+            });
+        }
+
+        async function cargarProductos() {
+            const datos = await API.llamar("/api/Producto");
+
+            const lista = Array.isArray(datos)
+                ? datos
+                : (datos?.items || datos?.Items || []);
+
+            productos = lista.filter(p => {
+                const activo = valor(p, "Activo", "activo");
+                return activo === true || activo === 1;
+            });
+        }
+
+        async function cargarPedidos() {
+            const tabla = $("tablaPedidos");
+            tabla.innerHTML = '<tr><td colspan="8" class="d-empty">Cargando pedidos...</td></tr>';
+
+            try {
+                const parametros = new URLSearchParams();
+
+                const inicio = $("fechaInicio").value;
+                const fin = $("fechaFin").value;
+
+                if (inicio) parametros.append("fechaInicio", inicio);
+                if (fin) parametros.append("fechaFin", fin);
+
+                const url = parametros.toString()
+                    ? `${URL_PEDIDOS}?${parametros}`
+                    : URL_PEDIDOS;
+
+                const datos = await API.llamar(url);
+
+                pedidos = Array.isArray(datos)
+                    ? datos
+                    : (datos?.items || datos?.Items || []);
+
+                aplicarFiltros();
+
+            } catch (error) {
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="d-empty">
+                            No fue posible cargar los pedidos.<br>
+                            ${escapar(error.message)}
+                        </td>
+                    </tr>`;
+
+                mensajeGeneral(error.message, "error");
+            }
+        }
+
+        function aplicarFiltros() {
+            const busqueda = $("buscarPedido").value.trim().toLowerCase();
+            const estado = $("filtroEstado").value.toLowerCase();
+
+            pedidosFiltrados = pedidos.filter(p => {
+                const id = String(valor(p, "IdPedido", "idPedido") ?? "");
+                const cliente = String(valor(p, "Cliente", "cliente") ?? "").toLowerCase();
+                const estadoPedido = String(valor(p, "Estado", "estado") ?? "").toLowerCase();
+
+                return (id.includes(busqueda) || cliente.includes(busqueda))
+                    && (!estado || estadoPedido === estado);
+            });
+
+            renderizarPedidos();
+            actualizarEstadisticas();
+
+            $("contadorPedidos").textContent =
+                pedidosFiltrados.length +
+                (pedidosFiltrados.length === 1 ? " pedido" : " pedidos");
+        }
+
+        function actualizarEstadisticas() {
+            $("totalPedidos").textContent = pedidos.length;
+
+            $("pedidosProduccion").textContent = pedidos.filter(p =>
+                String(valor(p, "Estado", "estado")).toLowerCase() === "en produccion"
+            ).length;
+
+            $("pedidosListos").textContent = pedidos.filter(p =>
+                String(valor(p, "Estado", "estado")).toLowerCase() === "listo"
+            ).length;
+
+            const saldo = pedidos.reduce(
+                (s, p) => s + numero(valor(p, "Saldo", "saldo")),
+                0
+            );
+
+            $("saldoPendiente").textContent = moneda(saldo);
+        }
+
+        function limpiarFiltros() {
+            $("buscarPedido").value = "";
+            $("filtroEstado").value = "";
+            $("fechaInicio").value = "";
+            $("fechaFin").value = "";
+
+            cargarPedidos();
+        }
+
+        function renderizarPedidos() {
+            const tabla = $("tablaPedidos");
+
+            if (!pedidosFiltrados.length) {
+                tabla.innerHTML = '<tr><td colspan="8" class="d-empty">No se encontraron pedidos.</td></tr>';
+                return;
+            }
+
+            tabla.innerHTML = pedidosFiltrados.map(p => {
+                const id = Number(valor(p, "IdPedido", "idPedido"));
+                const cliente = valor(p, "Cliente", "cliente");
+                const fecha = valor(p, "Fecha", "fecha");
+                const fechaEntrega = valor(p, "FechaEntregaEstimada", "fechaEntregaEstimada");
+                const total = valor(p, "Total", "total");
+                const saldo = numero(valor(p, "Saldo", "saldo"));
+                const estado = valor(p, "Estado", "estado");
+
+                const acciones = [
+                    `<button class="d-action" data-accion="detalle" data-id="${id}" title="Ver detalle">Ver</button>`,
+                    puedePagar && saldo > 0
+                        ? `<button class="d-action" data-accion="pago" data-id="${id}" title="Registrar pago">Pago</button>`
+                        : "",
+                    puedeGestionarEntrega
+                        ? `<button class="d-action" data-accion="entrega" data-id="${id}" title="Gestionar entrega">Entrega</button>`
+                        : "",
+                    puedeCambiarEstado
+                        ? `<button class="d-action" data-accion="estado" data-id="${id}" title="Cambiar estado">Estado</button>`
+                        : ""
+                ].join("");
+
+                return `
+                    <tr>
+                        <td class="pedido-id">#${escapar(id)}</td>
+                        <td>${escapar(cliente || "Sin cliente")}</td>
+                        <td>${fechaCorta(fecha)}</td>
+                        <td>${fechaCorta(fechaEntrega)}</td>
+                        <td class="monto">${moneda(total)}</td>
+                        <td class="monto">${moneda(saldo)}</td>
+                        <td>
+                            <span class="d-badge ${claseEstado(estado)}">
+                                ${escapar(nombreEstado(estado))}
+                            </span>
+                        </td>
+                        <td><div class="d-actions">${acciones}</div></td>
+                    </tr>`;
+            }).join("");
+        }
+
+        $("buscarPedido").addEventListener("input", aplicarFiltros);
+        $("filtroEstado").addEventListener("change", aplicarFiltros);
+        $("fechaInicio").addEventListener("change", cargarPedidos);
+        $("fechaFin").addEventListener("change", cargarPedidos);
+        $("botonLimpiarFiltros").addEventListener("click", limpiarFiltros);
+        $("botonNuevoPedido").addEventListener("click", abrirModalCrear);
+
+        $("tablaPedidos").addEventListener("click", evento => {
+            const boton = evento.target.closest("button[data-accion]");
+            if (!boton) return;
+
+            const id = Number(boton.dataset.id);
+
+            const pedido = pedidos.find(p =>
+                Number(valor(p, "IdPedido", "idPedido")) === id
+            );
+
+            if (!pedido) return;
+
+            if (boton.dataset.accion === "detalle") verDetalle(id);
+
+            if (boton.dataset.accion === "pago") {
+                abrirPago(id, numero(valor(pedido, "Saldo", "saldo")));
+            }
+
+            if (boton.dataset.accion === "entrega") abrirEntrega(id);
+
+            if (boton.dataset.accion === "estado") {
+                abrirEstado(id, valor(pedido, "Estado", "estado"));
+            }
+        });
+
+        // Crear pedido
+        function abrirModalCrear() {
+            if (!puedeCrear) return;
+
+            if (!clientes.length) {
+                return mensajeGeneral("No hay clientes disponibles para crear el pedido.", "error");
+            }
+
+            if (!productos.length) {
+                return mensajeGeneral("No hay productos activos disponibles.", "error");
+            }
+
+            $("formCrearPedido").reset();
+            $("contenedorProductos").innerHTML = "";
+            $("totalEstimado").textContent = moneda(0);
+
+            ocultarMensaje("mensajeCrear");
+            establecerFechaMinima();
+            agregarProducto();
+            abrirModal("modalCrear");
+        }
+
+        $("botonAgregarProducto").addEventListener("click", agregarProducto);
+
+        function agregarProducto() {
+            const opciones = productos.map(p => {
+                const id = valor(p, "IdProducto", "idProducto");
+                const nombre = valor(p, "Nombre", "nombre");
+                const precio = numero(valor(p, "PrecioBase", "precioBase"));
+
+                return `<option value="${escapar(id)}" data-precio="${precio}">
+                    ${escapar(nombre)} - ${moneda(precio)}
+                </option>`;
+            }).join("");
+
+            const fila = document.createElement("div");
+            fila.className = "fila-producto-pedido";
+
+            fila.innerHTML = `
+                <div class="d-field">
+                    <label>Producto *</label>
+                    <select class="producto-select d-control" required>
+                        <option value="">Seleccionar producto</option>
+                        ${opciones}
+                    </select>
+                </div>
+
+                <div class="d-field">
+                    <label>Cantidad *</label>
+                    <input class="producto-cantidad d-control" type="number"
+                           min="1" step="1" value="1" required>
+                </div>
+
+                <div class="d-field">
+                    <label>Personalización</label>
+                    <input class="producto-nota d-control" type="text"
+                           maxlength="255" placeholder="Nota del producto...">
+                </div>
+
+                <button type="button" class="quitar-producto-pedido" title="Quitar producto">×</button>
+            `;
+
+            fila.querySelector(".producto-select").addEventListener("change", calcularTotalEstimado);
+            fila.querySelector(".producto-cantidad").addEventListener("input", calcularTotalEstimado);
+
+            fila.querySelector(".quitar-producto-pedido").addEventListener("click", () => {
+                if (document.querySelectorAll(".fila-producto-pedido").length <= 1) {
+                    mostrarMensaje("mensajeCrear", "El pedido debe contener al menos un producto.", "error");
+                    return;
+                }
+
+                fila.remove();
+                calcularTotalEstimado();
+                ocultarMensaje("mensajeCrear");
+            });
+
+            $("contenedorProductos").appendChild(fila);
+            calcularTotalEstimado();
+        }
+
+        function calcularTotalEstimado() {
+            let total = 0;
+
+            document.querySelectorAll(".fila-producto-pedido").forEach(fila => {
+                const select = fila.querySelector(".producto-select");
+                const opcion = select.options[select.selectedIndex];
+
+                total += numero(opcion?.dataset.precio)
+                    * numero(fila.querySelector(".producto-cantidad").value);
+            });
+
+            $("totalEstimado").textContent = moneda(total);
+        }
+
+        $("formCrearPedido").addEventListener("submit", async evento => {
+            evento.preventDefault();
+            ocultarMensaje("mensajeCrear");
+
+            const idCliente = Number($("clientePedido").value);
+            const fechaEntrega = $("fechaEntregaPedido").value;
+
+            if (!idCliente) {
+                return mostrarMensaje("mensajeCrear", "Selecciona un cliente.", "error");
+            }
+
+            if (!fechaEntrega) {
+                return mostrarMensaje("mensajeCrear", "Selecciona la fecha estimada de entrega.", "error");
+            }
+
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            if (new Date(fechaEntrega + "T00:00:00") < hoy) {
+                return mostrarMensaje("mensajeCrear", "La fecha de entrega no puede ser anterior a hoy.", "error");
+            }
+
+            const detalles = [];
+            let hayFilaInvalida = false;
+
+            document.querySelectorAll(".fila-producto-pedido").forEach(fila => {
+                const idProducto = Number(fila.querySelector(".producto-select").value);
+                const cantidad = Number(fila.querySelector(".producto-cantidad").value);
+                const nota = fila.querySelector(".producto-nota").value.trim();
+
+                if (!idProducto || !Number.isInteger(cantidad) || cantidad <= 0) {
+                    hayFilaInvalida = true;
+                } else {
+                    detalles.push({
+                        idProducto,
+                        cantidad,
+                        notaPersonalizacion: nota || null
+                    });
+                }
+            });
+
+            if (hayFilaInvalida || !detalles.length) {
+                return mostrarMensaje(
+                    "mensajeCrear",
+                    "Revisa los productos y cantidades. Todos los productos deben ser válidos.",
+                    "error"
+                );
+            }
+
+            const cuerpo = {
+                idCliente,
+                fechaEntregaEstimada: fechaEntrega,
+                observacionInicial: $("observacionPedido").value.trim() || null,
+                detalles
+            };
+
+            const boton = $("btnGuardarPedido");
+            boton.disabled = true;
+            boton.textContent = "Guardando...";
+
+            try {
+                const respuesta = await API.llamar(URL_PEDIDOS, "POST", cuerpo);
+
+                cerrarModal("modalCrear");
+
+                mensajeGeneral(
+                    "Pedido creado correctamente." +
+                    (respuesta?.idPedido ? " Número de pedido: #" + respuesta.idPedido : "")
+                );
+
+                await cargarPedidos();
+
+            } catch (error) {
+                mostrarMensaje("mensajeCrear", error.message, "error");
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "Crear pedido";
+            }
+        });
+
+        // Detalle del pedido
+        async function verDetalle(id) {
+            abrirModal("modalDetalle");
+
+            $("tituloDetalle").textContent = "Detalle del pedido #" + id;
+            $("contenidoDetalle").innerHTML =
+                '<div class="cargando-pedido">Cargando información del pedido...</div>';
+
+            try {
+                const pedido = await API.llamar(`${URL_PEDIDOS}/${id}`);
+                renderizarDetalle(pedido);
+            } catch (error) {
+                $("contenidoDetalle").innerHTML =
+                    `<div class="d-message show error">${escapar(error.message)}</div>`;
+            }
+        }
+
+        function renderizarDetalle(pedido) {
+            const id = valor(pedido, "IdPedido", "idPedido");
+            const cliente = valor(pedido, "Cliente", "cliente");
+            const fecha = valor(pedido, "Fecha", "fecha");
+            const fechaEntrega = valor(pedido, "FechaEntregaEstimada", "fechaEntregaEstimada");
+            const total = valor(pedido, "Total", "total");
+            const saldo = numero(valor(pedido, "Saldo", "saldo"));
+            const totalPagado = valor(pedido, "TotalPagado", "totalPagado");
+            const estado = valor(pedido, "Estado", "estado");
+
+            const detalles = valor(pedido, "Detalles", "detalles") || [];
+            const pagos = valor(pedido, "Pagos", "pagos") || [];
+            const entrega = valor(pedido, "Entrega", "entrega");
+            const historial = valor(pedido, "Historial", "historial") || [];
+
+            const filasDetalles = detalles.length
+                ? detalles.map(d => `
+                    <tr>
+                        <td>${escapar(valor(d, "NombreProducto", "nombreProducto") || "Producto")}</td>
+                        <td>${escapar(valor(d, "Cantidad", "cantidad"))}</td>
+                        <td>${moneda(valor(d, "PrecioUnitario", "precioUnitario"))}</td>
+                        <td>${moneda(valor(d, "Subtotal", "subtotal"))}</td>
+                        <td>${escapar(valor(d, "NotaPersonalizacion", "notaPersonalizacion") || "—")}</td>
+                    </tr>
+                `).join("")
+                : '<tr><td colspan="5">No hay productos registrados.</td></tr>';
+
+            const filasPagos = pagos.length
+                ? pagos.map(p => `
+                    <tr>
+                        <td>${fechaCorta(valor(p, "Fecha", "fecha"))}</td>
+                        <td>${moneda(valor(p, "Monto", "monto"))}</td>
+                        <td>${escapar(valor(p, "Metodo", "metodo"))}</td>
+                        <td>${escapar(valor(p, "Referencia", "referencia") || "—")}</td>
+                    </tr>
+                `).join("")
+                : '<tr><td colspan="4">Todavía no hay pagos registrados.</td></tr>';
+
+            const historialHTML = historial.length
+                ? historial.map(h => `
+                    <div class="historial-pedido">
+                        <strong>${escapar(nombreEstado(valor(h, "Estado", "estado")))}</strong>
+                        <p>
+                            ${fechaCorta(valor(h, "Fecha", "fecha"))}
+                            ${valor(h, "Usuario", "usuario") ? " · " + escapar(valor(h, "Usuario", "usuario")) : ""}
+                        </p>
+                        <p>${escapar(valor(h, "Observacion", "observacion") || "Sin observación")}</p>
+                    </div>
+                `).join("")
+                : '<p class="ayuda-pedido">No hay historial disponible.</p>';
+
+            let entregaHTML = '<p class="ayuda-pedido">No se ha configurado una entrega.</p>';
+
+            if (entrega) {
+                entregaHTML = `
+                    <p><strong>Tipo:</strong> ${escapar(valor(entrega, "Tipo", "tipo"))}</p>
+                    <p><strong>Dirección:</strong> ${escapar(valor(entrega, "Direccion", "direccion") || "No aplica")}</p>
+                    <p><strong>Fecha:</strong> ${fechaCorta(valor(entrega, "Fecha", "fecha"))}</p>
+                    <p><strong>Estado:</strong> ${escapar(valor(entrega, "Estado", "estado"))}</p>
+                `;
+            }
+
+            let botones = "";
+
+            if (puedePagar && saldo > 0) {
+                botones += '<button type="button" class="boton-pedido boton-principal-pedido" id="detallePagar">Registrar pago</button>';
+            }
+
+            if (puedeGestionarEntrega) {
+                botones += '<button type="button" class="boton-pedido boton-claro-pedido" id="detalleEntrega">Gestionar entrega</button>';
+            }
+
+            if (puedeCambiarEstado) {
+                botones += '<button type="button" class="boton-pedido boton-claro-pedido" id="detalleEstado">Cambiar estado</button>';
+            }
+
+            $("contenidoDetalle").innerHTML = `
+                <div class="detalle-grid-pedido">
+                    <div class="detalle-dato-pedido">
+                        <span>Pedido</span><strong>#${escapar(id)}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Cliente</span><strong>${escapar(cliente || "Sin cliente")}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Fecha de creación</span><strong>${fechaCorta(fecha)}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Estado actual</span>
+                        <strong>
+                            <span class="d-badge ${claseEstado(estado)}">${escapar(nombreEstado(estado))}</span>
+                        </strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Fecha estimada</span><strong>${fechaCorta(fechaEntrega)}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Total</span><strong>${moneda(total)}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Total pagado</span><strong>${moneda(totalPagado)}</strong>
+                    </div>
+                    <div class="detalle-dato-pedido">
+                        <span>Saldo pendiente</span><strong>${moneda(saldo)}</strong>
+                    </div>
+                </div>
+
+                <div class="detalle-seccion-pedido">
+                    <h4>Productos del pedido</h4>
+                    <div class="tabla-detalle-pedido">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th><th>Cantidad</th><th>Precio unitario</th>
+                                    <th>Subtotal</th><th>Personalización</th>
+                                </tr>
+                            </thead>
+                            <tbody>${filasDetalles}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="detalle-seccion-pedido">
+                    <h4>Pagos registrados</h4>
+                    <div class="tabla-detalle-pedido">
+                        <table>
+                            <thead>
+                                <tr><th>Fecha</th><th>Monto</th><th>Método</th><th>Referencia</th></tr>
+                            </thead>
+                            <tbody>${filasPagos}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="detalle-seccion-pedido">
+                    <h4>Información de entrega</h4>
+                    ${entregaHTML}
+                </div>
+
+                <div class="detalle-seccion-pedido">
+                    <h4>Historial de estados</h4>
+                    ${historialHTML}
+                </div>
+
+                <div class="acciones-detalle-pedido">${botones}</div>
+            `;
+
+            const btnPago = $("detallePagar");
+            const btnEntrega = $("detalleEntrega");
+            const btnEstado = $("detalleEstado");
+
+            if (btnPago) {
+                btnPago.addEventListener("click", () => abrirPago(Number(id), saldo));
+            }
+
+            if (btnEntrega) {
+                btnEntrega.addEventListener("click", () => abrirEntrega(Number(id)));
+            }
+
+            if (btnEstado) {
+                btnEstado.addEventListener("click", () => abrirEstado(Number(id), estado));
+            }
+        }
+
+        // Registrar pago
+        function abrirPago(id, saldo) {
+            if (!puedePagar) return;
+
+            if (saldo <= 0) {
+                return mensajeGeneral("Este pedido no tiene saldo pendiente.", "error");
+            }
+
+            $("formPago").reset();
+            $("idPedidoPago").value = id;
+            $("saldoPago").value = moneda(saldo);
+            $("montoPago").max = saldo;
+
+            ocultarMensaje("mensajePago");
+            abrirModal("modalPago");
+        }
+
+        $("formPago").addEventListener("submit", async evento => {
+            evento.preventDefault();
+            ocultarMensaje("mensajePago");
+
+            const id = Number($("idPedidoPago").value);
+            const monto = Number($("montoPago").value);
+            const metodo = $("metodoPago").value;
+            const referencia = $("referenciaPago").value.trim();
+
+            if (!id || monto <= 0 || !metodo) {
+                return mostrarMensaje("mensajePago", "Completa correctamente los datos del pago.", "error");
+            }
+
+            const boton = $("btnGuardarPago");
+            boton.disabled = true;
+            boton.textContent = "Registrando...";
+
+            try {
+                await API.llamar(`${URL_PEDIDOS}/${id}/pagos`, "POST", {
+                    monto,
+                    metodo,
+                    referencia: referencia || null
+                });
+
+                cerrarModal("modalPago");
+                mensajeGeneral("Pago registrado correctamente.");
+
+                await cargarPedidos();
+
+                if ($("modalDetalle").classList.contains("activo")) {
+                    await verDetalle(id);
+                }
+
+            } catch (error) {
+                mostrarMensaje("mensajePago", error.message, "error");
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "Registrar abono";
+            }
+        });
+
+        // Gestionar entrega
+        $("tipoEntrega").addEventListener("change", actualizarCamposEntrega);
+
+        async function abrirEntrega(id) {
+            if (!puedeGestionarEntrega) return;
+
+            $("formEntrega").reset();
+            $("idPedidoEntrega").value = id;
+            $("tipoEntrega").value = "retiro";
+            $("estadoEntrega").value = "pendiente";
+
+            ocultarMensaje("mensajeEntrega");
+            actualizarCamposEntrega();
+
+            try {
+                const entrega = await API.llamar(`${URL_PEDIDOS}/${id}/entrega`);
+
+                if (entrega) {
+                    $("tipoEntrega").value = valor(entrega, "Tipo", "tipo") || "retiro";
+                    $("direccionEntrega").value = valor(entrega, "Direccion", "direccion") || "";
+                    $("fechaEntrega").value = String(valor(entrega, "Fecha", "fecha") || "").substring(0, 10);
+                    $("estadoEntrega").value = valor(entrega, "Estado", "estado") || "pendiente";
+                }
+
+            } catch (error) {
+                console.info("La entrega no está configurada o no pudo consultarse:", error.message);
+            }
+
+            actualizarCamposEntrega();
+            abrirModal("modalEntrega");
+        }
+
+        function actualizarCamposEntrega() {
+            const envio = $("tipoEntrega").value === "envio";
+
+            $("campoDireccion").style.display = envio ? "flex" : "none";
+            $("direccionEntrega").required = envio;
+
+            if (!envio) $("direccionEntrega").value = "";
+        }
+
+        $("formEntrega").addEventListener("submit", async evento => {
+            evento.preventDefault();
+            ocultarMensaje("mensajeEntrega");
+
+            const id = Number($("idPedidoEntrega").value);
+            const tipo = $("tipoEntrega").value;
+            const direccion = $("direccionEntrega").value.trim();
+            const fecha = $("fechaEntrega").value || null;
+            const estado = $("estadoEntrega").value;
+
+            if (tipo === "envio" && !direccion) {
+                return mostrarMensaje("mensajeEntrega", "Debes ingresar una dirección para el envío.", "error");
+            }
+
+            const boton = $("btnGuardarEntrega");
+            boton.disabled = true;
+            boton.textContent = "Guardando...";
+
+            try {
+                await API.llamar(`${URL_PEDIDOS}/${id}/entrega`, "PUT", {
+                    tipo,
+                    direccion: tipo === "envio" ? direccion : null,
+                    fecha,
+                    estado
+                });
+
+                cerrarModal("modalEntrega");
+                mensajeGeneral("Información de entrega actualizada.");
+
+                await cargarPedidos();
+
+                if ($("modalDetalle").classList.contains("activo")) {
+                    await verDetalle(id);
+                }
+
+            } catch (error) {
+                mostrarMensaje("mensajeEntrega", error.message, "error");
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "Guardar entrega";
+            }
+        });
+
+        // Cambiar estado
+        function abrirEstado(id, estadoActual) {
+            if (!puedeCambiarEstado) return;
+
+            $("formEstado").reset();
+            $("idPedidoEstado").value = id;
+            $("nuevoEstado").value = String(estadoActual || "recibido").toLowerCase();
+
+            ocultarMensaje("mensajeEstado");
+            abrirModal("modalEstado");
+        }
+
+        $("formEstado").addEventListener("submit", async evento => {
+            evento.preventDefault();
+            ocultarMensaje("mensajeEstado");
+
+            const id = Number($("idPedidoEstado").value);
+            const nuevoEstado = $("nuevoEstado").value;
+            const observacion = $("observacionEstado").value.trim();
+
+            const boton = $("btnGuardarEstado");
+            boton.disabled = true;
+            boton.textContent = "Actualizando...";
+
+            try {
+                await API.llamar(`${URL_PEDIDOS}/${id}/estado`, "PATCH", {
+                    nuevoEstado,
+                    observacion: observacion || null
+                });
+
+                cerrarModal("modalEstado");
+                mensajeGeneral("Estado del pedido actualizado correctamente.");
+
+                await cargarPedidos();
+
+                if ($("modalDetalle").classList.contains("activo")) {
+                    await verDetalle(id);
+                }
+
+            } catch (error) {
+                mostrarMensaje("mensajeEstado", error.message, "error");
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "Actualizar estado";
+            }
+        });
+    </script>
+
+</body>
+</html>

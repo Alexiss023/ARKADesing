@@ -1,0 +1,929 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Panel</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        :root {
+            --d-primary: #4a3aa7;
+            --d-primary-dark: #1e2a78;
+            --d-gold: #8e44ad;
+            --d-text: #1f2937;
+            --d-muted: #6b7280;
+            --d-border: #e5e7eb;
+            --d-green: #22865c;
+            --d-red: #c34f59;
+            --d-shadow: 0 8px 28px rgba(35,55,75,.07);
+        }
+
+        .panel-app,
+        .panel-app * {
+            box-sizing: border-box;
+        }
+
+        .panel-app {
+            min-width: 0;
+            color: var(--d-text);
+        }
+
+        /* ENCABEZADO */
+
+        .d-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .d-eyebrow {
+            color: var(--d-gold);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .d-heading h1 {
+            margin: 0;
+            color: var(--d-primary-dark);
+            font-size: 31px;
+        }
+
+        .d-heading p {
+            margin: 8px 0 0;
+            color: var(--d-muted);
+            font-size: 13px;
+        }
+
+        /* BIENVENIDA */
+
+        .d-welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            background: linear-gradient(120deg, #f0efff, #f8f9ff);
+            border: 1px solid #e1e2f5;
+            border-radius: 14px;
+        }
+
+            .d-welcome h2 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 21px;
+            }
+
+            .d-welcome p {
+                margin: 7px 0 0;
+                color: var(--d-muted);
+                font-size: 12px;
+                text-transform: capitalize;
+            }
+
+        .d-role {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 20px;
+            background: white;
+            color: var(--d-primary);
+            border: 1px solid #deddf5;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* ESTADÍSTICAS */
+
+        .d-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .d-stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
+            padding: 18px;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 13px;
+            box-shadow: var(--d-shadow);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+            .d-stat:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 28px rgba(35,55,75,.11);
+            }
+
+        .d-stat-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf0fb;
+            color: var(--d-primary);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+            .d-stat-icon.naranja {
+                background: #fff4e4;
+                color: #a46a28;
+            }
+
+            .d-stat-icon.morado {
+                background: #f0eafa;
+                color: #8e44ad;
+            }
+
+            .d-stat-icon.rojo {
+                background: #fff0f1;
+                color: var(--d-red);
+            }
+
+            .d-stat-icon.verde {
+                background: #e8f5ed;
+                color: var(--d-green);
+            }
+
+        .d-stat-label {
+            color: var(--d-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .d-stat-value {
+            margin-top: 4px;
+            color: var(--d-primary-dark);
+            font-size: 22px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .d-stat-detail {
+            margin-top: 3px;
+            color: var(--d-muted);
+            font-size: 10px;
+        }
+
+        /* TÍTULOS DE SECCIÓN */
+
+        .d-section-title {
+            margin: 0 0 14px;
+            color: var(--d-primary-dark);
+            font-size: 18px;
+        }
+
+        .d-section-description {
+            margin: -7px 0 17px;
+            color: var(--d-muted);
+            font-size: 12px;
+        }
+
+        /* ACCESOS RÁPIDOS */
+
+        .d-access-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+            margin-bottom: 25px;
+        }
+
+        .d-access {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 16px;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 11px;
+            box-shadow: var(--d-shadow);
+            color: var(--d-primary-dark);
+            font-size: 12px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+            .d-access:hover {
+                border-color: var(--d-primary);
+                background: #f8f8ff;
+                transform: translateY(-2px);
+            }
+
+        .d-access-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #edf0fb;
+            color: var(--d-primary);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        /* TARJETAS Y TABLAS */
+
+        .d-card {
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 14px;
+            box-shadow: var(--d-shadow);
+        }
+
+        .d-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 21px 23px;
+            border-bottom: 1px solid var(--d-border);
+        }
+
+            .d-card-header h2 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 17px;
+            }
+
+            .d-card-header p {
+                margin: 6px 0 0;
+                color: var(--d-muted);
+                font-size: 12px;
+            }
+
+        .d-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .d-btn-light {
+            background: #edf0fb;
+            color: var(--d-primary);
+        }
+
+            .d-btn-light:hover {
+                background: #dde2f6;
+            }
+
+        .d-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .d-table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+            .d-table th {
+                padding: 14px;
+                color: var(--d-muted);
+                background: #f8fafb;
+                border-bottom: 1px solid var(--d-border);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: .8px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .d-table td {
+                padding: 14px;
+                color: #52616d;
+                border-bottom: 1px solid #edf0f2;
+                vertical-align: middle;
+                font-size: 12px;
+            }
+
+            .d-table tbody tr:hover {
+                background: #fafaff;
+            }
+
+            .d-table tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+        /* ESTADOS */
+
+        .d-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .d-b-azul {
+            color: #3566a8;
+            background: #eaf2ff;
+        }
+
+        .d-b-naranja {
+            color: #a46a28;
+            background: #fff2e3;
+        }
+
+        .d-b-morado {
+            color: #8050a5;
+            background: #f0eafa;
+        }
+
+        .d-b-verde {
+            color: #248354;
+            background: #e5f5eb;
+        }
+
+        .d-b-gris {
+            color: #687582;
+            background: #edf0f2;
+        }
+
+        .d-empty {
+            padding: 38px !important;
+            color: var(--d-muted) !important;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .d-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .d-access-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 750px) {
+            .d-access-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .d-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+                .d-heading h1 {
+                    font-size: 26px;
+                }
+
+            .d-welcome {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .d-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .d-access-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .d-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido panel-app">
+
+            <!-- ENCABEZADO -->
+
+            <section class="d-heading">
+                <div>
+                    <div class="d-eyebrow">Arka Desing / Inicio</div>
+                    <h1>Panel principal</h1>
+                    <p>Resumen general y seguimiento de las actividades del negocio.</p>
+                </div>
+            </section>
+
+            <!-- BIENVENIDA -->
+
+            <section class="d-welcome">
+                <div>
+                    <h2 id="saludo"></h2>
+                    <p id="fecha"></p>
+                </div>
+
+                <span class="d-role" id="rolEtiqueta"></span>
+            </section>
+
+            <!-- ESTADÍSTICAS -->
+
+            <section class="d-stats" id="tarjetas"></section>
+
+            <!-- ACCESOS RÁPIDOS -->
+
+            <h2 class="d-section-title">Accesos rápidos</h2>
+            <p class="d-section-description">
+                Ingresá directamente a los módulos disponibles para tu usuario.
+            </p>
+
+            <section class="d-access-grid" id="accesos"></section>
+
+            <!-- ÚLTIMOS PEDIDOS -->
+
+            <section class="d-card">
+                <div class="d-card-header">
+                    <div>
+                        <h2>Últimos pedidos</h2>
+                        <p>Los cinco pedidos más recientes.</p>
+                    </div>
+
+                    <a class="d-btn d-btn-light" href="/pedidos.html">
+                        Ver todos →
+                    </a>
+                </div>
+
+                <div class="d-table-wrap">
+                    <table class="d-table">
+                        <thead>
+                            <tr>
+                                <th>Id</th>
+                                <th>Cliente</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="filasPedidos">
+                            <tr>
+                                <td colspan="6" class="d-empty">
+                                    Cargando pedidos...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+
+        const $ = (id) => document.getElementById(id);
+        const rol = API.rol();
+
+        const nombresRol = {
+            administrador: "Administrador",
+            vendedor: "Vendedor",
+            disenador: "Diseñador",
+            operador: "Operador"
+        };
+
+        const estadosPedido = {
+            "recibido": { nombre: "Recibido", clase: "d-b-azul" },
+            "en diseno": { nombre: "En diseño", clase: "d-b-naranja" },
+            "en produccion": { nombre: "En producción", clase: "d-b-morado" },
+            "listo": { nombre: "Listo", clase: "d-b-verde" },
+            "entregado": { nombre: "Entregado", clase: "d-b-gris" }
+        };
+
+        function dinero(valor) {
+            return "L " + Number(valor).toLocaleString("es-HN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatearFecha(texto) {
+            if (!texto) return "";
+
+            return new Date(texto + "T00:00:00")
+                .toLocaleDateString("es-HN");
+        }
+
+        // SALUDO Y FECHA
+
+        const hora = new Date().getHours();
+
+        const saludo = hora < 12
+            ? "Buenos días"
+            : (hora < 19 ? "Buenas tardes" : "Buenas noches");
+
+        $("saludo").textContent = saludo + ", " + API.nombre();
+
+        $("fecha").textContent = new Date().toLocaleDateString("es-HN", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+        $("rolEtiqueta").textContent = nombresRol[rol] || rol;
+
+        // PEDIDOS: SE CONSULTAN UNA SOLA VEZ
+
+        let promesaPedidos = null;
+
+        function pedidos() {
+            if (!promesaPedidos) {
+                promesaPedidos = API.llamar("/api/Pedidos");
+            }
+
+            return promesaPedidos;
+        }
+
+        const todos = [
+            "administrador",
+            "vendedor",
+            "disenador",
+            "operador"
+        ];
+
+        // TARJETAS DE ESTADÍSTICAS
+
+        const tarjetas = [
+            {
+                titulo: "Clientes",
+                icono: "C",
+                color: "",
+                enlace: "/clientes.html",
+                roles: ["administrador", "vendedor"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/Clientes");
+
+                    return {
+                        valor: datos.length,
+                        detalle: "registrados"
+                    };
+                }
+            },
+
+            {
+                titulo: "Cotizaciones pendientes",
+                icono: "Q",
+                color: "naranja",
+                enlace: "/cotizaciones.html",
+                roles: ["administrador", "vendedor"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/Cotizaciones");
+
+                    const pendientes = datos.filter(
+                        c => String(c.estado).toLowerCase() === "pendiente"
+                    ).length;
+
+                    return {
+                        valor: pendientes,
+                        detalle: "de " + datos.length + " cotizaciones"
+                    };
+                }
+            },
+
+            {
+                titulo: "Pedidos en curso",
+                icono: "P",
+                color: "morado",
+                enlace: "/pedidos.html",
+                roles: todos,
+
+                obtener: async () => {
+                    const datos = await pedidos();
+
+                    const enCurso = datos.filter(
+                        p => String(p.estado).toLowerCase() !== "entregado"
+                    ).length;
+
+                    return {
+                        valor: enCurso,
+                        detalle: (datos.length - enCurso) + " entregados"
+                    };
+                }
+            },
+
+            {
+                titulo: "Saldo por cobrar",
+                icono: "L",
+                color: "rojo",
+                enlace: "/pedidos.html",
+                roles: ["administrador", "vendedor"],
+
+                obtener: async () => {
+                    const datos = await pedidos();
+
+                    const saldo = datos.reduce(
+                        (total, p) => total + Number(p.saldo || 0),
+                        0
+                    );
+
+                    return {
+                        valor: dinero(saldo),
+                        detalle: "en pedidos con saldo"
+                    };
+                }
+            },
+
+            {
+                titulo: "Diseños por aprobar",
+                icono: "D",
+                color: "naranja",
+                enlace: "/disenos.html",
+                roles: ["administrador", "vendedor", "disenador"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/Diseno?estado=pendiente");
+
+                    return {
+                        valor: datos.length,
+                        detalle: "pendientes"
+                    };
+                }
+            },
+
+            // CATÁLOGO DE DISEÑOS
+
+            {
+                titulo: "Diseños del catálogo",
+                icono: "C",
+                color: "morado",
+                enlace: "/catalogo.html",
+                roles: ["administrador", "vendedor", "disenador"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/CatalogoDisenos");
+
+                    return {
+                        valor: datos.length,
+                        detalle: "diseños disponibles"
+                    };
+                }
+            },
+
+            {
+                titulo: "Pedidos en diseño",
+                icono: "✎",
+                color: "",
+                enlace: "/pedidos.html",
+                roles: ["disenador"],
+
+                obtener: async () => {
+                    const datos = await pedidos();
+
+                    return {
+                        valor: datos.filter(
+                            p => String(p.estado).toLowerCase() === "en diseno"
+                        ).length,
+                        detalle: "esperando su diseño"
+                    };
+                }
+            },
+
+            {
+                titulo: "Pedidos en producción",
+                icono: "M",
+                color: "",
+                enlace: "/pedidos.html",
+                roles: ["administrador", "operador"],
+
+                obtener: async () => {
+                    const datos = await pedidos();
+
+                    return {
+                        valor: datos.filter(
+                            p => String(p.estado).toLowerCase() === "en produccion"
+                        ).length,
+                        detalle: "en elaboración"
+                    };
+                }
+            },
+
+            {
+                titulo: "Insumos bajo el mínimo",
+                icono: "!",
+                color: "rojo",
+                enlace: "/insumos.html",
+                roles: ["administrador", "operador"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/Insumo/alertas");
+
+                    return {
+                        valor: datos.length,
+                        detalle: datos.length
+                            ? "requieren compra"
+                            : "todo en orden"
+                    };
+                }
+            },
+
+            {
+                titulo: "Usuarios activos",
+                icono: "U",
+                color: "verde",
+                enlace: "/usuarios.html",
+                roles: ["administrador"],
+
+                obtener: async () => {
+                    const datos = await API.llamar("/api/Usuarios");
+
+                    return {
+                        valor: datos.filter(u => u.activo).length,
+                        detalle: "de " + datos.length + " cuentas"
+                    };
+                }
+            }
+        ];
+
+        // DIBUJAR TARJETAS
+
+        function dibujarTarjetas() {
+            const contenedor = $("tarjetas");
+
+            tarjetas
+                .filter(t => t.roles.includes(rol))
+                .forEach(tarjeta => {
+
+                    const elemento = document.createElement("a");
+
+                    elemento.className = "d-stat";
+                    elemento.href = tarjeta.enlace;
+
+                    elemento.innerHTML =
+                        '<div class="d-stat-icon ' + tarjeta.color + '">' +
+                        tarjeta.icono +
+                        '</div>' +
+
+                        '<div>' +
+                        '<div class="d-stat-label">' +
+                        tarjeta.titulo +
+                        '</div>' +
+
+                        '<div class="d-stat-value">…</div>' +
+
+                        '<div class="d-stat-detail"></div>' +
+                        '</div>';
+
+                    contenedor.appendChild(elemento);
+
+                    tarjeta.obtener()
+                        .then(r => {
+                            elemento.querySelector(".d-stat-value").textContent = r.valor;
+
+                            elemento.querySelector(".d-stat-detail").textContent = r.detalle;
+                        })
+                        .catch(() => {
+                            elemento.querySelector(".d-stat-value").textContent = "—";
+
+                            elemento.querySelector(".d-stat-detail").textContent = "no disponible";
+                        });
+                });
+        }
+
+        // DIBUJAR ACCESOS RÁPIDOS
+
+        function dibujarAccesos() {
+            const contenedor = $("accesos");
+
+            Menu.pantallas
+                .filter(p =>
+                    p.roles.includes(rol) &&
+                    p.pagina !== "/panel.html"
+                )
+                .forEach(p => {
+
+                    const enlace = document.createElement("a");
+
+                    enlace.className = "d-access";
+                    enlace.href = p.pagina;
+
+                    const icono = document.createElement("span");
+                    icono.className = "d-access-icon";
+                    icono.textContent = p.texto.charAt(0).toUpperCase();
+
+                    const texto = document.createElement("span");
+                    texto.textContent = p.texto;
+
+                    enlace.appendChild(icono);
+                    enlace.appendChild(texto);
+
+                    contenedor.appendChild(enlace);
+                });
+        }
+
+        // DIBUJAR ÚLTIMOS PEDIDOS
+
+        async function dibujarUltimosPedidos() {
+            const filas = $("filasPedidos");
+
+            try {
+                const datos = await pedidos();
+
+                const ordenados = [...datos].sort((a, b) =>
+                    new Date(b.fecha) - new Date(a.fecha)
+                );
+
+                const ultimos = ordenados.slice(0, 5);
+
+                if (ultimos.length === 0) {
+                    filas.innerHTML =
+                        '<tr><td colspan="6" class="d-empty">' +
+                        'Todavía no hay pedidos.' +
+                        '</td></tr>';
+
+                    return;
+                }
+
+                filas.innerHTML = ultimos.map(p => {
+
+                    const estado = estadosPedido[
+                        String(p.estado).toLowerCase()
+                    ] || {
+                        nombre: p.estado,
+                        clase: "d-b-gris"
+                    };
+
+                    return '<tr>' +
+
+                        '<td>' + p.idPedido + '</td>' +
+
+                        '<td>' + API.escapar(p.cliente) + '</td>' +
+
+                        '<td>' + formatearFecha(p.fecha) + '</td>' +
+
+                        '<td><span class="d-badge ' +
+                        estado.clase + '">' +
+                        API.escapar(estado.nombre) +
+                        '</span></td>' +
+
+                        '<td>' + dinero(p.total) + '</td>' +
+
+                        '<td>' + dinero(p.saldo) + '</td>' +
+
+                        '</tr>';
+
+                }).join("");
+
+            } catch (e) {
+                filas.innerHTML =
+                    '<tr><td colspan="6" class="d-empty">' +
+                    'No fue posible cargar los pedidos.' +
+                    '</td></tr>';
+            }
+        }
+
+        // INICIALIZAR PANEL
+
+        dibujarTarjetas();
+        dibujarAccesos();
+        dibujarUltimosPedidos();
+
+    </script>
+</body>
+</html>

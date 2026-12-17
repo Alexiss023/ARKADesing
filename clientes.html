@@ -1,0 +1,1134 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arka Design - Clientes</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        :root {
+            --c-primary: #4a3aa7;
+            --c-primary-dark: #1e2a78;
+            --c-accent: #8e44ad;
+            --c-text: #1f2937;
+            --c-muted: #6b7280;
+            --c-border: #e5e7eb;
+            --c-green: #22865c;
+            --c-red: #c34f59;
+            --c-shadow: 0 8px 28px rgba(35,55,75,.07);
+        }
+
+        .clientes-app, .clientes-app * {
+            box-sizing: border-box;
+        }
+
+        .clientes-app {
+            min-width: 0;
+            color: var(--c-text);
+        }
+
+            .clientes-app [hidden] {
+                display: none !important;
+            }
+
+        .c-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .c-eyebrow {
+            color: var(--c-accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .c-heading h1 {
+            margin: 0;
+            color: var(--c-primary-dark);
+            font-size: 31px;
+        }
+
+        .c-heading p {
+            margin: 8px 0 0;
+            color: var(--c-muted);
+            font-size: 13px;
+        }
+
+        .c-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            min-height: 40px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 750;
+            transition: .2s;
+        }
+
+            .c-btn:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+        .c-btn-primary {
+            background: var(--c-primary);
+            color: white;
+        }
+
+            .c-btn-primary:hover:not(:disabled) {
+                background: var(--c-primary-dark);
+            }
+
+        .c-btn-light {
+            background: #edf0fb;
+            color: var(--c-primary);
+        }
+
+            .c-btn-light:hover:not(:disabled) {
+                background: #dde2f6;
+            }
+
+        .c-message {
+            display: none;
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+            .c-message.show {
+                display: block;
+            }
+
+            .c-message.success {
+                color: #20734e;
+                background: #eaf6ef;
+                border: 1px solid #cdebd8;
+            }
+
+            .c-message.error {
+                color: #a73d48;
+                background: #fff0f1;
+                border: 1px solid #f1d0d3;
+            }
+
+        .c-stats {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .c-stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 18px;
+            background: white;
+            border: 1px solid var(--c-border);
+            border-radius: 13px;
+            box-shadow: var(--c-shadow);
+        }
+
+        .c-stat-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf0fb;
+            color: var(--c-primary);
+            font-size: 16px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .c-stat:nth-child(2) .c-stat-icon {
+            background: #e8f5ed;
+            color: var(--c-green);
+        }
+
+        .c-stat:nth-child(3) .c-stat-icon {
+            background: #fff4e4;
+            color: #a46a28;
+        }
+
+        .c-stat-label {
+            color: var(--c-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .c-stat-value {
+            margin-top: 4px;
+            color: var(--c-primary-dark);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .c-card {
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--c-border);
+            border-radius: 14px;
+            box-shadow: var(--c-shadow);
+        }
+
+        .c-card-header {
+            padding: 21px 23px;
+            border-bottom: 1px solid var(--c-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .c-card-header h2 {
+                margin: 0;
+                color: var(--c-primary-dark);
+                font-size: 17px;
+            }
+
+            .c-card-header p {
+                margin: 6px 0 0;
+                color: var(--c-muted);
+                font-size: 12px;
+            }
+
+        .c-tools {
+            display: grid;
+            grid-template-columns: minmax(210px,1fr) minmax(150px,220px) auto;
+            gap: 10px;
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .c-control {
+            width: 100%;
+            min-width: 0;
+            min-height: 42px;
+            padding: 0 12px;
+            outline: none;
+            color: var(--c-text);
+            background: #fbfcfd;
+            border: 1px solid var(--c-border);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+        }
+
+            .c-control:focus {
+                border-color: var(--c-primary);
+                background: white;
+                box-shadow: 0 0 0 3px rgba(74,58,167,.10);
+            }
+
+        .c-count {
+            padding: 12px 20px 0;
+            color: var(--c-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .c-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .c-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+            .c-table th {
+                padding: 14px;
+                color: var(--c-muted);
+                background: #f8fafb;
+                border-bottom: 1px solid var(--c-border);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: .8px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .c-table td {
+                padding: 14px;
+                color: #52616d;
+                border-bottom: 1px solid #edf0f2;
+                vertical-align: middle;
+                font-size: 12px;
+            }
+
+            .c-table tbody tr:hover {
+                background: #fafcfd;
+            }
+
+            .c-table tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+        .c-client-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 750;
+            color: #334155;
+            min-width: 150px;
+        }
+
+        .c-avatar {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #edf0fb;
+            color: var(--c-primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .c-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+            text-transform: capitalize;
+        }
+
+            .c-badge.persona {
+                background: #edf0fb;
+                color: var(--c-primary);
+            }
+
+            .c-badge.empresa {
+                background: #fff4e4;
+                color: #a46a28;
+            }
+
+        .c-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .c-action {
+            padding: 7px 9px;
+            border: 1px solid var(--c-border);
+            border-radius: 6px;
+            background: white;
+            color: var(--c-primary);
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+            .c-action:hover {
+                border-color: var(--c-primary);
+                background: #f2f4fb;
+            }
+
+            .c-action.delete {
+                color: var(--c-red);
+            }
+
+        .c-empty {
+            padding: 38px !important;
+            color: var(--c-muted) !important;
+            text-align: center;
+        }
+
+        .c-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(20,35,48,.56);
+        }
+
+            .c-modal[hidden] {
+                display: none !important;
+            }
+
+        .c-modal-box {
+            width: min(540px,100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 22px 70px rgba(0,0,0,.2);
+        }
+
+        .c-modal-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--c-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+            .c-modal-header h2 {
+                margin: 0;
+                color: var(--c-primary-dark);
+                font-size: 19px;
+            }
+
+            .c-modal-header p {
+                margin: 6px 0 0;
+                color: var(--c-muted);
+                font-size: 12px;
+            }
+
+        .c-close {
+            width: 33px;
+            height: 33px;
+            border: 0;
+            border-radius: 8px;
+            background: #f0f3f5;
+            color: #536574;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .c-modal-body {
+            padding: 22px 24px;
+        }
+
+        .c-field {
+            margin-bottom: 17px;
+        }
+
+            .c-field label {
+                display: block;
+                margin-bottom: 7px;
+                color: #455867;
+                font-size: 12px;
+                font-weight: 750;
+            }
+
+            .c-field small {
+                display: block;
+                margin-top: 6px;
+                color: var(--c-muted);
+                font-size: 10px;
+                line-height: 1.5;
+            }
+
+        .c-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 12px;
+        }
+
+        .c-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding-top: 15px;
+            border-top: 1px solid var(--c-border);
+        }
+
+        @media (max-width:1100px) {
+            .c-stats {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .c-tools {
+                grid-template-columns: minmax(180px,1fr) minmax(140px,200px);
+            }
+        }
+
+        @media (max-width:650px) {
+            .c-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+                .c-heading h1 {
+                    font-size: 26px;
+                }
+
+            .c-stats, .c-tools, .c-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .c-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .c-modal-header, .c-modal-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .c-form-actions {
+                flex-direction: column-reverse;
+            }
+
+                .c-form-actions .c-btn {
+                    width: 100%;
+                }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido clientes-app">
+
+            <section class="c-heading">
+                <div>
+                    <div class="c-eyebrow">Administración / Clientes</div>
+                    <h1>Clientes</h1>
+                    <p>Administrá las personas naturales y empresas registradas en Arka Design.</p>
+                </div>
+                <button id="botonNuevo" class="c-btn c-btn-primary" type="button">+ Nuevo cliente</button>
+            </section>
+
+            <div id="aviso" class="c-message" role="status" aria-live="polite"></div>
+
+            <section class="c-stats">
+                <article class="c-stat">
+                    <div class="c-stat-icon">C</div>
+                    <div>
+                        <div class="c-stat-label">Clientes registrados</div>
+                        <div class="c-stat-value" id="totalClientes">0</div>
+                    </div>
+                </article>
+
+                <article class="c-stat">
+                    <div class="c-stat-icon">P</div>
+                    <div>
+                        <div class="c-stat-label">Personas naturales</div>
+                        <div class="c-stat-value" id="totalPersonas">0</div>
+                    </div>
+                </article>
+
+                <article class="c-stat">
+                    <div class="c-stat-icon">E</div>
+                    <div>
+                        <div class="c-stat-label">Empresas registradas</div>
+                        <div class="c-stat-value" id="totalEmpresas">0</div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="c-card">
+                <div class="c-card-header">
+                    <div>
+                        <h2>Clientes registrados</h2>
+                        <p>Consultá, buscá, filtrá y administrá los clientes del sistema.</p>
+                    </div>
+                    <button id="botonActualizar" class="c-btn c-btn-light" type="button">↻ Actualizar</button>
+                </div>
+
+                <div class="c-tools">
+                    <input id="buscador" class="c-control" type="search"
+                           placeholder="Buscar por nombre, RTN o correo..." autocomplete="off">
+
+                    <select id="filtroTipo" class="c-control">
+                        <option value="">Todos los tipos</option>
+                        <option value="persona">Persona</option>
+                        <option value="empresa">Empresa</option>
+                    </select>
+
+                    <button id="botonLimpiar" class="c-btn c-btn-light" type="button">Limpiar filtros</button>
+                </div>
+
+                <div class="c-count" id="contador">Cargando clientes...</div>
+
+                <div class="c-table-wrap">
+                    <table class="c-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Tipo</th>
+                                <th>RTN</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Dirección</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaClientes">
+                            <tr>
+                                <td colspan="8" class="c-empty">Cargando clientes...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="c-modal clientes-app" id="modalCliente" hidden>
+        <section class="c-modal-box" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+            <header class="c-modal-header">
+                <div>
+                    <h2 id="tituloModal">Nuevo cliente</h2>
+                    <p id="subtituloModal">Completá los datos del cliente.</p>
+                </div>
+                <button type="button" class="c-close" id="botonCerrar" aria-label="Cerrar">×</button>
+            </header>
+
+            <div class="c-modal-body">
+                <form id="formCliente">
+                    <input type="hidden" id="idCliente">
+
+                    <div class="c-field">
+                        <label for="nombre">Nombre completo / Razón social *</label>
+                        <input class="c-control" type="text" id="nombre" maxlength="150"
+                               placeholder="Ej. Juan Pérez o Eventos Del Valle" required>
+                    </div>
+
+                    <div class="c-form-grid">
+                        <div class="c-field">
+                            <label for="tipo">Tipo de cliente *</label>
+                            <select class="c-control" id="tipo" required>
+                                <option value="persona">Persona</option>
+                                <option value="empresa">Empresa</option>
+                            </select>
+                        </div>
+
+                        <div class="c-field">
+                            <label for="rtn">RTN <span id="lblRtnOpcional">(Opcional)</span></label>
+                            <input class="c-control" type="text" id="rtn" maxlength="20"
+                                   placeholder="Ej. 08011990123456">
+                            <small>Para empresas se recomienda registrar el RTN.</small>
+                        </div>
+                    </div>
+
+                    <div class="c-form-grid">
+                        <div class="c-field">
+                            <label for="telefono">Teléfono</label>
+                            <input class="c-control" type="text" id="telefono" maxlength="30"
+                                   placeholder="Ej. 9999-0000">
+                        </div>
+
+                        <div class="c-field">
+                            <label for="correo">Correo electrónico</label>
+                            <input class="c-control" type="email" id="correo" maxlength="150"
+                                   placeholder="cliente@correo.com">
+                        </div>
+                    </div>
+
+                    <div class="c-field">
+                        <label for="direccion">Dirección</label>
+                        <textarea class="c-control" id="direccion" rows="3"
+                                  placeholder="Ej. Col. Kennedy, Tegucigalpa"
+                                  style="height:auto; padding-top:10px; resize:vertical;"></textarea>
+                    </div>
+
+                    <div class="c-form-actions">
+                        <button type="button" id="botonCancelar" class="c-btn c-btn-light">Cancelar</button>
+                        <button type="submit" id="botonGuardar" class="c-btn c-btn-primary">Guardar cliente</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+
+        const API_URL = "/api/Clientes";
+
+        let clientesCache = [];
+        let temporizadorAviso = null;
+
+        // Permisos del usuario
+        const esAdministrador = API.tieneRol("administrador");
+        const esVendedor = API.tieneRol("vendedor");
+        const puedeGestionar = esAdministrador || esVendedor;
+
+        $.ajaxSetup({
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function (xhr) {
+                const token = localStorage.getItem("accessToken") ||
+                    localStorage.getItem("token") ||
+                    sessionStorage.getItem("token");
+
+                if (token) {
+                    xhr.setRequestHeader("Authorization", "Bearer " + token);
+                }
+            }
+        });
+
+        // Referencias a elementos HTML
+        function elemento(id) {
+            return document.getElementById(id);
+        }
+
+        // Convierte diferentes formatos de respuesta en una lista
+        function extraerLista(res) {
+            if (Array.isArray(res)) return res;
+            if (res && Array.isArray(res.data)) return res.data;
+            if (res && Array.isArray(res.$values)) return res.$values;
+            if (res && res.$values && Array.isArray(res.$values.$values)) {
+                return res.$values.$values;
+            }
+            return [];
+        }
+
+        function extraerMensajeError(xhr, fallback) {
+            const res = xhr.responseJSON;
+
+            if (!res) {
+                return `${fallback} (HTTP ${xhr.status})`;
+            }
+
+            if (res.errors) {
+                const errores = Object.values(res.errors).flat();
+                if (errores.length) return errores.join(" ");
+            }
+
+            return res.mensaje || res.message || res.title || fallback;
+        }
+
+        function escapar(valor) {
+            return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[caracter]);
+        }
+
+        function aviso(texto, tipo = "success") {
+            const caja = elemento("aviso");
+
+            clearTimeout(temporizadorAviso);
+
+            caja.textContent = texto;
+            caja.className = "c-message show " +
+                (tipo === "error" ? "error" : "success");
+
+            temporizadorAviso = setTimeout(() => {
+                caja.classList.remove("show");
+            }, 5500);
+        }
+
+        // Permite leer propiedades en mayúscula o minúscula
+        function valorCliente(cliente, minuscula, mayuscula, defecto = "") {
+            return cliente?.[minuscula] ??
+                cliente?.[mayuscula] ??
+                defecto;
+        }
+
+        function actualizarEstadisticas() {
+            const personas = clientesCache.filter(c =>
+                String(valorCliente(c, "tipo", "Tipo", "persona")).toLowerCase() === "persona"
+            ).length;
+
+            elemento("totalClientes").textContent = clientesCache.length;
+            elemento("totalPersonas").textContent = personas;
+            elemento("totalEmpresas").textContent = clientesCache.length - personas;
+        }
+
+        // Cargar clientes desde la API
+        function cargarClientes() {
+            const boton = elemento("botonActualizar");
+
+            boton.disabled = true;
+
+            elemento("tablaClientes").innerHTML =
+                '<tr><td colspan="8" class="c-empty">Cargando clientes...</td></tr>';
+
+            elemento("contador").textContent = "Cargando clientes...";
+
+            $.ajax({
+                url: API_URL,
+                type: "GET",
+                dataType: "json",
+
+                success: function (res) {
+                    console.log("Respuesta de Clientes API:", res);
+
+                    clientesCache = extraerLista(res);
+
+                    actualizarEstadisticas();
+                    filtrarTabla();
+
+                    if (!clientesCache.length) {
+                        elemento("contador").textContent = "0 clientes registrados";
+                    }
+                },
+
+                error: function (xhr) {
+                    console.error("Error al cargar clientes:", xhr);
+
+                    const msg = extraerMensajeError(
+                        xhr,
+                        "Error al cargar los clientes."
+                    );
+
+                    elemento("tablaClientes").innerHTML =
+                        `<tr><td colspan="8" class="c-empty">${escapar(msg)}</td></tr>`;
+
+                    elemento("contador").textContent = "No se pudieron cargar los clientes.";
+
+                    aviso(msg, "error");
+                },
+
+                complete: function () {
+                    boton.disabled = false;
+                }
+            });
+        }
+
+        // Aplicar filtros
+        function filtrarTabla() {
+            const texto = elemento("buscador").value.toLowerCase().trim();
+            const tipoFiltro = elemento("filtroTipo").value.toLowerCase();
+
+            const filtrados = clientesCache.filter(c => {
+                const nombre = String(valorCliente(c, "nombre", "Nombre")).toLowerCase();
+                const rtn = String(valorCliente(c, "rtn", "Rtn")).toLowerCase();
+                const correo = String(valorCliente(c, "correo", "Correo")).toLowerCase();
+                const tipo = String(valorCliente(c, "tipo", "Tipo", "persona")).toLowerCase();
+
+                const coincideTexto = !texto ||
+                    nombre.includes(texto) ||
+                    rtn.includes(texto) ||
+                    correo.includes(texto);
+
+                const coincideTipo = !tipoFiltro || tipo === tipoFiltro;
+
+                return coincideTexto && coincideTipo;
+            });
+
+            elemento("contador").textContent =
+                `${filtrados.length} de ${clientesCache.length} clientes`;
+
+            renderizarTabla(filtrados);
+        }
+
+        // Dibujar tabla
+        function renderizarTabla(lista) {
+            const tbody = elemento("tablaClientes");
+
+            if (!lista.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="8" class="c-empty">No se encontraron clientes.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = lista.map(c => {
+                const id = valorCliente(c, "idCliente", "IdCliente");
+                const nombre = valorCliente(c, "nombre", "Nombre", "Sin nombre");
+                const tipo = String(valorCliente(c, "tipo", "Tipo", "persona")).toLowerCase();
+
+                const tipoSeguro = tipo === "empresa" ? "empresa" : "persona";
+
+                const rtn = valorCliente(c, "rtn", "Rtn", "-") || "-";
+                const telefono = valorCliente(c, "telefono", "Telefono", "-") || "-";
+                const correo = valorCliente(c, "correo", "Correo", "-") || "-";
+                const direccion = valorCliente(c, "direccion", "Direccion", "-") || "-";
+
+                const inicial = escapar(
+                    String(nombre).trim().charAt(0).toUpperCase() || "?"
+                );
+
+                return `
+                        <tr>
+                            <td>#${escapar(id)}</td>
+
+                            <td>
+                                <div class="c-client-name">
+                                    <span class="c-avatar">${inicial}</span>
+                                    <span>${escapar(nombre)}</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="c-badge ${tipoSeguro}">
+                                    ${escapar(tipoSeguro)}
+                                </span>
+                            </td>
+
+                            <td>${escapar(rtn)}</td>
+                            <td>${escapar(telefono)}</td>
+                            <td>${escapar(correo)}</td>
+                            <td>${escapar(direccion)}</td>
+
+                            <td>
+                                <div class="c-actions">
+                                    ${puedeGestionar ? `
+                                        <button type="button"
+                                                class="c-action"
+                                                data-accion="editar"
+                                                data-id="${escapar(id)}">
+                                            Editar
+                                        </button>
+                                    ` : ""}
+
+                                    ${esAdministrador ? `
+                                        <button type="button"
+                                                class="c-action delete"
+                                                data-accion="eliminar"
+                                                data-id="${escapar(id)}">
+                                            Eliminar
+                                        </button>
+                                    ` : ""}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+            }).join("");
+        }
+
+        function toggleCampoRtn() {
+            elemento("lblRtnOpcional").textContent =
+                elemento("tipo").value === "empresa"
+                    ? "(Recomendado)"
+                    : "(Opcional)";
+        }
+
+        // Abrir formulario para crear
+        function abrirModalCrear() {
+            if (!puedeGestionar) {
+                aviso("No tenés permisos para registrar clientes.", "error");
+                return;
+            }
+
+            elemento("formCliente").reset();
+            elemento("idCliente").value = "";
+            elemento("tipo").value = "persona";
+
+            toggleCampoRtn();
+
+            elemento("tituloModal").textContent = "Nuevo cliente";
+            elemento("subtituloModal").textContent =
+                "Completá los datos del nuevo cliente.";
+
+            elemento("modalCliente").hidden = false;
+            elemento("nombre").focus();
+        }
+
+        // Abrir formulario para editar
+        function abrirModalEditar(id) {
+            if (!puedeGestionar) {
+                aviso("No tenés permisos para editar clientes.", "error");
+                return;
+            }
+
+            const c = clientesCache.find(x =>
+                String(valorCliente(x, "idCliente", "IdCliente")) === String(id)
+            );
+
+            if (!c) {
+                aviso("No se encontró el cliente seleccionado.", "error");
+                return;
+            }
+
+            elemento("idCliente").value = id;
+            elemento("nombre").value = valorCliente(c, "nombre", "Nombre");
+            elemento("tipo").value = String(
+                valorCliente(c, "tipo", "Tipo", "persona")
+            ).toLowerCase();
+
+            elemento("rtn").value = valorCliente(c, "rtn", "Rtn");
+            elemento("telefono").value = valorCliente(c, "telefono", "Telefono");
+            elemento("correo").value = valorCliente(c, "correo", "Correo");
+            elemento("direccion").value = valorCliente(c, "direccion", "Direccion");
+
+            toggleCampoRtn();
+
+            elemento("tituloModal").textContent = `Editar cliente #${id}`;
+            elemento("subtituloModal").textContent =
+                "Modificá los datos del cliente seleccionado.";
+
+            elemento("modalCliente").hidden = false;
+            elemento("nombre").focus();
+        }
+
+        function cerrarModal() {
+            elemento("modalCliente").hidden = true;
+        }
+
+        // Guardar cliente
+        function guardarCliente(evento) {
+            evento.preventDefault();
+
+            if (!puedeGestionar) {
+                aviso("No tenés permisos para guardar clientes.", "error");
+                return;
+            }
+
+            const id = elemento("idCliente").value;
+
+            const payload = {
+                nombre: elemento("nombre").value.trim(),
+                tipo: elemento("tipo").value,
+                rtn: elemento("rtn").value.trim() || null,
+                telefono: elemento("telefono").value.trim() || null,
+                correo: elemento("correo").value.trim() || null,
+                direccion: elemento("direccion").value.trim() || null
+            };
+
+            if (!payload.nombre) {
+                aviso("El nombre del cliente es obligatorio.", "error");
+                return;
+            }
+
+            const esEdicion = Boolean(id);
+            const boton = elemento("botonGuardar");
+
+            boton.disabled = true;
+
+            $.ajax({
+                url: esEdicion ? `${API_URL}/${id}` : API_URL,
+                type: esEdicion ? "PUT" : "POST",
+                data: JSON.stringify(payload),
+
+                success: function () {
+                    cerrarModal();
+
+                    aviso(
+                        esEdicion
+                            ? "El cliente se actualizó correctamente."
+                            : "El cliente se registró correctamente."
+                    );
+
+                    cargarClientes();
+                },
+
+                error: function (xhr) {
+                    console.error("Error al guardar cliente:", xhr);
+
+                    aviso(
+                        extraerMensajeError(xhr, "No se pudo guardar el cliente."),
+                        "error"
+                    );
+                },
+
+                complete: function () {
+                    boton.disabled = false;
+                }
+            });
+        }
+
+        // Eliminar cliente: únicamente administrador
+        function eliminarCliente(id) {
+            if (!esAdministrador) {
+                aviso("Solamente el administrador puede eliminar clientes.", "error");
+                return;
+            }
+
+            if (!confirm(`¿Seguro que deseas eliminar el cliente #${id}?`)) {
+                return;
+            }
+
+            $.ajax({
+                url: `${API_URL}/${id}`,
+                type: "DELETE",
+
+                success: function () {
+                    aviso("El cliente fue eliminado correctamente.");
+                    cargarClientes();
+                },
+
+                error: function (xhr) {
+                    console.error("Error al eliminar cliente:", xhr);
+
+                    aviso(
+                        extraerMensajeError(xhr, "No se pudo eliminar el cliente."),
+                        "error"
+                    );
+                }
+            });
+        }
+
+        // Eventos
+        elemento("formCliente").addEventListener("submit", guardarCliente);
+
+        elemento("botonNuevo").addEventListener("click", abrirModalCrear);
+
+        elemento("botonCerrar").addEventListener("click", cerrarModal);
+
+        elemento("botonCancelar").addEventListener("click", cerrarModal);
+
+        elemento("botonActualizar").addEventListener("click", cargarClientes);
+
+        elemento("buscador").addEventListener("input", filtrarTabla);
+
+        elemento("filtroTipo").addEventListener("change", filtrarTabla);
+
+        elemento("tipo").addEventListener("change", toggleCampoRtn);
+
+        elemento("botonLimpiar").addEventListener("click", () => {
+            elemento("buscador").value = "";
+            elemento("filtroTipo").value = "";
+
+            filtrarTabla();
+            elemento("buscador").focus();
+        });
+
+        elemento("tablaClientes").addEventListener("click", evento => {
+            const boton = evento.target.closest("button[data-accion]");
+
+            if (!boton) return;
+
+            const id = boton.dataset.id;
+
+            if (boton.dataset.accion === "editar") {
+                abrirModalEditar(id);
+            }
+
+            if (boton.dataset.accion === "eliminar") {
+                eliminarCliente(id);
+            }
+        });
+
+        elemento("modalCliente").addEventListener("click", evento => {
+            if (evento.target === elemento("modalCliente")) {
+                cerrarModal();
+            }
+        });
+
+        document.addEventListener("keydown", evento => {
+            if (evento.key === "Escape" && !elemento("modalCliente").hidden) {
+                cerrarModal();
+            }
+        });
+
+        // Ajustar botones según el rol
+        elemento("botonNuevo").hidden = !puedeGestionar;
+
+        // Inicializar
+        cargarClientes();
+    </script>
+</body>
+</html>

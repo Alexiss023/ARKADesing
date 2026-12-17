@@ -1,0 +1,914 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arka Desing - Mi cuenta</title>
+
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f5f7;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        header {
+            background: #5e35b1;
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+            header h2 {
+                margin: 0;
+            }
+
+        .btn-salir {
+            background: white;
+            color: #5e35b1;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .bienvenida {
+            margin-bottom: 25px;
+        }
+
+            .bienvenida h1 {
+                margin-bottom: 8px;
+                color: #4527a0;
+            }
+
+        .seccion {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+            .seccion h2 {
+                color: #5e35b1;
+                margin-top: 0;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 12px;
+            }
+
+        .perfil-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .dato {
+            background: #f8f7fc;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+            .dato strong {
+                display: block;
+                color: #6b7280;
+                font-size: 13px;
+                margin-bottom: 7px;
+            }
+
+            .dato span {
+                overflow-wrap: anywhere;
+            }
+
+        .lista {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .tarjeta {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 18px;
+            background: white;
+        }
+
+            .tarjeta h3 {
+                color: #4527a0;
+                margin-top: 0;
+            }
+
+            .tarjeta p {
+                margin: 9px 0;
+                line-height: 1.5;
+            }
+
+        .estado {
+            display: inline-block;
+            background: #ede7f6;
+            color: #4527a0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .btn-detalle {
+            background: #5e35b1;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .detalle {
+            display: none;
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+            .detalle.visible {
+                display: block;
+            }
+
+            .detalle ul {
+                padding-left: 20px;
+            }
+
+        .mensaje {
+            color: #6b7280;
+            padding: 15px 0;
+        }
+
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        /* NAVEGACIÓN DEL CLIENTE */
+
+        .navegacion {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+            .navegacion button {
+                border: 1px solid #5e35b1;
+                background: white;
+                color: #5e35b1;
+                padding: 11px 17px;
+                border-radius: 7px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+
+                .navegacion button.activo,
+                .navegacion button:hover {
+                    background: #5e35b1;
+                    color: white;
+                }
+
+        /* CATÁLOGO */
+
+        .catalogo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .diseno-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            .diseno-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.09);
+            }
+
+        .imagen-diseno {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            display: block;
+            background: #f3f0fa;
+            padding: 5px;
+        }
+
+        .imagen-vacia {
+            width: 100%;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f3f0fa;
+            color: #8b7bb5;
+            font-size: 14px;
+        }
+
+        .diseno-contenido {
+            padding: 17px;
+        }
+
+            .diseno-contenido h3 {
+                margin: 0 0 10px;
+                color: #4527a0;
+            }
+
+            .diseno-contenido p {
+                color: #6b7280;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+        .precio-diseno {
+            color: #4527a0;
+            font-size: 19px;
+            font-weight: bold;
+            margin: 14px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            main {
+                padding: 0 12px;
+                margin-top: 20px;
+            }
+
+            .seccion {
+                padding: 16px;
+            }
+
+            .imagen-diseno,
+            .imagen-vacia {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Arka Desing</h2>
+        <button class="btn-salir" onclick="cerrarSesion()">
+            Cerrar sesión
+        </button>
+    </header>
+
+    <main>
+
+        <section class="bienvenida">
+            <h1 id="saludo">Bienvenido a tu cuenta</h1>
+            <p>Consulta tus pedidos, cotizaciones y descubre nuestros diseños.</p>
+        </section>
+
+        <nav class="navegacion">
+            <button class="activo" onclick="mostrarSeccion('perfilSeccion', this)">
+                Mi perfil
+            </button>
+
+            <button onclick="mostrarSeccion('catalogoSeccion', this)">
+                Catálogo de diseños
+            </button>
+
+            <button onclick="mostrarSeccion('cotizacionesSeccion', this)">
+                Mis cotizaciones
+            </button>
+
+            <button onclick="mostrarSeccion('pedidosSeccion', this)">
+                Mis pedidos
+            </button>
+        </nav>
+
+        <!-- PERFIL -->
+
+        <section class="seccion" id="perfilSeccion">
+            <h2>Mi perfil</h2>
+
+            <div id="perfil" class="perfil-grid">
+                <p class="mensaje">Cargando información...</p>
+            </div>
+        </section>
+
+        <!-- CATÁLOGO -->
+
+        <section class="seccion" id="catalogoSeccion" style="display:none">
+
+            <h2>Catálogo de diseños</h2>
+
+            <p>
+                Explora los diseños disponibles de Arka Desing y consulta sus precios.
+            </p>
+
+            <div id="catalogo">
+                <p class="mensaje">Cargando diseños...</p>
+            </div>
+
+        </section>
+
+        <!-- COTIZACIONES -->
+
+        <section class="seccion" id="cotizacionesSeccion" style="display:none">
+
+            <h2>Mis cotizaciones</h2>
+
+            <div id="cotizaciones" class="lista">
+                <p class="mensaje">Cargando cotizaciones...</p>
+            </div>
+
+        </section>
+
+        <!-- PEDIDOS -->
+
+        <section class="seccion" id="pedidosSeccion" style="display:none">
+
+            <h2>Mis pedidos</h2>
+
+            <div id="pedidos" class="lista">
+                <p class="mensaje">Cargando pedidos...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Arka Desing © 2026 - Mi cuenta de cliente
+    </footer>
+
+    <script>
+
+        const token = sessionStorage.getItem("token");
+        const nombreUsuario = sessionStorage.getItem("nombre");
+        const rol = sessionStorage.getItem("rol");
+
+        if (!token) {
+            window.location.href = "/index.html";
+        }
+
+        if (rol && rol !== "cliente") {
+            window.location.href = "/panel.html";
+        }
+
+        if (nombreUsuario) {
+            document.getElementById("saludo").textContent =
+                "¡Bienvenido, " + nombreUsuario + "!";
+        }
+
+        // CONSULTAR API
+
+        async function consultarAPI(url) {
+
+            const respuesta = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (respuesta.status === 401 || respuesta.status === 403) {
+
+                sessionStorage.clear();
+                window.location.href = "/index.html";
+
+                throw new Error(
+                    "Tu sesión ha expirado o no tienes autorización."
+                );
+            }
+
+            if (!respuesta.ok) {
+                throw new Error("No se pudo obtener la información.");
+            }
+
+            return await respuesta.json();
+        }
+
+        // ESCAPAR TEXTO
+
+        function escapar(valor) {
+
+            return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[caracter]);
+
+        }
+
+        // MOSTRAR DATO DEL PERFIL
+
+        function mostrarDato(etiqueta, valor) {
+
+            return `
+                    <div class="dato">
+                        <strong>${etiqueta}</strong>
+                        <span>${valor ?? "No registrado"}</span>
+                    </div>
+                `;
+
+        }
+
+        // CAMBIAR ENTRE SECCIONES
+
+        function mostrarSeccion(id, boton) {
+
+            const secciones = [
+                "perfilSeccion",
+                "catalogoSeccion",
+                "cotizacionesSeccion",
+                "pedidosSeccion"
+            ];
+
+            secciones.forEach(idSeccion => {
+
+                document.getElementById(idSeccion).style.display =
+                    idSeccion === id ? "block" : "none";
+
+            });
+
+            document.querySelectorAll(".navegacion button").forEach(b => {
+                b.classList.remove("activo");
+            });
+
+            boton.classList.add("activo");
+
+        }
+
+        // CARGAR PERFIL
+
+        async function cargarPerfil() {
+
+            const contenedor = document.getElementById("perfil");
+
+            try {
+
+                const datos = await consultarAPI(
+                    "/api/PortalCliente/mi-perfil"
+                );
+
+                contenedor.innerHTML =
+                    mostrarDato("Nombre", escapar(datos.nombre)) +
+                    mostrarDato("Correo", escapar(datos.correo)) +
+                    mostrarDato("Tipo de cliente", escapar(datos.tipo)) +
+                    mostrarDato("RTN", escapar(datos.rtn)) +
+                    mostrarDato("Teléfono", escapar(datos.telefono)) +
+                    mostrarDato("Dirección", escapar(datos.direccion));
+
+                if (datos.nombre) {
+
+                    document.getElementById("saludo").textContent =
+                        "¡Bienvenido, " + datos.nombre + "!";
+
+                }
+
+            } catch (error) {
+
+                contenedor.innerHTML =
+                    `<p class="error">${escapar(error.message)}</p>`;
+
+            }
+
+        }
+
+        // RESOLVER DIRECCIÓN DE IMAGEN
+
+        function resolverImagen(url) {
+
+            if (!url) return "";
+
+            url = String(url).trim();
+
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                return url;
+            }
+
+            if (url.startsWith("/")) {
+                return url;
+            }
+
+            return "/" + url;
+
+        }
+
+        // CARGAR CATÁLOGO
+
+        async function cargarCatalogo() {
+
+            const contenedor = document.getElementById("catalogo");
+
+            try {
+
+                const respuesta = await consultarAPI(
+                    "/api/CatalogoDisenos"
+                );
+
+                const disenos = Array.isArray(respuesta)
+                    ? respuesta
+                    : respuesta.$values || respuesta.datos || [];
+
+                if (!disenos || disenos.length === 0) {
+
+                    contenedor.innerHTML = `
+                            <p class="mensaje">
+                                Actualmente no hay diseños disponibles en el catálogo.
+                            </p>
+                        `;
+
+                    return;
+                }
+
+                contenedor.innerHTML = `
+                        <div class="catalogo-grid">
+
+                            ${disenos.map(d => {
+
+                    const nombre =
+                        d.nombre ?? d.Nombre ?? "Diseño sin nombre";
+
+                    const descripcion =
+                        d.descripcion ?? d.Descripcion ?? "Sin descripción";
+
+                    const precio =
+                        Number(d.precio ?? d.Precio ?? 0);
+
+                    const unidad =
+                        d.unidadVenta ?? d.UnidadVenta ?? "";
+
+                    const imagen = resolverImagen(
+                        d.imagenUrl ?? d.ImagenUrl
+                    );
+
+                    const categoria =
+                        d.categoria?.nombre ??
+                        d.nombreCategoria ??
+                        d.categoriaNombre ??
+                        d.idCategoriaNavigation?.nombre ??
+                        "";
+
+                    return `
+
+                                    <article class="diseno-card">
+
+                                        ${imagen
+                            ? `
+                                                <img
+                                                    class="imagen-diseno"
+                                                    src="${escapar(imagen)}"
+                                                    alt="${escapar(nombre)}"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                                >
+
+                                                <div class="imagen-vacia" style="display:none">
+                                                    Imagen no disponible
+                                                </div>
+                                            `
+                            : `
+                                                <div class="imagen-vacia">
+                                                    Sin imagen disponible
+                                                </div>
+                                            `
+                        }
+
+                                        <div class="diseno-contenido">
+
+                                            <h3>${escapar(nombre)}</h3>
+
+                                            ${categoria
+                            ? `<span class="estado">${escapar(categoria)}</span>`
+                            : ""
+                        }
+
+                                            <p>${escapar(descripcion)}</p>
+
+                                            <div class="precio-diseno">
+                                                L. ${precio.toFixed(2)}
+                                            </div>
+
+                                            ${unidad
+                            ? `<p><strong>Unidad:</strong> ${escapar(unidad)}</p>`
+                            : ""
+                        }
+
+                                        </div>
+
+                                    </article>
+
+                                `;
+
+                }).join("")}
+
+                        </div>
+                    `;
+
+            } catch (error) {
+
+                contenedor.innerHTML = `
+                        <p class="error">
+                            No se pudo cargar el catálogo: ${escapar(error.message)}
+                        </p>
+                    `;
+
+            }
+
+        }
+
+        // CARGAR COTIZACIONES
+
+        async function cargarCotizaciones() {
+
+            const contenedor = document.getElementById("cotizaciones");
+
+            try {
+
+                const lista = await consultarAPI(
+                    "/api/PortalCliente/cotizaciones"
+                );
+
+                if (!lista || lista.length === 0) {
+
+                    contenedor.innerHTML =
+                        '<p class="mensaje">Todavía no tienes cotizaciones registradas.</p>';
+
+                    return;
+
+                }
+
+                const cotizaciones = await Promise.all(
+                    lista.map(c =>
+                        consultarAPI(
+                            `/api/PortalCliente/cotizaciones/${c.idCotizacion}`
+                        )
+                    )
+                );
+
+                contenedor.innerHTML = cotizaciones.map(c => `
+
+                        <article class="tarjeta">
+
+                            <h3>Cotización #${escapar(c.idCotizacion)}</h3>
+
+                            <p><strong>Fecha:</strong> ${escapar(c.fecha)}</p>
+
+                            <p><strong>Vigencia:</strong> ${escapar(c.vigencia)}</p>
+
+                            <p><strong>Total:</strong>
+                                L. ${Number(c.total || 0).toFixed(2)}
+                            </p>
+
+                            <p><strong>Estado:</strong>
+                                <span class="estado">${escapar(c.estado)}</span>
+                            </p>
+
+                            <p><strong>Descripción:</strong>
+                                ${escapar(c.descripcionTrabajo || "Sin descripción")}
+                            </p>
+
+                            <button class="btn-detalle"
+                                onclick="verDetalle('cot-${c.idCotizacion}')">
+                                Ver detalles
+                            </button>
+
+                            <div class="detalle" id="cot-${c.idCotizacion}">
+
+                                <h4>Productos cotizados</h4>
+
+                                ${c.detalles && c.detalles.length
+                        ? `<ul>${c.detalles.map(d => `
+                                        <li>
+                                            ${escapar(d.producto || d.nombreProducto || "Producto")}
+                                            - Cantidad: ${escapar(d.cantidad)}
+                                            - Subtotal: L. ${Number(d.subtotal || 0).toFixed(2)}
+                                        </li>
+                                    `).join("")}</ul>`
+                        : "<p>No hay detalles disponibles.</p>"
+                    }
+
+                                <p><strong>¿Tiene pedido?</strong>
+                                    ${c.tienePedido ? "Sí" : "No"}
+                                </p>
+
+                                ${c.idPedido
+                        ? `<p><strong>Pedido relacionado:</strong> #${escapar(c.idPedido)}</p>`
+                        : ""
+                    }
+
+                            </div>
+
+                        </article>
+
+                    `).join("");
+
+            } catch (error) {
+
+                contenedor.innerHTML =
+                    `<p class="error">${escapar(error.message)}</p>`;
+
+            }
+
+        }
+
+        // CARGAR PEDIDOS
+
+        async function cargarPedidos() {
+
+            const contenedor = document.getElementById("pedidos");
+
+            try {
+
+                const pedidos = await consultarAPI(
+                    "/api/PortalCliente/pedidos"
+                );
+
+                if (!pedidos || pedidos.length === 0) {
+
+                    contenedor.innerHTML =
+                        '<p class="mensaje">Todavía no tienes pedidos registrados.</p>';
+
+                    return;
+
+                }
+
+                contenedor.innerHTML = pedidos.map(p => `
+
+                        <article class="tarjeta">
+
+                            <h3>Pedido #${escapar(p.idPedido)}</h3>
+
+                            <p><strong>Fecha:</strong> ${escapar(p.fecha)}</p>
+
+                            <p><strong>Entrega estimada:</strong>
+                                ${escapar(p.fechaEntregaEstimada || "No definida")}
+                            </p>
+
+                            <p><strong>Total:</strong>
+                                L. ${Number(p.total || 0).toFixed(2)}
+                            </p>
+
+                            <p><strong>Saldo pendiente:</strong>
+                                L. ${Number(p.saldo || 0).toFixed(2)}
+                            </p>
+
+                            <p><strong>Estado:</strong>
+                                <span class="estado">${escapar(p.estado)}</span>
+                            </p>
+
+                            <button class="btn-detalle"
+                                onclick="verDetalle('ped-${p.idPedido}')">
+                                Ver información completa
+                            </button>
+
+                            <div class="detalle" id="ped-${p.idPedido}">
+
+                                <h4>Productos</h4>
+
+                                ${p.detalles && p.detalles.length
+                        ? `<ul>${p.detalles.map(d => `
+                                        <li>
+                                            ${escapar(d.producto || d.nombreProducto || "Producto")}
+                                            - Cantidad: ${escapar(d.cantidad)}
+                                            - Subtotal: L. ${Number(d.subtotal || 0).toFixed(2)}
+                                        </li>
+                                    `).join("")}</ul>`
+                        : "<p>No hay detalles disponibles.</p>"
+                    }
+
+                                <h4>Pagos realizados</h4>
+
+                                ${p.pagos && p.pagos.length
+                        ? `<ul>${p.pagos.map(pago => `
+                                        <li>
+                                            Fecha: ${escapar(pago.fecha)}
+                                            - Monto: L. ${Number(pago.monto || 0).toFixed(2)}
+                                            - Método: ${escapar(pago.metodo)}
+                                        </li>
+                                    `).join("")}</ul>`
+                        : "<p>No se han registrado pagos.</p>"
+                    }
+
+                                <h4>Entrega</h4>
+
+                                ${p.entrega
+                        ? `
+                                        <p><strong>Tipo:</strong> ${escapar(p.entrega.tipo)}</p>
+                                        <p><strong>Dirección:</strong> ${escapar(p.entrega.direccion || "No definida")}</p>
+                                        <p><strong>Fecha:</strong> ${escapar(p.entrega.fecha || "No definida")}</p>
+                                        <p><strong>Estado:</strong> ${escapar(p.entrega.estado)}</p>
+                                    `
+                        : "<p>La entrega todavía no está registrada.</p>"
+                    }
+
+                                <h4>Historial del pedido</h4>
+
+                                ${p.historial && p.historial.length
+                        ? `<ul>${p.historial.map(h => `
+                                        <li>
+                                            ${escapar(h.fecha)}
+                                            - ${escapar(h.estado)}
+                                            ${h.observacion ? " - " + escapar(h.observacion) : ""}
+                                        </li>
+                                    `).join("")}</ul>`
+                        : "<p>No hay movimientos registrados.</p>"
+                    }
+
+                            </div>
+
+                        </article>
+
+                    `).join("");
+
+            } catch (error) {
+
+                contenedor.innerHTML =
+                    `<p class="error">${escapar(error.message)}</p>`;
+
+            }
+
+        }
+
+        // VER DETALLES
+
+        function verDetalle(id) {
+
+            const elemento = document.getElementById(id);
+
+            if (elemento) {
+                elemento.classList.toggle("visible");
+            }
+
+        }
+
+        // CERRAR SESIÓN
+
+        function cerrarSesion() {
+
+            sessionStorage.clear();
+
+            window.location.href = "/index.html";
+
+        }
+
+        // CARGA DE PANTALLAS
+
+        async function cargarPantallaCliente() {
+
+            if (!token || (rol && rol !== "cliente")) {
+                return;
+            }
+
+            await cargarPerfil();
+
+            await cargarCatalogo();
+
+            await cargarCotizaciones();
+
+            await cargarPedidos();
+
+        }
+
+        cargarPantallaCliente();
+
+    </script>
+
+</body>
+</html>

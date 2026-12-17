@@ -1,0 +1,1011 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Design - Movimientos de inventario</title>
+
+    <link rel="stylesheet" href="/css/estilo.css">
+    <link rel="stylesheet" href="/css/inventario.css">
+
+    <style>
+        .encabezado-pagina {
+            margin-bottom: 25px;
+        }
+
+            .encabezado-pagina h1 {
+                color: #1e2a78;
+                font-size: 28px;
+                margin: 0 0 8px;
+            }
+
+            .encabezado-pagina p {
+                color: #6b7280;
+                margin: 0;
+                font-size: 14px;
+            }
+
+        .tarjeta-movimientos {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 28px rgba(35,55,75,.07);
+        }
+
+        .titulo-seccion {
+            color: #1e2a78;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 18px;
+        }
+
+        .barra-movimientos {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+            .barra-movimientos h2 {
+                color: #1e2a78;
+                font-size: 19px;
+                margin: 0;
+            }
+
+        .pestanas {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 22px;
+            overflow-x: auto;
+        }
+
+            .pestanas button {
+                border: none;
+                background: transparent;
+                color: #6b7280;
+                padding: 13px 18px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                border-bottom: 3px solid transparent;
+            }
+
+                .pestanas button:hover {
+                    color: #4a3aa7;
+                }
+
+                .pestanas button.activa {
+                    color: #4a3aa7;
+                    border-bottom-color: #4a3aa7;
+                }
+
+        .filtros-movimientos {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            gap: 14px;
+            align-items: end;
+            margin-bottom: 20px;
+        }
+
+        .campo-movimiento {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .campo-movimiento label {
+                color: #374151;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            .campo-movimiento input,
+            .campo-movimiento select {
+                width: 100%;
+                min-height: 42px;
+                padding: 10px 12px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                background: #fff;
+                color: #1f2937;
+                font-size: 14px;
+                box-sizing: border-box;
+            }
+
+                .campo-movimiento input:focus,
+                .campo-movimiento select:focus {
+                    outline: none;
+                    border-color: #4a3aa7;
+                    box-shadow: 0 0 0 3px rgba(74,58,167,.12);
+                }
+
+        .formulario-movimiento {
+            background: #faf9ff;
+            border: 1px solid #e5e0fa;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+            .formulario-movimiento h3 {
+                color: #1e2a78;
+                font-size: 17px;
+                margin: 0 0 20px;
+            }
+
+        .campos-formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .ayuda-movimiento {
+            color: #6b7280;
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        .acciones-movimiento {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .tabla-movimientos {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+            .tabla-movimientos th {
+                background: #f3f4f6;
+                color: #374151;
+                font-size: 13px;
+                font-weight: 700;
+                text-align: left;
+                padding: 13px 14px;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .tabla-movimientos td {
+                padding: 13px 14px;
+                border-bottom: 1px solid #e5e7eb;
+                color: #374151;
+                font-size: 13px;
+            }
+
+            .tabla-movimientos tbody tr:hover {
+                background: #fafafa;
+            }
+
+            .tabla-movimientos .numero {
+                text-align: right;
+                white-space: nowrap;
+            }
+
+        .fila-alerta {
+            background: #fff8f0;
+        }
+
+        .etiqueta-si,
+        .etiqueta-alerta,
+        .etiqueta-aviso {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .etiqueta-si {
+            color: #22865c;
+            background: #e8f5ee;
+        }
+
+        .etiqueta-alerta {
+            color: #c34f59;
+            background: #fdecee;
+        }
+
+        .etiqueta-aviso {
+            color: #9a6700;
+            background: #fff4d6;
+        }
+
+        .celda-botones {
+            white-space: nowrap;
+        }
+
+            .celda-botones button {
+                margin: 2px;
+            }
+
+        .resumen-movimiento {
+            padding: 14px 16px;
+            border-radius: 9px;
+            background: #f5f3ff;
+            color: #4a3aa7;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 15px 0 20px;
+        }
+
+        .aviso-error,
+        .aviso-ok {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .aviso-error {
+            color: #a8323d;
+            background: #fdecee;
+            border: 1px solid #f5c7cc;
+        }
+
+        .aviso-ok {
+            color: #176b49;
+            background: #e8f5ee;
+            border: 1px solid #bce4ce;
+        }
+
+        .sin-datos {
+            text-align: center;
+            color: #6b7280;
+            padding: 25px !important;
+        }
+
+        .produccion-controles {
+            display: grid;
+            grid-template-columns: minmax(180px, 220px) auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+            .produccion-controles .campo-movimiento {
+                min-width: 0;
+            }
+
+        @media (max-width: 900px) {
+            .filtros-movimientos {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .barra-movimientos {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filtros-movimientos,
+            .campos-formulario,
+            .produccion-controles {
+                grid-template-columns: 1fr;
+            }
+
+            .tarjeta-movimientos {
+                padding: 16px;
+            }
+
+            .acciones-movimiento {
+                flex-direction: column;
+            }
+
+                .acciones-movimiento button,
+                .produccion-controles button {
+                    width: 100%;
+                }
+
+            .pestanas button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+
+            <div class="encabezado-pagina">
+                <h1>Movimientos de inventario</h1>
+                <p>Controla las entradas y salidas de insumos y administra la producción de pedidos.</p>
+            </div>
+
+            <div id="aviso"></div>
+
+            <div class="pestanas">
+                <button type="button" class="activa" data-pestana="historial">
+                    Historial
+                </button>
+
+                <button type="button" data-pestana="produccion">
+                    Producción de pedidos
+                </button>
+            </div>
+
+            <!-- HISTORIAL DE MOVIMIENTOS -->
+            <div id="historial">
+
+                <section class="tarjeta-movimientos">
+
+                    <div class="barra-movimientos">
+                        <h2>Historial de movimientos</h2>
+
+                        <button id="botonNuevo" class="boton oculto" type="button">
+                            + Registrar movimiento
+                        </button>
+                    </div>
+
+                    <section id="formulario" class="formulario-movimiento oculto">
+                        <h3>Registrar movimiento de inventario</h3>
+
+                        <div class="campos-formulario">
+
+                            <div class="campo-movimiento">
+                                <label for="movInsumo">Insumo</label>
+                                <select id="movInsumo"></select>
+                                <p id="existenciaActual" class="ayuda-movimiento"></p>
+                            </div>
+
+                            <div class="campo-movimiento">
+                                <label for="movTipo">Tipo de movimiento</label>
+                                <select id="movTipo">
+                                    <option value="entrada">
+                                        Entrada (suma a la existencia)
+                                    </option>
+                                    <option value="salida">
+                                        Salida (resta a la existencia)
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="campo-movimiento">
+                                <label for="movCantidad">Cantidad</label>
+                                <input id="movCantidad" type="number" min="0.01" step="0.01"
+                                       placeholder="Ingrese la cantidad">
+                            </div>
+
+                            <div class="campo-movimiento">
+                                <label for="movPedido">Pedido relacionado (opcional)</label>
+                                <input id="movPedido" type="number" min="1"
+                                       placeholder="Número de pedido">
+                            </div>
+
+                            <div class="campo-movimiento" style="grid-column:1 / -1;">
+                                <label for="movMotivo">Motivo</label>
+                                <input id="movMotivo" type="text" maxlength="200"
+                                       placeholder="Compra al proveedor, merma, ajuste...">
+                            </div>
+
+                        </div>
+
+                        <div class="acciones-movimiento">
+                            <button id="botonGuardar" class="boton" type="button">
+                                Guardar movimiento
+                            </button>
+
+                            <button id="botonCancelar" class="boton boton-claro" type="button">
+                                Cancelar
+                            </button>
+                        </div>
+                    </section>
+
+                    <h3 class="titulo-seccion">Filtrar movimientos</h3>
+
+                    <div class="filtros-movimientos">
+
+                        <div class="campo-movimiento">
+                            <label for="filtroInsumo">Insumo</label>
+                            <select id="filtroInsumo">
+                                <option value="">Todos los insumos</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-movimiento">
+                            <label for="filtroTipo">Tipo</label>
+                            <select id="filtroTipo">
+                                <option value="">Entradas y salidas</option>
+                                <option value="entrada">Solo entradas</option>
+                                <option value="salida">Solo salidas</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-movimiento">
+                            <label for="filtroDesde">Desde</label>
+                            <input id="filtroDesde" type="date">
+                        </div>
+
+                        <div class="campo-movimiento">
+                            <label for="filtroHasta">Hasta</label>
+                            <input id="filtroHasta" type="date">
+                        </div>
+
+                    </div>
+
+                    <div class="tabla-contenedor">
+                        <table class="tabla-movimientos">
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Fecha</th>
+                                    <th>Insumo</th>
+                                    <th>Tipo</th>
+                                    <th class="numero">Cantidad</th>
+                                    <th>Pedido</th>
+                                    <th>Usuario</th>
+                                    <th>Motivo</th>
+                                    <th id="columnaAcciones" class="oculto">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="filas">
+                                <tr>
+                                    <td colspan="9" class="sin-datos">
+                                        Cargando movimientos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+            </div>
+
+            <!-- PRODUCCIÓN DE PEDIDOS -->
+            <div id="produccion" class="oculto">
+
+                <section class="tarjeta-movimientos">
+
+                    <h2 class="titulo-seccion">Producción de pedidos</h2>
+
+                    <p class="resumen-movimiento">
+                        Calcula los insumos que necesita un pedido según la receta de cada producto.
+                        Si todos los insumos alcanzan, se descuentan juntos y el pedido pasa a
+                        estado "en produccion".
+                    </p>
+
+                    <div class="produccion-controles">
+
+                        <div class="campo-movimiento">
+                            <label for="idPedido">Número de pedido</label>
+                            <input id="idPedido" type="number" min="1"
+                                   placeholder="Número de pedido">
+                        </div>
+
+                        <button id="botonCalcular" class="boton boton-claro" type="button">
+                            Calcular insumos
+                        </button>
+
+                        <button id="botonIniciar" class="boton oculto" type="button" disabled>
+                            Iniciar producción y descontar
+                        </button>
+
+                    </div>
+
+                    <p id="resumenProduccion" class="resumen-movimiento">
+                        Ingrese el número de un pedido para consultar los insumos necesarios.
+                    </p>
+
+                    <h3 class="titulo-seccion">Insumos requeridos</h3>
+
+                    <div class="tabla-contenedor">
+                        <table class="tabla-movimientos" style="min-width:600px;">
+                            <thead>
+                                <tr>
+                                    <th>Insumo</th>
+                                    <th>Unidad</th>
+                                    <th class="numero">Necesario</th>
+                                    <th class="numero">Disponible</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="filasProduccion">
+                                <tr>
+                                    <td colspan="5" class="sin-datos">
+                                        Todavía no se ha calculado ningún pedido.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </section>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>API.exigirSesion();
+        Menu.dibujar();
+
+        // Administrador y operador registran movimientos e inician producción;
+        // solo el administrador anula.
+        const puedeRegistrar = API.tieneRol("administrador", "operador");
+        const puedeAnular = API.tieneRol("administrador");
+
+        const aviso = document.getElementById("aviso");
+        const formulario = document.getElementById("formulario");
+        const filas = document.getElementById("filas");
+
+        let insumos = [];
+        let calculo = null;
+
+        function mostrarAviso(texto, esError) {
+            aviso.className = esError ? "aviso-error" : "aviso-ok";
+            aviso.textContent = texto;
+        }
+
+        function numero(valor) {
+            return Number(valor).toLocaleString("es-HN", {
+                maximumFractionDigits: 2
+            });
+        }
+
+        function fecha(valor) {
+            return new Date(valor).toLocaleString("es-HN", {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+        }
+
+        // ---------- Pestañas ----------
+
+        document.querySelectorAll(".pestanas button").forEach(b => {
+            b.addEventListener("click", () => {
+
+                document.querySelectorAll(".pestanas button").forEach(x =>
+                    x.classList.toggle("activa", x === b)
+                );
+
+                document.getElementById("historial")
+                    .classList.toggle("oculto", b.dataset.pestana !== "historial");
+
+                document.getElementById("produccion")
+                    .classList.toggle("oculto", b.dataset.pestana !== "produccion");
+
+                document.getElementById("botonNuevo")
+                    .classList.toggle(
+                        "oculto",
+                        !puedeRegistrar || b.dataset.pestana !== "historial"
+                    );
+
+                if (b.dataset.pestana !== "historial") {
+                    cerrarFormulario();
+                }
+            });
+        });
+
+        // ---------- Historial ----------
+
+        async function cargarInsumos() {
+            try {
+                insumos = await API.llamar("/api/Insumo");
+
+                insumos.sort((a, b) =>
+                    a.nombre.localeCompare(b.nombre)
+                );
+
+            } catch (e) {
+                mostrarAviso(e.message, true);
+            }
+
+            const opciones = insumos.map(i =>
+                '<option value="' + i.idInsumo + '">' +
+                API.escapar(i.nombre) +
+                "</option>"
+            ).join("");
+
+            const filtro = document.getElementById("filtroInsumo").value;
+
+            document.getElementById("filtroInsumo").innerHTML =
+                '<option value="">Todos los insumos</option>' + opciones;
+
+            document.getElementById("filtroInsumo").value = filtro;
+
+            document.getElementById("movInsumo").innerHTML =
+                '<option value="">Seleccione un insumo</option>' + opciones;
+        }
+
+        async function cargar() {
+            const parametros = new URLSearchParams();
+
+            const valores = {
+                idInsumo: document.getElementById("filtroInsumo").value,
+                tipo: document.getElementById("filtroTipo").value,
+                desde: document.getElementById("filtroDesde").value,
+                hasta: document.getElementById("filtroHasta").value
+            };
+
+            Object.keys(valores).forEach(k => {
+                if (valores[k]) {
+                    parametros.set(k, valores[k]);
+                }
+            });
+
+            try {
+                const movimientos = await API.llamar(
+                    "/api/MovimientoInventario?" + parametros.toString()
+                );
+
+                filas.innerHTML = "";
+
+                if (movimientos.length === 0) {
+                    filas.innerHTML =
+                        '<tr><td colspan="9" class="sin-datos">' +
+                        'No hay movimientos para mostrar con los filtros seleccionados.' +
+                        '</td></tr>';
+
+                    return;
+                }
+
+                movimientos.forEach(m => {
+                    const fila = document.createElement("tr");
+
+                    fila.innerHTML =
+                        "<td>" + m.idMovimiento + "</td>" +
+                        "<td>" + fecha(m.fecha) + "</td>" +
+                        "<td>" + API.escapar(m.insumo) + "</td>" +
+                        "<td>" +
+                            (m.tipo === "entrada"
+                                ? '<span class="etiqueta-si">Entrada</span>'
+                                : '<span class="etiqueta-alerta">Salida</span>'
+                            ) +
+                        "</td>" +
+                        '<td class="numero">' + numero(m.cantidad) + "</td>" +
+                        "<td>" + (m.idPedido ? "#" + m.idPedido : "-") + "</td>" +
+                        "<td>" + API.escapar(m.usuario) + "</td>" +
+                        "<td>" + API.escapar(m.motivo || "-") + "</td>" +
+                        (puedeAnular
+                            ? '<td class="celda-botones">' +
+                                '<button class="boton boton-peligro" data-accion="anular" type="button">Anular</button>' +
+                              "</td>"
+                            : ""
+                        );
+
+                    fila._movimiento = m;
+                    filas.appendChild(fila);
+                });
+
+            } catch (e) {
+                mostrarAviso(e.message, true);
+            }
+        }
+
+        function mostrarExistencia() {
+            const insumo = insumos.find(i =>
+                i.idInsumo === Number(
+                    document.getElementById("movInsumo").value
+                )
+            );
+
+            document.getElementById("existenciaActual").textContent = insumo
+                ? "Existencia actual: " + numero(insumo.existencia) +
+                  " " + insumo.unidadMedida +
+                  " (mínimo " + numero(insumo.existenciaMinima) + ")"
+                : "";
+        }
+
+        function abrirFormulario() {
+            document.getElementById("movInsumo").value =
+                document.getElementById("filtroInsumo").value;
+
+            document.getElementById("movTipo").value = "entrada";
+            document.getElementById("movCantidad").value = "";
+            document.getElementById("movPedido").value = "";
+            document.getElementById("movMotivo").value = "";
+
+            mostrarExistencia();
+
+            formulario.classList.remove("oculto");
+
+            formulario.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        }
+
+        function cerrarFormulario() {
+            formulario.classList.add("oculto");
+        }
+
+        async function guardar() {
+            const pedido = document.getElementById("movPedido").value;
+
+            const cuerpo = {
+                idInsumo: Number(
+                    document.getElementById("movInsumo").value
+                ),
+                tipo: document.getElementById("movTipo").value,
+                cantidad: Number(
+                    document.getElementById("movCantidad").value
+                ),
+                idPedido: pedido ? Number(pedido) : null,
+                motivo: document.getElementById("movMotivo").value || null
+            };
+
+            if (!cuerpo.idInsumo) {
+                mostrarAviso("Seleccione un insumo.", true);
+                return;
+            }
+
+            if (!Number.isFinite(cuerpo.cantidad) || cuerpo.cantidad <= 0) {
+                mostrarAviso("Ingrese una cantidad válida mayor que cero.", true);
+                return;
+            }
+
+            if (pedido && (!Number.isInteger(cuerpo.idPedido) || cuerpo.idPedido <= 0)) {
+                mostrarAviso("Ingrese un número de pedido válido.", true);
+                return;
+            }
+
+            try {
+                const r = await API.llamar(
+                    "/api/MovimientoInventario",
+                    "POST",
+                    cuerpo
+                );
+
+                mostrarAviso(
+                    "Movimiento registrado. Existencia de " +
+                    r.insumo + ": " + numero(r.existenciaResultante) +
+                    (r.bajoMinimo
+                        ? ". Atención: quedó por debajo del mínimo."
+                        : "."),
+                    false
+                );
+
+                cerrarFormulario();
+
+                await cargarInsumos();
+                await cargar();
+
+            } catch (e) {
+                mostrarAviso(e.message, true);
+            }
+        }
+
+        async function anular(m) {
+            if (!confirm(
+                "¿Seguro que desea anular el movimiento " +
+                m.idMovimiento + "? La existencia de " +
+                m.insumo + " se corregirá."
+            )) {
+                return;
+            }
+
+            try {
+                await API.llamar(
+                    "/api/MovimientoInventario/" + m.idMovimiento,
+                    "DELETE"
+                );
+
+                mostrarAviso(
+                    "Movimiento anulado y existencia corregida.",
+                    false
+                );
+
+                await cargarInsumos();
+                await cargar();
+
+            } catch (e) {
+                mostrarAviso(e.message, true);
+            }
+        }
+
+        filas.addEventListener("click", function (evento) {
+            const boton = evento.target.closest("button");
+
+            if (boton && boton.dataset.accion === "anular") {
+                anular(boton.closest("tr")._movimiento);
+            }
+        });
+
+        // ---------- Producción de pedidos ----------
+
+        function dibujarProduccion(descontado) {
+            const resumen = document.getElementById("resumenProduccion");
+            const tabla = document.getElementById("filasProduccion");
+            const botonIniciar = document.getElementById("botonIniciar");
+
+            const terminado = [
+                "en produccion",
+                "listo",
+                "entregado"
+            ].includes((calculo.estadoActual || "").toLowerCase());
+
+            botonIniciar.disabled =
+                calculo.insumos.length === 0 ||
+                !calculo.existenciaSuficiente ||
+                calculo.yaDescontado ||
+                terminado;
+
+            let texto =
+                "Pedido " + calculo.idPedido +
+                " (estado: " + calculo.estadoActual + "). ";
+
+            if (descontado) {
+                texto += "Insumos descontados y pedido en producción.";
+            } else if (calculo.yaDescontado) {
+                texto += "Sus insumos ya fueron descontados.";
+            } else if (terminado) {
+                texto += "Ya pasó por producción.";
+            } else if (calculo.insumos.length === 0) {
+                texto += "Sus productos no tienen receta.";
+            } else if (!calculo.existenciaSuficiente) {
+                texto += "Hay insumos que no alcanzan.";
+            } else {
+                texto += "Todo alcanza, puede iniciar la producción.";
+            }
+
+            if (calculo.productosSinReceta.length) {
+                texto += " Productos sin receta: " +
+                    calculo.productosSinReceta.join(", ") + ".";
+            }
+
+            resumen.textContent = texto;
+
+            tabla.innerHTML = calculo.insumos.map(r => {
+
+                let estado;
+
+                if (descontado) {
+                    estado = r.bajoMinimo
+                        ? '<span class="etiqueta-aviso">Descontado, quedó bajo el mínimo</span>'
+                        : '<span class="etiqueta-si">Descontado</span>';
+
+                } else {
+                    estado = r.suficiente
+                        ? '<span class="etiqueta-si">Alcanza</span>'
+                        : '<span class="etiqueta-alerta">Faltan ' +
+                            numero(r.faltante) + "</span>";
+                }
+
+                return '<tr class="' +
+                    (r.suficiente ? "" : "fila-alerta") + '">' +
+                    "<td>" + API.escapar(r.insumo) + "</td>" +
+                    "<td>" + API.escapar(r.unidadMedida) + "</td>" +
+                    '<td class="numero">' + numero(r.requerido) + "</td>" +
+                    '<td class="numero">' + numero(r.disponible) + "</td>" +
+                    "<td>" + estado + "</td></tr>";
+
+            }).join("") ||
+                '<tr><td colspan="5" class="sin-datos">' +
+                'No hay insumos que descontar.' +
+                '</td></tr>';
+        }
+
+        async function calcular() {
+            const id = document.getElementById("idPedido").value;
+
+            if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
+                mostrarAviso("Escriba un número de pedido válido.", true);
+                return;
+            }
+
+            try {
+                calculo = await API.llamar(
+                    "/api/Produccion/pedido/" + id + "/requerimientos"
+                );
+
+                dibujarProduccion(false);
+
+            } catch (e) {
+                calculo = null;
+
+                document.getElementById("filasProduccion").innerHTML =
+                    '<tr><td colspan="5" class="sin-datos">' +
+                    'No se pudo calcular la producción.' +
+                    '</td></tr>';
+
+                document.getElementById("resumenProduccion").textContent = "";
+
+                document.getElementById("botonIniciar").disabled = true;
+
+                mostrarAviso(e.message, true);
+            }
+        }
+
+        async function iniciar() {
+            if (!calculo) return;
+
+            if (!confirm(
+                "¿Pasar el pedido " + calculo.idPedido +
+                " a producción y descontar sus insumos?"
+            )) {
+                return;
+            }
+
+            try {
+                calculo = await API.llamar(
+                    "/api/Produccion/pedido/" +
+                    calculo.idPedido + "/iniciar",
+                    "POST",
+                    {}
+                );
+
+                dibujarProduccion(true);
+
+                mostrarAviso(
+                    "Pedido " + calculo.idPedido +
+                    " en producción. Insumos descontados.",
+                    false
+                );
+
+                await cargarInsumos();
+                await cargar();
+
+            } catch (e) {
+                mostrarAviso(e.message, true);
+                await calcular();
+            }
+        }
+
+        // ---------- Eventos ----------
+
+        document.getElementById("botonNuevo")
+            .addEventListener("click", abrirFormulario);
+
+        document.getElementById("botonGuardar")
+            .addEventListener("click", guardar);
+
+        document.getElementById("botonCancelar")
+            .addEventListener("click", cerrarFormulario);
+
+        document.getElementById("movInsumo")
+            .addEventListener("change", mostrarExistencia);
+
+        [
+            "filtroInsumo",
+            "filtroTipo",
+            "filtroDesde",
+            "filtroHasta"
+        ].forEach(id => {
+            document.getElementById(id)
+                .addEventListener("change", cargar);
+        });
+
+        document.getElementById("botonCalcular")
+            .addEventListener("click", calcular);
+
+        document.getElementById("botonIniciar")
+            .addEventListener("click", iniciar);
+
+        if (puedeRegistrar) {
+            document.getElementById("botonNuevo")
+                .classList.remove("oculto");
+
+            document.getElementById("botonIniciar")
+                .classList.remove("oculto");
+        }
+
+        if (puedeAnular) {
+            document.getElementById("columnaAcciones")
+                .classList.remove("oculto");
+        }
+
+        cargarInsumos().then(cargar);</script>
+</body>
+</html>

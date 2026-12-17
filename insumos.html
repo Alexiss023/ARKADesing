@@ -1,0 +1,964 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Insumos</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        .k-alerta-stock {
+            display: none;
+            margin-bottom: 20px;
+            padding: 16px 20px;
+            border: 1px solid #f5c26b;
+            border-left: 5px solid #d97706;
+            border-radius: 12px;
+            background: #fffbeb;
+            color: #78350f;
+        }
+
+            .k-alerta-stock.visible {
+                display: block;
+            }
+
+            .k-alerta-stock h3 {
+                margin: 0 0 8px;
+                font-size: 1rem;
+            }
+
+            .k-alerta-stock ul {
+                margin: 8px 0 0;
+                padding-left: 22px;
+            }
+
+            .k-alerta-stock li {
+                margin: 4px 0;
+            }
+
+        .k-b-stock-bajo {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .k-b-stock-agotado {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .k-b-stock-ok {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .k-filtro-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            color: #475569;
+            font-size: .9rem;
+            white-space: nowrap;
+        }
+
+            .k-filtro-check input {
+                width: 16px;
+                height: 16px;
+                accent-color: #4a3aa7;
+            }
+
+        .k-ayuda {
+            display: block;
+            margin-top: 6px;
+            color: #64748b;
+            font-size: .8rem;
+        }
+
+        .k-stat-icono.rojo {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .k-stat-icono.naranja {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .k-modal-cuerpo .k-campo {
+            margin-bottom: 15px;
+        }
+
+            .k-modal-cuerpo .k-campo label {
+                display: block;
+                margin-bottom: 6px;
+                font-size: .88rem;
+                font-weight: 600;
+                color: #334155;
+            }
+
+        .k-modal-cuerpo .k-control {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .k-form-acciones button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 650px) {
+            .k-herramientas {
+                flex-wrap: wrap;
+            }
+
+            .k-filtro-check {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido">
+
+            <!-- Encabezado -->
+            <section class="k-encabezado">
+                <div>
+                    <div class="k-etiqueta">Inventario / Insumos</div>
+                    <h1>Insumos</h1>
+                    <p>Consultá y administrá los materiales, existencias y niveles mínimos del inventario.</p>
+                </div>
+
+                <button id="botonNuevo" class="k-btn k-btn-primario" type="button" hidden>
+                    + Nuevo insumo
+                </button>
+            </section>
+
+            <!-- Mensajes -->
+            <div id="aviso" class="k-mensaje" role="status"></div>
+
+            <!-- Alerta de existencias bajas -->
+            <section id="alerta" class="k-alerta-stock">
+                <h3>⚠ Insumos por debajo de la existencia mínima</h3>
+                <p>Revisá estos materiales para evitar faltantes en producción.</p>
+                <ul id="listaAlerta"></ul>
+            </section>
+
+            <!-- Estadísticas -->
+            <section class="k-stats">
+
+                <article class="k-stat">
+                    <div class="k-stat-icono">I</div>
+                    <div>
+                        <div class="k-stat-etiqueta">Total de insumos</div>
+                        <div class="k-stat-valor" id="totalInsumos">0</div>
+                    </div>
+                </article>
+
+                <article class="k-stat">
+                    <div class="k-stat-icono naranja">!</div>
+                    <div>
+                        <div class="k-stat-etiqueta">Bajo el mínimo</div>
+                        <div class="k-stat-valor" id="totalBajos">0</div>
+                    </div>
+                </article>
+
+                <article class="k-stat">
+                    <div class="k-stat-icono rojo">0</div>
+                    <div>
+                        <div class="k-stat-etiqueta">Insumos agotados</div>
+                        <div class="k-stat-valor" id="totalAgotados">0</div>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- Tabla principal -->
+            <section class="k-tarjeta">
+
+                <div class="k-tarjeta-cab">
+                    <div>
+                        <h2>Inventario registrado</h2>
+                        <p>Buscá, filtrá y administrá los insumos disponibles.</p>
+                    </div>
+
+                    <button id="botonActualizar" class="k-btn k-btn-claro" type="button">
+                        ↻ Actualizar
+                    </button>
+                </div>
+
+                <!-- Herramientas y filtros -->
+                <div class="k-herramientas">
+
+                    <div class="k-busqueda">
+                        <span>⌕</span>
+                        <input id="buscar"
+                               type="search"
+                               class="k-control"
+                               placeholder="Buscar por nombre o id..."
+                               autocomplete="off">
+                    </div>
+
+                    <select id="filtroProveedor" class="k-control">
+                        <option value="">Todos los proveedores</option>
+                    </select>
+
+                    <label class="k-filtro-check">
+                        <input id="soloBajos" type="checkbox">
+                        Solo bajo el mínimo
+                    </label>
+
+                </div>
+
+                <div class="k-contador" id="contador">
+                    0 insumos
+                </div>
+
+                <!-- Tabla -->
+                <div class="k-tabla-envoltura">
+                    <table class="k-tabla">
+                        <thead>
+                            <tr>
+                                <th>Id</th>
+                                <th>Insumo</th>
+                                <th>Proveedor</th>
+                                <th>Unidad</th>
+                                <th>Existencia</th>
+                                <th>Mínimo</th>
+                                <th>Estado</th>
+                                <th id="colAcciones" hidden>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="filas">
+                            <tr>
+                                <td colspan="8" class="k-vacio">
+                                    Cargando insumos...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal para crear y editar -->
+    <div class="k-modal" id="modal" hidden>
+
+        <section class="k-modal-caja"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="tituloModal">
+
+            <header class="k-modal-cab">
+                <div>
+                    <h2 id="tituloModal">Nuevo insumo</h2>
+                    <p id="subtituloModal">Completá los datos del insumo.</p>
+                </div>
+
+                <button type="button"
+                        class="k-cerrar"
+                        id="botonCerrar"
+                        aria-label="Cerrar">
+                    ×
+                </button>
+            </header>
+
+            <div class="k-modal-cuerpo">
+
+                <form id="formulario">
+
+                    <input id="idInsumo" type="hidden">
+
+                    <div class="k-campo">
+                        <label for="nombre">Nombre del insumo</label>
+                        <input id="nombre"
+                               class="k-control"
+                               type="text"
+                               maxlength="100"
+                               required
+                               placeholder="Ejemplo: Vinil adhesivo">
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="idProveedor">Proveedor</label>
+                        <select id="idProveedor" class="k-control" required>
+                            <option value="">Seleccione un proveedor</option>
+                        </select>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="unidadMedida">Unidad de medida</label>
+                        <input id="unidadMedida"
+                               class="k-control"
+                               type="text"
+                               maxlength="20"
+                               placeholder="Unidad, ml, hojas, metros..."
+                               required>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="existencia">Existencia actual</label>
+                        <input id="existencia"
+                               class="k-control"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               required>
+
+                        <small class="k-ayuda">
+                            Para sumar o restar existencias, utilizá el módulo Movimientos de inventario.
+                        </small>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="existenciaMinima">Existencia mínima</label>
+                        <input id="existenciaMinima"
+                               class="k-control"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="k-form-acciones">
+                        <button type="button"
+                                id="botonCancelar"
+                                class="k-btn k-btn-claro">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                id="botonGuardar"
+                                class="k-btn k-btn-primario">
+                            Guardar
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+
+        // Permisos del sistema.
+        const puedeEditar = API.tieneRol("administrador", "operador");
+        const puedeEliminar = API.tieneRol("administrador");
+
+        const $ = (id) => document.getElementById(id);
+
+        const columnas = puedeEditar ? 8 : 7;
+
+        let insumos = [];
+        let proveedores = [];
+        let temporizador = null;
+
+        // Permite leer propiedades aunque la API las devuelva
+        // con inicial mayúscula o minúscula.
+        function valor(objeto, ...propiedades) {
+            if (!objeto) return undefined;
+
+            for (const propiedad of propiedades) {
+                if (objeto[propiedad] !== undefined && objeto[propiedad] !== null) {
+                    return objeto[propiedad];
+                }
+            }
+
+            return undefined;
+        }
+
+        function numero(valorNumerico) {
+            const n = Number(valorNumerico);
+
+            return Number.isFinite(n)
+                ? n.toLocaleString("es-HN", { maximumFractionDigits: 2 })
+                : "0";
+        }
+
+        // Mensajes de operación.
+        function aviso(texto, tipo = "ok") {
+            const caja = $("aviso");
+
+            clearTimeout(temporizador);
+
+            caja.textContent = texto;
+            caja.className = "k-mensaje visible " + tipo;
+
+            temporizador = setTimeout(() => {
+                caja.classList.remove("visible");
+            }, 5500);
+        }
+
+        function limpiarAviso() {
+            clearTimeout(temporizador);
+            $("aviso").textContent = "";
+            $("aviso").className = "k-mensaje";
+        }
+
+        // Busca el nombre del proveedor.
+        function nombreProveedor(id) {
+            const proveedor = proveedores.find(p =>
+                String(valor(p, "IdProveedor", "idProveedor")) === String(id)
+            );
+
+            return proveedor
+                ? valor(proveedor, "Nombre", "nombre")
+                : "#" + id;
+        }
+
+        // Determina el estado de existencia.
+        function estadoExistencia(insumo) {
+            const existencia = Number(
+                valor(insumo, "Existencia", "existencia")
+            ) || 0;
+
+            const minimo = Number(
+                valor(insumo, "ExistenciaMinima", "existenciaMinima")
+            ) || 0;
+
+            if (existencia <= 0) {
+                return '<span class="k-b-stock-agotado">Agotado</span>';
+            }
+
+            if (existencia < minimo) {
+                return '<span class="k-b-stock-bajo">Bajo el mínimo</span>';
+            }
+
+            return '<span class="k-b-stock-ok">Suficiente</span>';
+        }
+
+        // Estadísticas.
+        function actualizarEstadisticas() {
+            const bajos = insumos.filter(i => {
+                const existencia = Number(
+                    valor(i, "Existencia", "existencia")
+                ) || 0;
+
+                const minimo = Number(
+                    valor(i, "ExistenciaMinima", "existenciaMinima")
+                ) || 0;
+
+                return existencia < minimo;
+            });
+
+            const agotados = insumos.filter(i =>
+                (Number(valor(i, "Existencia", "existencia")) || 0) <= 0
+            );
+
+            $("totalInsumos").textContent = insumos.length;
+            $("totalBajos").textContent = bajos.length;
+            $("totalAgotados").textContent = agotados.length;
+        }
+
+        // Alerta de insumos por debajo del mínimo.
+        function mostrarAlerta() {
+            const bajos = insumos
+                .filter(i => {
+                    const existencia = Number(
+                        valor(i, "Existencia", "existencia")
+                    ) || 0;
+
+                    const minimo = Number(
+                        valor(i, "ExistenciaMinima", "existenciaMinima")
+                    ) || 0;
+
+                    return existencia < minimo;
+                })
+                .sort((a, b) => {
+                    const existenciaA = Number(
+                        valor(a, "Existencia", "existencia")
+                    ) || 0;
+
+                    const minimoA = Number(
+                        valor(a, "ExistenciaMinima", "existenciaMinima")
+                    ) || 0;
+
+                    const existenciaB = Number(
+                        valor(b, "Existencia", "existencia")
+                    ) || 0;
+
+                    const minimoB = Number(
+                        valor(b, "ExistenciaMinima", "existenciaMinima")
+                    ) || 0;
+
+                    return (existenciaA / (minimoA || 1)) -
+                        (existenciaB / (minimoB || 1));
+                });
+
+            $("alerta").classList.toggle("visible", bajos.length > 0);
+
+            $("listaAlerta").innerHTML = bajos.map(i => {
+                const nombre = valor(i, "Nombre", "nombre");
+                const unidad = valor(i, "UnidadMedida", "unidadMedida");
+
+                const existencia = Number(
+                    valor(i, "Existencia", "existencia")
+                ) || 0;
+
+                const minimo = Number(
+                    valor(i, "ExistenciaMinima", "existenciaMinima")
+                ) || 0;
+
+                const proveedor = nombreProveedor(
+                    valor(i, "IdProveedor", "idProveedor")
+                );
+
+                return `
+                    <li>
+                        <strong>${API.escapar(nombre)}</strong>:
+                        hay ${numero(existencia)} ${API.escapar(unidad)}
+                        de un mínimo de ${numero(minimo)}.
+                        Proveedor: ${API.escapar(proveedor)}.
+                    </li>
+                `;
+            }).join("");
+        }
+
+        // Dibuja la tabla y aplica los filtros.
+        function mostrar() {
+            const texto = $("buscar").value.trim().toLowerCase();
+            const proveedorSeleccionado = $("filtroProveedor").value;
+            const soloBajos = $("soloBajos").checked;
+
+            const filtrados = insumos.filter(i => {
+                const id = valor(i, "IdInsumo", "idInsumo");
+                const nombre = String(
+                    valor(i, "Nombre", "nombre") || ""
+                ).toLowerCase();
+
+                const idProveedor = valor(i, "IdProveedor", "idProveedor");
+
+                const existencia = Number(
+                    valor(i, "Existencia", "existencia")
+                ) || 0;
+
+                const minimo = Number(
+                    valor(i, "ExistenciaMinima", "existenciaMinima")
+                ) || 0;
+
+                return (
+                    (!texto ||
+                        String(id).includes(texto) ||
+                        nombre.includes(texto)) &&
+
+                    (!proveedorSeleccionado ||
+                        String(idProveedor) === proveedorSeleccionado) &&
+
+                    (!soloBajos || existencia < minimo)
+                );
+            });
+
+            $("contador").textContent =
+                filtrados.length + " de " + insumos.length + " insumos";
+
+            const cuerpo = $("filas");
+
+            if (filtrados.length === 0) {
+                cuerpo.innerHTML = `
+                    <tr>
+                        <td colspan="${columnas}" class="k-vacio">
+                            No se encontraron insumos.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            cuerpo.innerHTML = filtrados.map(i => {
+                const id = valor(i, "IdInsumo", "idInsumo");
+                const nombre = valor(i, "Nombre", "nombre");
+                const idProveedor = valor(i, "IdProveedor", "idProveedor");
+                const unidad = valor(i, "UnidadMedida", "unidadMedida");
+
+                const existencia = Number(
+                    valor(i, "Existencia", "existencia")
+                ) || 0;
+
+                const minimo = Number(
+                    valor(i, "ExistenciaMinima", "existenciaMinima")
+                ) || 0;
+
+                const inicial = API.escapar(
+                    String(nombre || "?").trim().charAt(0).toUpperCase()
+                );
+
+                const acciones = puedeEditar
+                    ? `
+                        <td>
+                            <div class="k-acciones">
+                                <button
+                                    type="button"
+                                    class="k-accion"
+                                    data-accion="editar"
+                                    data-id="${API.escapar(id)}">
+                                    Editar
+                                </button>
+
+                                ${puedeEliminar ? `
+                                    <button
+                                        type="button"
+                                        class="k-accion peligro"
+                                        data-accion="eliminar"
+                                        data-id="${API.escapar(id)}">
+                                        Eliminar
+                                    </button>
+                                ` : ""}
+                            </div>
+                        </td>
+                    `
+                    : "";
+
+                return `
+                    <tr>
+                        <td>${API.escapar(id)}</td>
+
+                        <td>
+                            <div class="k-persona">
+                                <span class="k-avatar">${inicial}</span>
+                                <span class="k-persona-nombre">
+                                    ${API.escapar(nombre)}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>${API.escapar(nombreProveedor(idProveedor))}</td>
+
+                        <td>${API.escapar(unidad)}</td>
+
+                        <td>${numero(existencia)}</td>
+
+                        <td>${numero(minimo)}</td>
+
+                        <td>${estadoExistencia(i)}</td>
+
+                        ${acciones}
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Carga de proveedores.
+        async function cargarProveedores() {
+            const datos = await API.llamar("/api/Proveedor");
+
+            proveedores = Array.isArray(datos)
+                ? datos
+                : (datos?.items || datos?.Items || []);
+
+            const opciones = proveedores.map(p => {
+                const id = valor(p, "IdProveedor", "idProveedor");
+                const nombre = valor(p, "Nombre", "nombre");
+
+                return `
+                    <option value="${API.escapar(id)}">
+                        ${API.escapar(nombre)}
+                    </option>
+                `;
+            }).join("");
+
+            $("idProveedor").innerHTML =
+                '<option value="">Seleccione un proveedor</option>' + opciones;
+
+            $("filtroProveedor").innerHTML =
+                '<option value="">Todos los proveedores</option>' + opciones;
+        }
+
+        // Carga de insumos.
+        async function cargar() {
+            $("botonActualizar").disabled = true;
+
+            try {
+                const datos = await API.llamar("/api/Insumo");
+
+                insumos = Array.isArray(datos)
+                    ? datos
+                    : (datos?.items || datos?.Items || []);
+
+                insumos.sort((a, b) => {
+                    const nombreA = String(
+                        valor(a, "Nombre", "nombre") || ""
+                    );
+
+                    const nombreB = String(
+                        valor(b, "Nombre", "nombre") || ""
+                    );
+
+                    return nombreA.localeCompare(nombreB);
+                });
+
+                actualizarEstadisticas();
+                mostrarAlerta();
+                mostrar();
+
+            } catch (e) {
+                $("filas").innerHTML = `
+                    <tr>
+                        <td colspan="${columnas}" class="k-vacio">
+                            No fue posible cargar los insumos.
+                        </td>
+                    </tr>
+                `;
+
+                aviso(e.message, "error");
+
+            } finally {
+                $("botonActualizar").disabled = false;
+            }
+        }
+
+        // Abrir modal para crear o editar.
+        function abrirModal(insumo = null) {
+            limpiarAviso();
+            $("formulario").reset();
+
+            $("idInsumo").value = insumo
+                ? valor(insumo, "IdInsumo", "idInsumo")
+                : "";
+
+            $("nombre").value = insumo
+                ? valor(insumo, "Nombre", "nombre")
+                : "";
+
+            $("idProveedor").value = insumo
+                ? valor(insumo, "IdProveedor", "idProveedor")
+                : "";
+
+            $("unidadMedida").value = insumo
+                ? valor(insumo, "UnidadMedida", "unidadMedida")
+                : "";
+
+            $("existencia").value = insumo
+                ? valor(insumo, "Existencia", "existencia")
+                : 0;
+
+            $("existenciaMinima").value = insumo
+                ? valor(insumo, "ExistenciaMinima", "existenciaMinima")
+                : 0;
+
+            $("tituloModal").textContent = insumo
+                ? "Editar insumo"
+                : "Nuevo insumo";
+
+            $("subtituloModal").textContent = insumo
+                ? "Modificá los datos del insumo seleccionado."
+                : "Completá los datos del nuevo insumo.";
+
+            $("modal").hidden = false;
+            $("nombre").focus();
+        }
+
+        function cerrarModal() {
+            $("modal").hidden = true;
+        }
+
+        // Guardar nuevo insumo o actualizar uno existente.
+        async function guardar(evento) {
+            evento.preventDefault();
+            limpiarAviso();
+
+            const id = $("idInsumo").value;
+
+            const cuerpo = {
+                idInsumo: id ? Number(id) : 0,
+                idProveedor: Number($("idProveedor").value),
+                nombre: $("nombre").value.trim(),
+                unidadMedida: $("unidadMedida").value.trim(),
+                existencia: Number($("existencia").value),
+                existenciaMinima: Number($("existenciaMinima").value)
+            };
+
+            if (!cuerpo.nombre) {
+                aviso("Ingrese el nombre del insumo.", "error");
+                return;
+            }
+
+            if (!cuerpo.idProveedor) {
+                aviso("Seleccione un proveedor.", "error");
+                return;
+            }
+
+            if (!cuerpo.unidadMedida) {
+                aviso("Ingrese la unidad de medida.", "error");
+                return;
+            }
+
+            if (
+                !Number.isFinite(cuerpo.existencia) ||
+                cuerpo.existencia < 0 ||
+                !Number.isFinite(cuerpo.existenciaMinima) ||
+                cuerpo.existenciaMinima < 0
+            ) {
+                aviso(
+                    "Las existencias deben ser números iguales o mayores que cero.",
+                    "error"
+                );
+                return;
+            }
+
+            const boton = $("botonGuardar");
+            boton.disabled = true;
+            boton.textContent = "Guardando...";
+
+            try {
+                if (id) {
+                    await API.llamar(
+                        "/api/Insumo/" + id,
+                        "PUT",
+                        cuerpo
+                    );
+
+                    aviso("El insumo se actualizó correctamente.", "ok");
+
+                } else {
+                    await API.llamar(
+                        "/api/Insumo",
+                        "POST",
+                        cuerpo
+                    );
+
+                    aviso("El insumo se creó correctamente.", "ok");
+                }
+
+                cerrarModal();
+                await cargar();
+
+            } catch (e) {
+                aviso(e.message, "error");
+
+            } finally {
+                boton.disabled = false;
+                boton.textContent = "Guardar";
+            }
+        }
+
+        // Eliminar insumo.
+        async function eliminar(id) {
+            const insumo = insumos.find(i =>
+                String(valor(i, "IdInsumo", "idInsumo")) === String(id)
+            );
+
+            if (!insumo) return;
+
+            const nombre = valor(insumo, "Nombre", "nombre");
+
+            if (!confirm("¿Seguro que desea eliminar el insumo " + nombre + "?")) {
+                return;
+            }
+
+            try {
+                await API.llamar("/api/Insumo/" + id, "DELETE");
+
+                aviso("El insumo fue eliminado correctamente.", "ok");
+                await cargar();
+
+            } catch (e) {
+                aviso(e.message, "error");
+            }
+        }
+
+        // Acciones de la tabla.
+        $("filas").addEventListener("click", function (evento) {
+            const boton = evento.target.closest("button[data-accion]");
+
+            if (!boton) return;
+
+            const id = boton.dataset.id;
+
+            if (boton.dataset.accion === "editar" && puedeEditar) {
+                const insumo = insumos.find(i =>
+                    String(valor(i, "IdInsumo", "idInsumo")) === String(id)
+                );
+
+                if (insumo) abrirModal(insumo);
+            }
+
+            if (boton.dataset.accion === "eliminar" && puedeEliminar) {
+                eliminar(id);
+            }
+        });
+
+        // Eventos del formulario y filtros.
+        $("formulario").addEventListener("submit", guardar);
+
+        $("botonNuevo").addEventListener("click", () => abrirModal(null));
+
+        $("botonCerrar").addEventListener("click", cerrarModal);
+
+        $("botonCancelar").addEventListener("click", cerrarModal);
+
+        $("botonActualizar").addEventListener("click", cargar);
+
+        $("buscar").addEventListener("input", mostrar);
+
+        $("filtroProveedor").addEventListener("change", mostrar);
+
+        $("soloBajos").addEventListener("change", mostrar);
+
+        $("modal").addEventListener("click", function (evento) {
+            if (evento.target === $("modal")) {
+                cerrarModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape" && !$("modal").hidden) {
+                cerrarModal();
+            }
+        });
+
+        // Mostrar controles según los permisos.
+        if (puedeEditar) {
+            $("botonNuevo").hidden = false;
+            $("colAcciones").hidden = false;
+        }
+
+        // Inicio.
+        async function iniciar() {
+            try {
+                await cargarProveedores();
+            } catch (e) {
+                aviso(
+                    "No fue posible cargar los proveedores: " + e.message,
+                    "error"
+                );
+            }
+
+            await cargar();
+        }
+
+        iniciar();
+    </script>
+
+</body>
+</html>

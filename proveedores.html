@@ -1,0 +1,941 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Desing - Proveedores</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        :root {
+            --d-primary: #4a3aa7;
+            --d-primary-dark: #1e2a78;
+            --d-gold: #8e44ad;
+            --d-text: #1f2937;
+            --d-muted: #6b7280;
+            --d-border: #e5e7eb;
+            --d-green: #22865c;
+            --d-red: #c34f59;
+            --d-shadow: 0 8px 28px rgba(35,55,75,.07);
+        }
+
+        .proveedores-app, .proveedores-app * {
+            box-sizing: border-box;
+        }
+
+        .proveedores-app {
+            min-width: 0;
+            color: var(--d-text);
+        }
+
+            .proveedores-app [hidden] {
+                display: none !important;
+            }
+
+        .d-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .d-eyebrow {
+            color: var(--d-gold);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+        }
+
+        .d-heading h1 {
+            margin: 0;
+            color: var(--d-primary-dark);
+            font-size: 31px;
+        }
+
+        .d-heading p {
+            margin: 8px 0 0;
+            color: var(--d-muted);
+            font-size: 13px;
+        }
+
+        .d-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            min-height: 40px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 750;
+            transition: .2s;
+        }
+
+            .d-btn:disabled {
+                opacity: .5;
+                cursor: not-allowed;
+            }
+
+        .d-btn-primary {
+            background: var(--d-primary);
+            color: white;
+        }
+
+            .d-btn-primary:hover:not(:disabled) {
+                background: var(--d-primary-dark);
+            }
+
+        .d-btn-light {
+            background: #edf0fb;
+            color: var(--d-primary);
+        }
+
+            .d-btn-light:hover:not(:disabled) {
+                background: #dde2f6;
+            }
+
+        .d-message {
+            display: none;
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+            .d-message.visible {
+                display: block;
+            }
+
+            .d-message.ok {
+                color: #20734e;
+                background: #eaf6ef;
+                border: 1px solid #cdebd8;
+            }
+
+            .d-message.error {
+                color: #a73d48;
+                background: #fff0f1;
+                border: 1px solid #f1d0d3;
+            }
+
+        .d-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .d-stat {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 18px;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 13px;
+            box-shadow: var(--d-shadow);
+        }
+
+        .d-stat-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #edf0fb;
+            color: var(--d-primary);
+            font-size: 18px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .d-stat:nth-child(2) .d-stat-icon {
+            background: #e8f5ed;
+            color: var(--d-green);
+        }
+
+        .d-stat:nth-child(3) .d-stat-icon {
+            background: #fff4e4;
+            color: #a46a28;
+        }
+
+        .d-stat-label {
+            color: var(--d-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .d-stat-value {
+            margin-top: 4px;
+            color: var(--d-primary-dark);
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .d-card {
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--d-border);
+            border-radius: 14px;
+            box-shadow: var(--d-shadow);
+        }
+
+        .d-card-header {
+            padding: 21px 23px;
+            border-bottom: 1px solid var(--d-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .d-card-header h2 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 17px;
+            }
+
+            .d-card-header p {
+                margin: 6px 0 0;
+                color: var(--d-muted);
+                font-size: 12px;
+            }
+
+        .d-tools {
+            display: grid;
+            grid-template-columns: minmax(210px, 1fr);
+            gap: 10px;
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--d-border);
+        }
+
+        .d-control {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            outline: none;
+            color: var(--d-text);
+            background: #fbfcfd;
+            border: 1px solid var(--d-border);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+        }
+
+            .d-control:focus {
+                border-color: var(--d-primary);
+                background: white;
+                box-shadow: 0 0 0 3px rgba(74,58,167,.10);
+            }
+
+        .d-search {
+            position: relative;
+        }
+
+            .d-search span {
+                position: absolute;
+                top: 50%;
+                left: 13px;
+                transform: translateY(-50%);
+                color: var(--d-muted);
+                font-size: 18px;
+            }
+
+            .d-search input {
+                padding-left: 38px;
+            }
+
+        .d-count {
+            padding: 12px 20px 0;
+            color: var(--d-muted);
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .d-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .d-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+            .d-table th {
+                padding: 14px;
+                color: var(--d-muted);
+                background: #f8fafb;
+                border-bottom: 1px solid var(--d-border);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: .8px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .d-table td {
+                padding: 14px;
+                color: #52616d;
+                border-bottom: 1px solid #edf0f2;
+                vertical-align: middle;
+                font-size: 12px;
+            }
+
+            .d-table tbody tr:hover {
+                background: #fafcfd;
+            }
+
+            .d-table tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+        .d-category-label {
+            color: #334155;
+        }
+
+        .d-category-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 750;
+            color: #334155;
+        }
+
+        .d-avatar {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #edf0fb;
+            color: var(--d-primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .d-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+            background: #edf0fb;
+            color: var(--d-primary);
+        }
+
+            .d-badge.empty {
+                background: #f1f3f5;
+                color: #64748b;
+            }
+
+        .d-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .d-action {
+            padding: 7px 9px;
+            border: 1px solid var(--d-border);
+            border-radius: 6px;
+            background: white;
+            color: var(--d-primary);
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+            .d-action:hover {
+                border-color: var(--d-primary);
+                background: #f2f4fb;
+            }
+
+            .d-action.delete {
+                color: var(--d-red);
+            }
+
+            .d-action:disabled {
+                opacity: .45;
+                cursor: not-allowed;
+            }
+
+        .d-empty {
+            padding: 38px !important;
+            color: var(--d-muted) !important;
+            text-align: center;
+        }
+
+        .d-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(20,35,48,.56);
+        }
+
+            .d-modal[hidden] {
+                display: none !important;
+            }
+
+        .d-modal-box {
+            width: min(510px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 22px 70px rgba(0,0,0,.2);
+        }
+
+        .d-modal-header {
+            padding: 22px 24px;
+            border-bottom: 1px solid var(--d-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+            .d-modal-header h2 {
+                margin: 0;
+                color: var(--d-primary-dark);
+                font-size: 19px;
+            }
+
+            .d-modal-header p {
+                margin: 6px 0 0;
+                color: var(--d-muted);
+                font-size: 12px;
+            }
+
+        .d-close {
+            width: 33px;
+            height: 33px;
+            border: 0;
+            border-radius: 8px;
+            background: #f0f3f5;
+            color: #536574;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .d-modal-body {
+            padding: 22px 24px;
+        }
+
+        .d-field {
+            margin-bottom: 17px;
+        }
+
+            .d-field label {
+                display: block;
+                margin-bottom: 7px;
+                color: #455867;
+                font-size: 12px;
+                font-weight: 750;
+            }
+
+            .d-field small {
+                display: block;
+                margin-top: 6px;
+                color: var(--d-muted);
+                font-size: 10px;
+                line-height: 1.5;
+            }
+
+        .d-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            padding-top: 7px;
+        }
+
+        @media(max-width:1100px) {
+            .d-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width:650px) {
+            .d-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+                .d-heading h1 {
+                    font-size: 26px;
+                }
+
+            .d-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .d-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+        <nav id="menu"></nav>
+
+        <main class="contenido proveedores-app">
+
+            <section class="d-heading">
+                <div>
+                    <div class="d-eyebrow">Catálogo / Proveedores</div>
+                    <h1>Proveedores</h1>
+                    <p>Consultá y administrá los proveedores de insumos.</p>
+                </div>
+
+                <button id="botonNuevo" class="d-btn d-btn-primary" type="button" hidden>
+                    + Nuevo proveedor
+                </button>
+            </section>
+
+            <div id="aviso" class="d-message" role="status"></div>
+
+            <section class="d-stats">
+
+                <article class="d-stat">
+                    <div class="d-stat-icon">P</div>
+                    <div>
+                        <div class="d-stat-label">Proveedores</div>
+                        <div class="d-stat-value" id="totalProveedores">0</div>
+                    </div>
+                </article>
+
+                <article class="d-stat">
+                    <div class="d-stat-icon">I</div>
+                    <div>
+                        <div class="d-stat-label">Insumos suministrados</div>
+                        <div class="d-stat-value" id="totalInsumos">0</div>
+                    </div>
+                </article>
+
+                <article class="d-stat">
+                    <div class="d-stat-icon">0</div>
+                    <div>
+                        <div class="d-stat-label">Proveedores sin insumos</div>
+                        <div class="d-stat-value" id="sinInsumos">0</div>
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="d-card">
+
+                <div class="d-card-header">
+                    <div>
+                        <h2>Proveedores registrados</h2>
+                        <p>Buscá y administrá los proveedores.</p>
+                    </div>
+
+                    <button id="botonActualizar" class="d-btn d-btn-light" type="button">
+                        ↻ Actualizar
+                    </button>
+                </div>
+
+                <div class="d-tools">
+                    <div class="d-search">
+                        <span>⌕</span>
+                        <input id="buscar"
+                               type="search"
+                               class="d-control"
+                               placeholder="Buscar por nombre, teléfono, correo o id..."
+                               autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="d-count" id="contador">0 proveedores</div>
+
+                <div class="d-table-wrap">
+                    <table class="d-table">
+                        <thead>
+                            <tr>
+                                <th>Id</th>
+                                <th>Proveedor</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Insumos</th>
+                                <th id="colAcciones" hidden>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="filas">
+                            <tr>
+                                <td colspan="6" class="d-empty">
+                                    Cargando proveedores...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Ventana de registro y edición -->
+    <div class="d-modal proveedores-app" id="modal" hidden>
+        <section class="d-modal-box" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+
+            <header class="d-modal-header">
+                <div>
+                    <h2 id="tituloModal">Nuevo proveedor</h2>
+                    <p id="subtituloModal">Completá los datos del proveedor.</p>
+                </div>
+
+                <button type="button" class="d-close" id="botonCerrar" aria-label="Cerrar">
+                    ×
+                </button>
+            </header>
+
+            <div class="d-modal-body">
+                <form id="formulario">
+
+                    <input id="idProveedor" type="hidden">
+
+                    <div class="d-field">
+                        <label for="nombre">Nombre</label>
+                        <input id="nombre"
+                               class="d-control"
+                               type="text"
+                               maxlength="100"
+                               required
+                               placeholder="Nombre del proveedor">
+                    </div>
+
+                    <div class="d-field">
+                        <label for="telefono">Teléfono</label>
+                        <input id="telefono"
+                               class="d-control"
+                               type="text"
+                               maxlength="20"
+                               placeholder="Ejemplo: 2233-3001">
+                        <small>Solo números, espacios, + o -. Entre 8 y 20 caracteres.</small>
+                    </div>
+
+                    <div class="d-field">
+                        <label for="correo">Correo</label>
+                        <input id="correo"
+                               class="d-control"
+                               type="email"
+                               maxlength="100"
+                               placeholder="ventas@proveedor.hn">
+                    </div>
+
+                    <div class="d-form-actions">
+                        <button type="button" id="botonCancelar" class="d-btn d-btn-light">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="botonGuardar" class="d-btn d-btn-primary">
+                            Guardar
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+        API.exigirSesion();
+        Menu.dibujar();
+
+        // Solo el administrador crea, edita y elimina.
+        const puedeEditar = API.tieneRol("administrador");
+        const columnas = puedeEditar ? 6 : 5;
+
+        const $ = (id) => document.getElementById(id);
+
+        let proveedores = [];
+        let insumos = [];
+        let temporizador = null;
+
+        function aviso(texto, tipo) {
+            const caja = $("aviso");
+
+            clearTimeout(temporizador);
+
+            caja.textContent = texto;
+            caja.className = "d-message visible " + (tipo || "ok");
+
+            temporizador = setTimeout(
+                () => caja.classList.remove("visible"),
+                5500
+            );
+        }
+
+        function cantidadInsumos(id) {
+            return insumos.filter(i => i.idProveedor === id).length;
+        }
+
+        function actualizarEstadisticas() {
+            $("totalProveedores").textContent = proveedores.length;
+            $("totalInsumos").textContent = insumos.length;
+
+            $("sinInsumos").textContent = proveedores.filter(
+                p => cantidadInsumos(p.idProveedor) === 0
+            ).length;
+        }
+
+        function mostrar() {
+            const texto = $("buscar").value.trim().toLowerCase();
+            const filas = $("filas");
+
+            const filtrados = proveedores.filter(p =>
+                [
+                    p.idProveedor,
+                    p.nombre,
+                    p.telefono,
+                    p.correo
+                ].some(v => String(v ?? "").toLowerCase().includes(texto))
+            );
+
+            $("contador").textContent =
+                filtrados.length + " de " + proveedores.length + " proveedores";
+
+            if (filtrados.length === 0) {
+                filas.innerHTML =
+                    '<tr><td colspan="' + columnas +
+                    '" class="d-empty">No se encontraron proveedores.</td></tr>';
+                return;
+            }
+
+            filas.innerHTML = filtrados.map(p => {
+
+                const cantidad = cantidadInsumos(p.idProveedor);
+
+                const inicial = API.escapar(
+                    (p.nombre || "?").trim().charAt(0).toUpperCase()
+                );
+
+                const acciones = puedeEditar
+                    ? '<td><div class="d-actions">' +
+                    '<button type="button" class="d-action" data-accion="editar" data-id="' +
+                    p.idProveedor + '">Editar</button>' +
+
+                    '<button type="button" class="d-action delete" data-accion="eliminar" data-id="' +
+                    p.idProveedor + '"' +
+                    (cantidad > 0 ? ' disabled title="Tiene insumos asociados"' : "") +
+                    '>Eliminar</button>' +
+                    '</div></td>'
+                    : "";
+
+                return '<tr>' +
+                    '<td>' + p.idProveedor + '</td>' +
+
+                    '<td><div class="d-category-name">' +
+                    '<span class="d-avatar">' + inicial + '</span>' +
+                    '<span class="d-category-label">' +
+                    API.escapar(p.nombre) +
+                    '</span></div></td>' +
+
+                    '<td>' + API.escapar(p.telefono) + '</td>' +
+                    '<td>' + API.escapar(p.correo) + '</td>' +
+
+                    '<td><span class="d-badge ' +
+                    (cantidad > 0 ? "" : "empty") +
+                    '">' + cantidad + '</span></td>' +
+
+                    acciones +
+                    '</tr>';
+
+            }).join("");
+        }
+
+        async function cargar() {
+            $("botonActualizar").disabled = true;
+
+            try {
+                const resultado = await Promise.all([
+                    API.llamar("/api/Proveedor"),
+                    API.llamar("/api/Insumo")
+                ]);
+
+                proveedores = resultado[0];
+                insumos = resultado[1];
+
+                actualizarEstadisticas();
+                mostrar();
+
+            } catch (e) {
+                $("filas").innerHTML =
+                    '<tr><td colspan="' + columnas +
+                    '" class="d-empty">No fue posible cargar los proveedores.</td></tr>';
+
+                aviso(e.message, "error");
+
+            } finally {
+                $("botonActualizar").disabled = false;
+            }
+        }
+
+        function abrirModal(proveedor) {
+            $("formulario").reset();
+
+            $("idProveedor").value =
+                proveedor ? proveedor.idProveedor : "";
+
+            $("nombre").value =
+                proveedor ? proveedor.nombre : "";
+
+            $("telefono").value =
+                proveedor ? (proveedor.telefono || "") : "";
+
+            $("correo").value =
+                proveedor ? (proveedor.correo || "") : "";
+
+            $("tituloModal").textContent =
+                proveedor ? "Editar proveedor" : "Nuevo proveedor";
+
+            $("subtituloModal").textContent = proveedor
+                ? "Modificá los datos del proveedor seleccionado."
+                : "Completá los datos del nuevo proveedor.";
+
+            $("modal").hidden = false;
+            $("nombre").focus();
+        }
+
+        function cerrarModal() {
+            $("modal").hidden = true;
+        }
+
+        async function guardar(evento) {
+            evento.preventDefault();
+
+            const id = $("idProveedor").value;
+
+            const cuerpo = {
+                nombre: $("nombre").value.trim(),
+                telefono: $("telefono").value.trim() || null,
+                correo: $("correo").value.trim() || null
+            };
+
+            const boton = $("botonGuardar");
+            boton.disabled = true;
+
+            try {
+                if (id) {
+                    cuerpo.idProveedor = Number(id);
+
+                    await API.llamar(
+                        "/api/Proveedor/" + id,
+                        "PUT",
+                        cuerpo
+                    );
+
+                    aviso("El proveedor se actualizó correctamente.", "ok");
+
+                } else {
+                    await API.llamar(
+                        "/api/Proveedor",
+                        "POST",
+                        cuerpo
+                    );
+
+                    aviso("El proveedor se creó correctamente.", "ok");
+                }
+
+                cerrarModal();
+                await cargar();
+
+            } catch (e) {
+                aviso(e.message, "error");
+
+            } finally {
+                boton.disabled = false;
+            }
+        }
+
+        async function eliminar(id) {
+            if (!confirm("¿Seguro que desea eliminar este proveedor?")) {
+                return;
+            }
+
+            try {
+                await API.llamar(
+                    "/api/Proveedor/" + id,
+                    "DELETE"
+                );
+
+                aviso("El proveedor fue eliminado.", "ok");
+
+                await cargar();
+
+            } catch (e) {
+                aviso(e.message, "error");
+            }
+        }
+
+        $("filas").addEventListener("click", function (evento) {
+
+            const boton = evento.target.closest("button[data-accion]");
+
+            if (!boton || boton.disabled) return;
+
+            const id = Number(boton.dataset.id);
+
+            if (boton.dataset.accion === "editar") {
+                abrirModal(
+                    proveedores.find(p => p.idProveedor === id)
+                );
+            }
+
+            if (boton.dataset.accion === "eliminar") {
+                eliminar(id);
+            }
+        });
+
+        $("formulario").addEventListener("submit", guardar);
+
+        $("botonNuevo").addEventListener("click", () => {
+            abrirModal(null);
+        });
+
+        $("botonCerrar").addEventListener("click", cerrarModal);
+        $("botonCancelar").addEventListener("click", cerrarModal);
+        $("botonActualizar").addEventListener("click", cargar);
+        $("buscar").addEventListener("input", mostrar);
+
+        $("modal").addEventListener("click", function (evento) {
+            if (evento.target === $("modal")) {
+                cerrarModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "Escape" && !$("modal").hidden) {
+                cerrarModal();
+            }
+        });
+
+        if (puedeEditar) {
+            $("botonNuevo").hidden = false;
+            $("colAcciones").hidden = false;
+        }
+
+        cargar();
+    </script>
+</body>
+</html>
