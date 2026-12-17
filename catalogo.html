@@ -1,0 +1,1118 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arka Design - Catálogo</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+
+    <style>
+        .catalogo-contenido {
+            min-width: 0;
+        }
+
+        .catalogo-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+            .catalogo-encabezado h1 {
+                margin: 0;
+                color: var(--k-primario-oscuro);
+                font-size: 30px;
+            }
+
+            .catalogo-encabezado p {
+                margin: 7px 0 0;
+                color: var(--k-suave);
+                font-size: 13px;
+            }
+
+        .catalogo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .catalogo-card {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--k-borde);
+            border-radius: 13px;
+            box-shadow: var(--k-sombra);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+            .catalogo-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 28px rgba(35, 55, 75, .12);
+            }
+
+        .catalogo-imagen {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+            background: #f1f2f7;
+            cursor: pointer;
+        }
+
+        .catalogo-info {
+            padding: 16px;
+        }
+
+            .catalogo-info h3 {
+                margin: 0 0 8px;
+                color: var(--k-primario-oscuro);
+                font-size: 16px;
+                cursor: pointer;
+            }
+
+        .catalogo-descripcion {
+            min-height: 38px;
+            margin: 0 0 12px;
+            color: var(--k-suave);
+            font-size: 12px;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .catalogo-precio {
+            color: var(--k-primario);
+            font-size: 21px;
+            font-weight: 800;
+            margin: 12px 0;
+            cursor: pointer;
+        }
+
+        .catalogo-categoria {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f3e8fb;
+            color: var(--k-acento);
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+        .catalogo-acciones {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+            .catalogo-acciones button {
+                flex: 1;
+            }
+
+        .catalogo-vacio {
+            grid-column: 1 / -1;
+            padding: 40px 15px;
+            color: var(--k-suave);
+            text-align: center;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        .catalogo-formulario {
+            width: min(550px, 100%);
+        }
+
+            .catalogo-formulario textarea {
+                min-height: 90px;
+                resize: vertical;
+            }
+
+            .catalogo-formulario .k-control {
+                margin-bottom: 0;
+            }
+
+        .catalogo-preview {
+            display: block;
+            max-width: 100%;
+            max-height: 220px;
+            margin-top: 12px;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+
+        /* VENTANA DE DETALLES DEL PRODUCTO */
+        .detalle-producto-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: rgba(15, 18, 35, .72);
+        }
+
+            .detalle-producto-modal[hidden] {
+                display: none;
+            }
+
+        .detalle-producto-caja {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            width: min(900px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+        }
+
+        .detalle-producto-imagen-contenedor {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 350px;
+            padding: 20px;
+            background: #f5f3fa;
+        }
+
+        .detalle-producto-imagen {
+            display: block;
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .detalle-producto-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px 30px;
+        }
+
+            .detalle-producto-info h2 {
+                margin: 0 0 18px;
+                color: var(--k-primario-oscuro);
+                font-size: 27px;
+            }
+
+        .detalle-producto-precio {
+            margin: 0 0 24px;
+            color: var(--k-primario);
+            font-size: 30px;
+            font-weight: 850;
+        }
+
+            .detalle-producto-precio small {
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+        .detalle-producto-etiqueta {
+            margin: 0 0 8px;
+            color: var(--k-primario-oscuro);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .detalle-producto-descripcion {
+            margin: 0 0 22px;
+            color: #626779;
+            font-size: 15px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .detalle-producto-categoria {
+            align-self: flex-start;
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 20px;
+            background: #f3e8fb;
+            color: var(--k-acento);
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .detalle-producto-cerrar {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            z-index: 2;
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 50%;
+            background: #fff;
+            color: #333;
+            font-size: 25px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,.12);
+        }
+
+            .detalle-producto-cerrar:hover {
+                background: #eee9f8;
+            }
+
+        @media (max-width: 650px) {
+            .catalogo-encabezado {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+                .catalogo-encabezado h1 {
+                    font-size: 25px;
+                }
+
+            .catalogo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detalle-producto-modal {
+                padding: 10px;
+            }
+
+            .detalle-producto-caja {
+                grid-template-columns: 1fr;
+                max-height: 94vh;
+            }
+
+            .detalle-producto-imagen-contenedor {
+                min-height: 230px;
+                max-height: 300px;
+            }
+
+            .detalle-producto-imagen {
+                max-height: 260px;
+            }
+
+            .detalle-producto-info {
+                padding: 25px 22px;
+            }
+
+                .detalle-producto-info h2 {
+                    font-size: 23px;
+                }
+
+            .detalle-producto-precio {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="encabezado"></header>
+
+    <div class="contenedor">
+
+        <nav id="menu"></nav>
+
+        <main class="contenido catalogo-contenido">
+
+            <div class="catalogo-encabezado">
+                <div>
+                    <div class="k-etiqueta">ARKA DESIGN</div>
+                    <h1>Catálogo de diseños</h1>
+                    <p>Consulta y administra los diseños disponibles.</p>
+                </div>
+
+                <button class="k-btn k-btn-primario"
+                        type="button"
+                        id="btnAgregar"
+                        onclick="nuevoDiseno()"
+                        hidden>
+                    + Agregar diseño
+                </button>
+            </div>
+
+            <div id="mensajeCatalogo" class="k-mensaje"></div>
+
+            <section class="k-tarjeta">
+
+                <div class="k-tarjeta-cab">
+                    <div>
+                        <h2>Diseños disponibles</h2>
+                        <p>Explora los diseños registrados en el catálogo.</p>
+                    </div>
+                </div>
+
+                <div class="k-herramientas">
+
+                    <div class="k-busqueda">
+                        <span>⌕</span>
+                        <input class="k-control"
+                               type="search"
+                               id="buscarDiseno"
+                               placeholder="Buscar diseño...">
+                    </div>
+
+                    <select class="k-control" id="filtroCategoria">
+                        <option value="">Todas las categorías</option>
+                    </select>
+
+                </div>
+
+                <div class="k-contador" id="contadorDisenos"></div>
+
+                <div class="catalogo-grid" id="contenedorDisenos"></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL PARA AGREGAR Y EDITAR -->
+    <div class="k-modal" id="modalDiseno" hidden>
+
+        <div class="k-modal-caja catalogo-formulario">
+
+            <div class="k-modal-cab">
+                <div>
+                    <h2 id="tituloFormulario">Agregar diseño</h2>
+                    <p>Complete la información del diseño.</p>
+                </div>
+
+                <button class="k-cerrar"
+                        type="button"
+                        onclick="cancelarEdicion()">
+                    ×
+                </button>
+            </div>
+
+            <div class="k-modal-cuerpo">
+
+                <form id="formDiseno">
+
+                    <div class="k-campo">
+                        <label for="nombreDiseno">Nombre del diseño *</label>
+                        <input class="k-control"
+                               type="text"
+                               id="nombreDiseno"
+                               maxlength="100"
+                               required>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="descripcionDiseno">Descripción</label>
+                        <textarea class="k-control"
+                                  id="descripcionDiseno"
+                                  maxlength="255"
+                                  placeholder="Escriba una descripción del diseño..."></textarea>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="precioDiseno">Precio (L.) *</label>
+                        <input class="k-control"
+                               type="number"
+                               id="precioDiseno"
+                               min="0.01"
+                               max="999999.99"
+                               step="0.01"
+                               placeholder="Ej. 250.00"
+                               required>
+                        <small>Ingrese el precio del producto.</small>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="unidadVentaDiseno">
+                            Unidad de venta (opcional)
+                        </label>
+
+                        <select class="k-control"
+                                id="unidadVentaDiseno">
+
+                            <option value="">Sin unidad</option>
+                            <option value="Por unidad">Por unidad (C/U)</option>
+                            <option value="Por docena">Por docena</option>
+                            <option value="Por par">Por par</option>
+                            <option value="Por paquete">Por paquete</option>
+                            <option value="Por metro">Por metro</option>
+                            <option value="Por pieza">Por pieza</option>
+                            <option value="Otro">Otro</option>
+
+                        </select>
+
+                        <small>
+                            Puede dejar este campo vacío si solamente desea mostrar el precio.
+                        </small>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="categoriaDiseno">Categoría *</label>
+                        <select class="k-control"
+                                id="categoriaDiseno"
+                                required>
+                            <option value="">Seleccione una categoría</option>
+                        </select>
+                    </div>
+
+                    <div class="k-campo">
+                        <label for="imagenDiseno">Imagen del diseño</label>
+                        <input class="k-control"
+                               type="file"
+                               id="imagenDiseno"
+                               accept=".jpg,.jpeg,.png,.webp">
+
+                        <small>
+                            Formatos permitidos: JPG, JPEG, PNG y WEBP.
+                            Tamaño máximo: 5 MB.
+                        </small>
+
+                        <img id="previsualizacion"
+                             class="catalogo-preview"
+                             alt="Vista previa"
+                             hidden>
+                    </div>
+
+                    <div class="k-form-acciones">
+                        <button class="k-btn k-btn-claro"
+                                type="button"
+                                onclick="cancelarEdicion()">
+                            Cancelar
+                        </button>
+
+                        <button class="k-btn k-btn-primario"
+                                type="submit"
+                                id="btnGuardar">
+                            Guardar diseño
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA VER EL PRODUCTO AMPLIADO -->
+    <div class="detalle-producto-modal"
+         id="modalDetalleProducto"
+         hidden
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="detalleNombre">
+
+        <div class="detalle-producto-caja">
+
+            <button type="button"
+                    class="detalle-producto-cerrar"
+                    onclick="cerrarDetalleProducto()"
+                    aria-label="Cerrar">
+                ×
+            </button>
+
+            <div class="detalle-producto-imagen-contenedor">
+                <img id="detalleImagen"
+                     class="detalle-producto-imagen"
+                     alt="Imagen ampliada del producto">
+            </div>
+
+            <div class="detalle-producto-info">
+
+                <h2 id="detalleNombre"></h2>
+
+                <p class="detalle-producto-precio"
+                   id="detallePrecio"></p>
+
+                <p class="detalle-producto-etiqueta">Descripción</p>
+
+                <p class="detalle-producto-descripcion"
+                   id="detalleDescripcion"></p>
+
+                <p class="detalle-producto-etiqueta">Categoría</p>
+
+                <span class="detalle-producto-categoria"
+                      id="detalleCategoria"></span>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/menu.js"></script>
+
+    <script>
+                API.exigirSesion();
+                Menu.dibujar();
+
+                let disenos = [];
+                let categorias = [];
+                let idDisenoEditar = null;
+
+                const puedeAdministrar = API.tieneRol(
+                    "administrador",
+                    "disenador",
+                    "diseñador"
+                );
+
+                const formulario = document.getElementById("formDiseno");
+                const archivo = document.getElementById("imagenDiseno");
+                const vistaPrevia = document.getElementById("previsualizacion");
+                const modal = document.getElementById("modalDiseno");
+                const modalDetalle = document.getElementById("modalDetalleProducto");
+
+                document.getElementById("btnAgregar").hidden = !puedeAdministrar;
+
+                function mostrarMensaje(mensaje, tipo = "info") {
+                    const elemento = document.getElementById("mensajeCatalogo");
+
+                    elemento.textContent = mensaje;
+                    elemento.className = "k-mensaje visible " + tipo;
+                }
+
+                // Obtener precio del diseño.
+                function obtenerPrecio(d) {
+                    return Number(d.precio ?? d.Precio ?? 0);
+                }
+
+                // Formatear precio en lempiras.
+                function formatearPrecio(precio) {
+                    return "L. " + precio.toLocaleString("es-HN", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                }
+
+                // Obtener unidad de venta.
+                function obtenerUnidad(d) {
+                    return d.unidadVenta ?? d.UnidadVenta ?? "";
+                }
+
+                // Mostrar precio junto con la unidad seleccionada.
+                function formatearPrecioConUnidad(d) {
+                    const precio = formatearPrecio(obtenerPrecio(d));
+                    const unidad = obtenerUnidad(d);
+
+                    // Si no seleccionaron unidad, mostrar solamente el precio.
+                    if (!unidad || !unidad.trim()) {
+                        return precio;
+                    }
+
+                    // Mostrar C/U cuando se selecciona Por unidad.
+                    if (unidad === "Por unidad") {
+                        return precio + " / C/U";
+                    }
+
+                    // Mostrar las demás unidades seleccionadas.
+                    return precio + " / " + unidad;
+                }
+
+                // CARGAR CATEGORÍAS
+                async function cargarCategorias() {
+                    try {
+                        categorias = await API.llamar("/api/Categoria");
+
+                        const filtro = document.getElementById("filtroCategoria");
+                        const select = document.getElementById("categoriaDiseno");
+
+                        filtro.innerHTML =
+                            '<option value="">Todas las categorías</option>';
+
+                        select.innerHTML =
+                            '<option value="">Seleccione una categoría</option>';
+
+                        categorias.forEach(c => {
+                            const id = c.idCategoria ?? c.IdCategoria;
+                            const nombre = c.nombre ?? c.Nombre;
+
+                            filtro.add(new Option(nombre, id));
+                            select.add(new Option(nombre, id));
+                        });
+
+                    } catch (error) {
+                        mostrarMensaje(
+                            "No se pudieron cargar las categorías: " + error.message,
+                            "error"
+                        );
+                    }
+                }
+
+                // CARGAR DISEÑOS
+                async function cargarDisenos() {
+                    try {
+                        disenos = await API.llamar("/api/CatalogoDisenos");
+                        mostrarDisenos();
+
+                    } catch (error) {
+                        mostrarMensaje(
+                            "No se pudieron cargar los diseños: " + error.message,
+                            "error"
+                        );
+                    }
+                }
+
+                // MOSTRAR DISEÑOS EN EL CATÁLOGO
+                function mostrarDisenos() {
+                    const contenedor = document.getElementById("contenedorDisenos");
+
+                    const busqueda = document.getElementById("buscarDiseno")
+                        .value.toLowerCase().trim();
+
+                    const categoriaSeleccionada =
+                        document.getElementById("filtroCategoria").value;
+
+                    contenedor.innerHTML = "";
+
+                    const filtrados = disenos.filter(d => {
+                        const nombre = (d.nombre ?? d.Nombre ?? "").toLowerCase();
+                        const descripcion = (d.descripcion ?? d.Descripcion ?? "").toLowerCase();
+
+                        const coincideTexto =
+                            nombre.includes(busqueda) ||
+                            descripcion.includes(busqueda);
+
+                        const coincideCategoria =
+                            !categoriaSeleccionada ||
+                            String(d.idCategoria ?? d.IdCategoria) ===
+                            String(categoriaSeleccionada);
+
+                        return (d.activo ?? d.Activo) !== false &&
+                            coincideTexto &&
+                            coincideCategoria;
+                    });
+
+                    document.getElementById("contadorDisenos").textContent =
+                        filtrados.length + " diseño(s) encontrado(s)";
+
+                    if (filtrados.length === 0) {
+                        contenedor.innerHTML =
+                            '<div class="catalogo-vacio">No se encontraron diseños.</div>';
+                        return;
+                    }
+
+                    filtrados.forEach(d => {
+                        const id = d.idDisenoCatalogo ?? d.IdDisenoCatalogo;
+                        const nombre = d.nombre ?? d.Nombre ?? "Sin nombre";
+                        const descripcion = d.descripcion ?? d.Descripcion ?? "";
+                        const categoriaNombre = d.categoria ?? d.Categoria ?? "Sin categoría";
+                        const imagenUrl = d.archivoUrl ?? d.ArchivoUrl ?? "";
+
+                        const tarjeta = document.createElement("article");
+                        tarjeta.className = "catalogo-card";
+
+                        const imagen = document.createElement("img");
+                        imagen.className = "catalogo-imagen";
+                        imagen.src = imagenUrl;
+                        imagen.alt = nombre;
+                        imagen.title = "Tocar para ampliar";
+
+                        imagen.onerror = function () {
+                            this.style.display = "none";
+                        };
+
+                        imagen.addEventListener("click", () => abrirDetalleProducto(d));
+
+                        const informacion = document.createElement("div");
+                        informacion.className = "catalogo-info";
+
+                        const titulo = document.createElement("h3");
+                        titulo.textContent = nombre;
+                        titulo.addEventListener("click", () => abrirDetalleProducto(d));
+
+                        const descripcionElemento = document.createElement("p");
+                        descripcionElemento.className = "catalogo-descripcion";
+                        descripcionElemento.textContent =
+                            descripcion || "Sin descripción disponible.";
+
+                        descripcionElemento.addEventListener(
+                            "click",
+                            () => abrirDetalleProducto(d)
+                        );
+
+                        const precio = document.createElement("p");
+                        precio.className = "catalogo-precio";
+
+                        // Aquí se muestra el precio con la unidad correspondiente.
+                        precio.textContent = formatearPrecioConUnidad(d);
+
+                        precio.title = "Tocar para ver detalles";
+                        precio.addEventListener("click", () => abrirDetalleProducto(d));
+
+                        const categoria = document.createElement("span");
+                        categoria.className = "catalogo-categoria";
+                        categoria.textContent = categoriaNombre;
+
+                        informacion.append(
+                            titulo,
+                            descripcionElemento,
+                            precio,
+                            categoria
+                        );
+
+                        if (puedeAdministrar) {
+                            const acciones = document.createElement("div");
+                            acciones.className = "catalogo-acciones";
+
+                            const editar = document.createElement("button");
+                            editar.type = "button";
+                            editar.className = "k-accion";
+                            editar.textContent = "Editar";
+                            editar.onclick = () => editarDiseno(id);
+
+                            const eliminar = document.createElement("button");
+                            eliminar.type = "button";
+                            eliminar.className = "k-accion peligro";
+                            eliminar.textContent = "Eliminar";
+                            eliminar.onclick = () => eliminarDiseno(id);
+
+                            acciones.append(editar, eliminar);
+                            informacion.appendChild(acciones);
+                        }
+
+                        tarjeta.append(imagen, informacion);
+                        contenedor.appendChild(tarjeta);
+                    });
+                }
+
+                // ABRIR LA VISTA AMPLIADA DEL PRODUCTO
+                function abrirDetalleProducto(d) {
+                    const nombre = d.nombre ?? d.Nombre ?? "Sin nombre";
+                    const descripcion = d.descripcion ?? d.Descripcion ?? "";
+                    const categoria = d.categoria ?? d.Categoria ?? "Sin categoría";
+                    const imagenUrl = d.archivoUrl ?? d.ArchivoUrl ?? "";
+
+                    document.getElementById("detalleImagen").src = imagenUrl;
+                    document.getElementById("detalleImagen").alt = nombre;
+
+                    document.getElementById("detalleNombre").textContent = nombre;
+
+                    // También muestra la unidad en el detalle.
+                    document.getElementById("detallePrecio").textContent =
+                        formatearPrecioConUnidad(d);
+
+                    document.getElementById("detalleDescripcion").textContent =
+                        descripcion ||
+                        "No hay una descripción disponible para este producto.";
+
+                    document.getElementById("detalleCategoria").textContent = categoria;
+
+                    modalDetalle.hidden = false;
+                    document.body.style.overflow = "hidden";
+                }
+
+                // CERRAR LA VISTA AMPLIADA
+                function cerrarDetalleProducto() {
+                    modalDetalle.hidden = true;
+                    document.body.style.overflow = "";
+                }
+
+                modalDetalle.addEventListener("click", function (e) {
+                    if (e.target === modalDetalle) {
+                        cerrarDetalleProducto();
+                    }
+                });
+
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape" && !modalDetalle.hidden) {
+                        cerrarDetalleProducto();
+                    }
+                });
+
+                // NUEVO DISEÑO
+                function nuevoDiseno() {
+                    idDisenoEditar = null;
+                    formulario.reset();
+
+                    vistaPrevia.hidden = true;
+                    vistaPrevia.removeAttribute("src");
+
+                    document.getElementById("tituloFormulario").textContent =
+                        "Agregar diseño";
+
+                    document.getElementById("btnGuardar").textContent =
+                        "Guardar diseño";
+
+                    modal.hidden = false;
+                }
+
+                // EDITAR DISEÑO
+                async function editarDiseno(id) {
+                    try {
+                        const d = await API.llamar("/api/CatalogoDisenos/" + id);
+
+                        idDisenoEditar = id;
+
+                        document.getElementById("nombreDiseno").value =
+                            d.nombre ?? d.Nombre ?? "";
+
+                        document.getElementById("descripcionDiseno").value =
+                            d.descripcion ?? d.Descripcion ?? "";
+
+                        document.getElementById("precioDiseno").value =
+                            d.precio ?? d.Precio ?? "";
+
+                        // Cargar la unidad de venta guardada.
+                        document.getElementById("unidadVentaDiseno").value =
+                            d.unidadVenta ?? d.UnidadVenta ?? "";
+
+                        document.getElementById("categoriaDiseno").value =
+                            d.idCategoria ?? d.IdCategoria;
+
+                        archivo.value = "";
+
+                        document.getElementById("tituloFormulario").textContent =
+                            "Editar diseño";
+
+                        document.getElementById("btnGuardar").textContent =
+                            "Actualizar diseño";
+
+                        const archivoUrl = d.archivoUrl ?? d.ArchivoUrl;
+
+                        if (archivoUrl) {
+                            vistaPrevia.src = archivoUrl;
+                            vistaPrevia.hidden = false;
+                        } else {
+                            vistaPrevia.hidden = true;
+                        }
+
+                        modal.hidden = false;
+
+                    } catch (error) {
+                        mostrarMensaje(
+                            "No se pudo cargar el diseño: " + error.message,
+                            "error"
+                        );
+                    }
+                }
+
+                // CANCELAR EDICIÓN
+                function cancelarEdicion() {
+                    idDisenoEditar = null;
+                    formulario.reset();
+
+                    vistaPrevia.hidden = true;
+                    vistaPrevia.removeAttribute("src");
+
+                    modal.hidden = true;
+                }
+
+                // PREVISUALIZACIÓN DE IMAGEN
+                archivo.addEventListener("change", function () {
+                    const imagen = this.files[0];
+
+                    if (!imagen) {
+                        vistaPrevia.hidden = true;
+                        return;
+                    }
+
+                    const formatos = [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp"
+                    ];
+
+                    if (!formatos.includes(imagen.type)) {
+                        mostrarMensaje(
+                            "Seleccione una imagen JPG, PNG o WEBP.",
+                            "error"
+                        );
+
+                        this.value = "";
+                        vistaPrevia.hidden = true;
+                        return;
+                    }
+
+                    if (imagen.size > 5 * 1024 * 1024) {
+                        mostrarMensaje(
+                            "La imagen no puede superar los 5 MB.",
+                            "error"
+                        );
+
+                        this.value = "";
+                        vistaPrevia.hidden = true;
+                        return;
+                    }
+
+                    vistaPrevia.src = URL.createObjectURL(imagen);
+                    vistaPrevia.hidden = false;
+                });
+
+                // GUARDAR O ACTUALIZAR DISEÑO
+                formulario.addEventListener("submit", async function (e) {
+                    e.preventDefault();
+
+                    const nombre =
+                        document.getElementById("nombreDiseno").value.trim();
+
+                    const descripcion =
+                        document.getElementById("descripcionDiseno").value.trim();
+
+                    const precio =
+                        document.getElementById("precioDiseno").value;
+
+                    const unidadVenta =
+                        document.getElementById("unidadVentaDiseno").value;
+
+                    const idCategoria =
+                        document.getElementById("categoriaDiseno").value;
+
+                    const imagen = archivo.files[0];
+
+                    if (!nombre || !idCategoria || !precio) {
+                        mostrarMensaje(
+                            "Complete los campos obligatorios.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    const precioNumerico = Number(precio);
+
+                    if (
+                        !Number.isFinite(precioNumerico) ||
+                        precioNumerico < 0.01 ||
+                        precioNumerico > 999999.99
+                    ) {
+                        mostrarMensaje(
+                            "Ingrese un precio válido entre L. 0.01 y L. 999,999.99.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    if (!idDisenoEditar && !imagen) {
+                        mostrarMensaje(
+                            "Debe seleccionar una imagen para el nuevo diseño.",
+                            "error"
+                        );
+                        return;
+                    }
+
+                    const datos = new FormData();
+
+                    datos.append("Nombre", nombre);
+                    datos.append("Descripcion", descripcion);
+                    datos.append("Precio", precioNumerico.toFixed(2));
+                    datos.append("IdCategoria", idCategoria);
+
+                    // Enviar la unidad de venta.
+                    // Si está vacía, el controlador la convertirá en NULL.
+                    datos.append("UnidadVenta", unidadVenta);
+
+                    if (imagen) {
+                        datos.append("Archivo", imagen);
+                    }
+
+                    const esEdicion = idDisenoEditar !== null;
+                    const idActual = idDisenoEditar;
+
+                    const boton = document.getElementById("btnGuardar");
+                    boton.disabled = true;
+
+                    try {
+                        const url = esEdicion
+                            ? "/api/CatalogoDisenos/" + idActual
+                            : "/api/CatalogoDisenos";
+
+                        const metodo = esEdicion ? "PUT" : "POST";
+
+                        const respuesta = await fetch(url, {
+                            method: metodo,
+                            headers: {
+                                "Authorization": "Bearer " + API.token()
+                            },
+                            body: datos
+                        });
+
+                        const texto = await respuesta.text();
+                        let resultado = null;
+
+                        try {
+                            resultado = texto ? JSON.parse(texto) : null;
+                        } catch {
+                            resultado = texto;
+                        }
+
+                        if (respuesta.status === 401) {
+                            API.cerrarSesion();
+
+                            throw new Error(
+                                "Su sesión venció. Inicie sesión nuevamente."
+                            );
+                        }
+
+                        if (respuesta.status === 403) {
+                            throw new Error(
+                                "No tiene permiso para realizar esta operación."
+                            );
+                        }
+
+                        if (!respuesta.ok) {
+                            throw new Error(
+                                API.mensajeDeError(resultado, respuesta.status)
+                            );
+                        }
+
+                        cancelarEdicion();
+
+                        mostrarMensaje(
+                            esEdicion
+                                ? "Diseño actualizado correctamente."
+                                : "Diseño agregado correctamente.",
+                            "ok"
+                        );
+
+                        await cargarDisenos();
+
+                    } catch (error) {
+                        mostrarMensaje(
+                            "No se pudo guardar: " + error.message,
+                            "error"
+                        );
+                    } finally {
+                        boton.disabled = false;
+                    }
+                });
+
+                // ELIMINAR DISEÑO
+                async function eliminarDiseno(id) {
+                    if (!confirm("¿Está seguro de que desea eliminar este diseño?")) {
+                        return;
+                    }
+
+                    try {
+                        await API.llamar(
+                            "/api/CatalogoDisenos/" + id,
+                            "DELETE"
+                        );
+
+                        mostrarMensaje(
+                            "Diseño eliminado correctamente.",
+                            "ok"
+                        );
+
+                        await cargarDisenos();
+
+                    } catch (error) {
+                        mostrarMensaje(
+                            "No se pudo eliminar: " + error.message,
+                            "error"
+                        );
+                    }
+                }
+
+                // BÚSQUEDA Y FILTRO
+                document.getElementById("buscarDiseno")
+                    .addEventListener("input", mostrarDisenos);
+
+                document.getElementById("filtroCategoria")
+                    .addEventListener("change", mostrarDisenos);
+
+                // INICIAR CATÁLOGO
+                async function iniciarCatalogo() {
+                    await cargarCategorias();
+                    await cargarDisenos();
+                }
+
+                iniciarCatalogo();
+    </script>
+
+</body>
+</html>

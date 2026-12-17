@@ -1,0 +1,22 @@
+USE ARKADesingDB;
+GO
+
+-- Crear tabla del catálogo de diseños
+IF OBJECT_ID('dbo.DisenosCatalogo', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DisenosCatalogo
+    (
+        IdDisenoCatalogo INT IDENTITY(1,1) NOT NULL,
+        IdCategoria INT NOT NULL,
+        Nombre VARCHAR(100) NOT NULL,
+        Descripcion VARCHAR(255) NULL,
+        Precio DECIMAL(10,2) NOT NULL,
+        UnidadVenta VARCHAR(50) NULL,
+        ImagenUrl VARCHAR(500) NULL,
+        Activo BIT NOT NULL DEFAULT 1,
+
+        CONSTRAINT PK_DisenosCatalogo
+            PRIMARY KEY (IdDisenoCatalogo)
+    );
+END;
+GO
